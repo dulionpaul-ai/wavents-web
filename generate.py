@@ -2813,6 +2813,25 @@ JEUX = [
         "nb_gagnants": 2,
         "max_bonus": 5,
     },
+    {
+        "slug": "neuroatypik-spectacle-noel",
+        "titre": "2 places de spectacle à gagner",
+        "accroche": "« Tant qu'il fera du bruit », théâtre autour du TDA/H, samedi 12 décembre à Saint-Trivier-sur-Moignans.",
+        "partenaire": "l'association Neuro'AtypiK",
+        "partenaire_lieu": "Saint-Trivier-sur-Moignans",
+        "lot": ("2 places pour « Tant qu'il fera du bruit » par la compagnie Les Éclaireuses, samedi 12 décembre 2026 "
+                "à 19 h 30, salle des fêtes (espace Jean Vial) de Saint-Trivier-sur-Moignans, pendant le marché de Noël "
+                "de l'association Neuro'AtypiK. Un gagnant, deux places : venez à deux. Les places sont à son nom, "
+                "à l'entrée."),
+        "choix": ["2 places pour le spectacle"],
+        "image": "jeux/neuroatypik.jpg",
+        "image_partage": "jeux/neuroatypik-partage.jpg",
+        "kicker": "🎭 Jeu de Noël",
+        "fin_txt": "mercredi 9 décembre 2026 à 23 h 59",
+        "tirage_txt": "jeudi 10 décembre 2026",
+        "nb_gagnants": 1,
+        "max_bonus": 5,
+    },
 ]
 
 JEU_CSS = """<style>
@@ -2875,6 +2894,11 @@ def jeu_page(jeu: dict) -> str:
     root = "../../"
     choix = "".join(f'<label><input type="radio" name="choix" value="{e(c)}" required><span>{e(c)}</span></label>'
                     for c in jeu["choix"])
+    # Un seul lot possible (places d'un spectacle, 30/11/2026) : pas de
+    # question, le choix unique est coché d'office.
+    choix_html = (f'<fieldset class="jeu-choix"><legend>Si je gagne, je choisis…</legend>{choix}</fieldset>'
+                  if len(jeu["choix"]) > 1 else
+                  f'<input type="radio" name="choix" value="{e(jeu["choix"][0])}" checked hidden>')
     body = f"""  <section class="ev-hero town-hero"><div class="ev-hero-inner">
     <a class="back" href="{root}">← Wavents</a>
     <p class="kicker">{e(jeu["kicker"])}</p>
@@ -2902,7 +2926,7 @@ def jeu_page(jeu: dict) -> str:
             <label class="lettre-f"><span>Prénom</span><input name="prenom" required autocomplete="given-name" maxlength="40" placeholder="Camille"></label>
             <label class="lettre-f"><span>Mail</span><input type="email" name="email" required autocomplete="email" inputmode="email" maxlength="254" placeholder="toi@exemple.fr"></label>
           </div>
-          <fieldset class="jeu-choix"><legend>Si je gagne, je choisis…</legend>{choix}</fieldset>
+          {choix_html}
           <label class="jeu-case"><input type="checkbox" name="lettre"> Je veux aussi recevoir la lettre du jeudi (les sorties du week-end près de chez moi)</label>
           <label class="lettre-f" id="jeu-commune" hidden><span>Ma commune (pour la lettre)</span>
             <input name="commune" autocomplete="address-level2" maxlength="80" list="jeu-communes" placeholder="Belleville, Beaujeu…"><datalist id="jeu-communes"></datalist></label>
@@ -2955,7 +2979,7 @@ def jeu_moi_page() -> str:
           </div>
           <button class="btn btn-sun lettre-go" type="submit">Je récupère mon lot</button>
           <p class="lettre-status" id="lot-status" aria-live="polite"></p>
-          <p class="lettre-note">Ton nom et ton téléphone sont transmis seulement au partenaire qui offre le lot, pour fixer ta séance.</p>
+          <p class="lettre-note">Ton nom et ton téléphone sont transmis seulement au partenaire qui offre le lot, pour qu'il te le remette.</p>
         </form>
       </div>
       <div id="moi-fin" hidden>
@@ -3035,7 +3059,7 @@ def jeu_reglement_page(jeu: dict) -> str:
     <h2>6. Tirage et gagnants</h2>
     <p>{jeu["nb_gagnants"]} gagnant{"s" if jeu["nb_gagnants"] > 1 else ""}, tiré{"s" if jeu["nb_gagnants"] > 1 else ""} au sort par ordinateur parmi les participations confirmées, en tenant compte des tickets. Les gagnants sont prévenus par mail et leur prénom (avec l'initiale de leur nom) est publié sur cette page, dans l'appli et sur les réseaux de Wavents. Pour recevoir son lot, le gagnant clique sur « Je récupère mon lot » dans les 15 jours qui suivent le tirage et indique son nom et son téléphone, transmis à {e(jeu["partenaire"])}, qui le contacte pour la remise. Sans réclamation dans ce délai, un nouveau tirage au sort est fait pour ce lot.</p>
     <h2>7. Données personnelles</h2>
-    <p>Le prénom et l'adresse mail servent uniquement au jeu (confirmation, tickets gagnés, résultat, remise du lot) et, si tu la demandes, à la lettre du jeudi. Ils ne sont ni vendus ni transmis, sauf, pour les gagnants qui réclament leur lot, le nom, le téléphone et le choix de séance, transmis à {e(jeu["partenaire"])} pour la remise du lot. Ils sont effacés 3 mois après le tirage (sans confirmation&nbsp;: sous 30 jours). Tu peux demander à tout moment l'accès, la rectification ou l'effacement de tes données à <a href="mailto:hello@wavents.fr">hello@wavents.fr</a>. Voir la <a href="{root}confidentialite.html#jeux">politique de confidentialité</a>.</p>
+    <p>Le prénom et l'adresse mail servent uniquement au jeu (confirmation, tickets gagnés, résultat, remise du lot) et, si tu la demandes, à la lettre du jeudi. Ils ne sont ni vendus ni transmis, sauf, pour les gagnants qui réclament leur lot, le nom, le téléphone et le lot choisi, transmis à {e(jeu["partenaire"])} pour la remise du lot. Ils sont effacés 3 mois après le tirage (sans confirmation&nbsp;: sous 30 jours). Tu peux demander à tout moment l'accès, la rectification ou l'effacement de tes données à <a href="mailto:hello@wavents.fr">hello@wavents.fr</a>. Voir la <a href="{root}confidentialite.html#jeux">politique de confidentialité</a>.</p>
     <h2>8. Divers</h2>
     <p>Le jeu n'est ni organisé ni parrainé par Facebook, Instagram, Google ou Apple. L'organisateur peut écourter, prolonger ou annuler le jeu en cas de problème, en le signalant sur cette page. Participer vaut acceptation de ce règlement.</p>
   </div></main>"""
