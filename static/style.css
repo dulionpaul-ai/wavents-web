@@ -130,7 +130,16 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.08; letter-spacing: -.0
 .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 /* Badges des stores toujours côte à côte (Paul, 30/09) ; sur téléphone,
    le bouton principal prend sa ligne et les deux badges la suivante. */
-.store-row { display: flex; gap: 10px; }
+.store-row { display: flex; flex-wrap: nowrap; gap: 10px; }
+.app-promo .store-row { flex: 1 1 100%; }
+.app-promo .store-row .store-badge { flex: 1 1 0; min-width: 0; justify-content: center; padding: 7px 10px; gap: 8px; }
+.store-badge > span:last-child { white-space: nowrap; }
+@media (max-width: 420px) {
+  .store-row { gap: 8px; }
+  .store-row .store-badge { padding: 7px 9px; gap: 7px; font-size: .86rem; }
+  .store-row .store-badge small { font-size: .6rem; }
+  .store-row .store-icon { width: 24px; height: 24px; flex: none; }
+}
 @media (max-width: 560px) {
   .hero .hero-actions { flex-direction: column; align-items: stretch; }
   .hero .hero-actions .btn { justify-content: center; }

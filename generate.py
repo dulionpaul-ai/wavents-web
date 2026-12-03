@@ -598,11 +598,15 @@ def ics(event: dict) -> str:
 # --- Gabarit commun --------------------------------------------------------------
 
 def play_cta(extra_class: str = "") -> str:
+    # Les deux badges toujours côte à côte, dans tous les blocs (Paul, 30/09 et
+    # 03/12/2026 : ils passaient l'un sous l'autre dans l'encart des fiches).
     if PLAY_STORE_PUBLISHED:
-        return (f'<a class="store-badge {extra_class}" href="{PLAY_STORE_URL}" data-goatcounter-click="clic-google-play">'
-                f'<span class="store-icon">▶</span><span><small>Disponible sur</small>Google Play</span></a>' + app_store_soon(extra_class))
-    return (f'<span class="store-badge soon {extra_class}"><span class="store-icon">▶</span>'
-            f'<span><small>Bientôt sur</small>Google Play</span></span>' + app_store_soon(extra_class))
+        return (f'<span class="store-row">'
+                f'<a class="store-badge {extra_class}" href="{PLAY_STORE_URL}" data-goatcounter-click="clic-google-play">'
+                f'<span class="store-icon">▶</span><span><small>Disponible sur</small>Google Play</span></a>'
+                + app_store_soon(extra_class) + '</span>')
+    return (f'<span class="store-row"><span class="store-badge soon {extra_class}"><span class="store-icon">▶</span>'
+            f'<span><small>Bientôt sur</small>Google Play</span></span>' + app_store_soon(extra_class) + '</span>')
 
 
 def app_store_soon(extra_class: str = "") -> str:
@@ -1045,7 +1049,7 @@ def home_page(events: list[dict], all_upcoming: list[dict], now: datetime) -> st
         </form>
         <div class="hero-actions">
           <a class="btn btn-sun" href="#week-end">Voir ce week-end</a>
-          <div class="store-row">{play_cta()}</div>
+          <div>{play_cta()}</div>
         </div>
         <p class="hero-mail"><a href="#lettre" data-goatcounter-click="clic-hero-lettre">💌 Ou reçois les sorties du week-end chaque jeudi par mail&nbsp;→</a></p>
       </div>
