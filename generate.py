@@ -3249,6 +3249,7 @@ def add_page() -> str:
         </div>
         <label class="f"><span>D'autres photos (facultatif, 4 au plus)</span><input type="file" id="photos-plus" accept="image/*" multiple></label>
         <label class="f"><span>Ton nom, ou celui de ton asso (facultatif)</span><input id="auteur" maxlength="60" autocomplete="organization" placeholder="Ex. : Sou des écoles de Genay"></label>
+        <label class="f"><span>Préviens-moi par e-mail quand c'est publié (facultatif, jamais affiché)</span><input type="email" id="email-auteur" autocomplete="email" placeholder="ton@adresse.fr"></label>
         <input id="piege" name="site_web" tabindex="-1" autocomplete="off" class="piege" aria-hidden="true">
         <button class="btn btn-sun send" id="envoyer" type="submit">Envoyer mon événement</button>
         <p class="add-status" id="envoi-status" aria-live="polite"></p>

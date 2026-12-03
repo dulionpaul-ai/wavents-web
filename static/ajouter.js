@@ -381,7 +381,45 @@
     });
   });
 
+  // Identifiant du navigateur (03/12/2026) : tiré au hasard une fois, il
+  // fait de ce navigateur l'« appareil » de l'auteur (suivi de ses sorties,
+  // nom d'organisateur, mail « C'est en ligne »), comme dans l'appli.
+  function appareil() {
+    try {
+      var d = localStorage.getItem("wavents_appareil");
+      if (!d) { d = uuid(); localStorage.setItem("wavents_appareil", d); }
+      return d;
+    } catch (e) { return uuid(); }
+  }
+
+  function rpc(nom, corps) {
+    return fetch(SUPA + "/rest/v1/rpc/" + nom, {
+      method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, HEAD),
+      body: JSON.stringify(corps)
+    }).catch(function () {});
+  }
+
+  function suivre(lignes) {
+    var dev = appareil(), mail = ($("email-auteur").value || "").trim(), nom = auteur();
+    lignes.reduce(function (p, l, i) {
+      return p.then(function () { return rpc("register_event_submitter", { p_event_id: l.id, p_device_id: dev }); })
+        .then(function () { if (i === 0 && mail) return rpc("set_submitter_email", { p_event_id: l.id, p_device_id: dev, p_email: mail }); });
+    }, Promise.resolve()).then(function () {
+      if (nom) rpc("set_organizer_name", { p_device_id: dev, p_name: nom });
+    });
+  }
+
+  // L'e-mail de contact pré-remplit celui de l'auteur, tant qu'il n'a pas été
+  // touché.
+  (function () {
+    var c = $("email"), a = $("email-auteur"), touche = false;
+    if (!c || !a) return;
+    a.addEventListener("input", function () { touche = true; });
+    c.addEventListener("input", function () { if (!touche) a.value = c.value; });
+  })();
+
   function fini(lignes) {
+    suivre(lignes);
     form.hidden = true;
     var lien = lignes.length ? location.origin + "/e/" + lignes[0].id + "/" : "";
     $("merci-lien").hidden = !lien;
