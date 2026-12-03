@@ -292,7 +292,12 @@
     var v = (form.querySelector('input[name="famille"]:checked') || {}).value;
     return v === "oui" ? true : v === "non" ? false : null;
   }
-  function cadre() { return (form.querySelector('input[name="cadre"]:checked') || {}).value || "inconnu"; }
+  // Comme l'appli : deux cases indépendantes, les deux = « les deux », aucune = on ne sait pas.
+  function cadre() {
+    var i = !!form.querySelector('input[name="cadre"][value="interieur"]:checked');
+    var x = !!form.querySelector('input[name="cadre"][value="exterieur"]:checked');
+    return i && x ? "les_deux" : i ? "interieur" : x ? "exterieur" : "inconnu";
+  }
   function auteur() {
     var v = ($("auteur").value || "").trim().slice(0, 60);
     try { if (v) localStorage.setItem("wavents_auteur", v); } catch (e) {}

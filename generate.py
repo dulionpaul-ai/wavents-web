@@ -3238,9 +3238,8 @@ def add_page() -> str:
           <label><input type="radio" name="famille" value="inconnu" checked> Je ne sais pas</label>
         </fieldset>
         <fieldset class="f prix"><span>Intérieur / extérieur</span>
-          <label><input type="radio" name="cadre" value="interieur"> Intérieur</label>
-          <label><input type="radio" name="cadre" value="exterieur"> Extérieur</label>
-          <label><input type="radio" name="cadre" value="inconnu" checked> Je ne sais pas</label>
+          <label><input type="checkbox" name="cadre" value="interieur"> Intérieur</label>
+          <label><input type="checkbox" name="cadre" value="exterieur"> Extérieur</label>
         </fieldset>
         <label class="f"><span>Description</span><textarea id="description" rows="4" maxlength="10000"></textarea></label>
         <div class="grid2">
