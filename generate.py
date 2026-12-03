@@ -65,7 +65,9 @@ FIELDS = (
     # Intérieur / extérieur (script 211 du dépôt Wavents, 30/10/2026).
     "setting,setting_sure,"
     # Organisateur lu dans la description, pour la recherche (script 258, 23/11/2026).
-    "organizer,source_url"
+    "organizer,source_url,"
+    # Contact affiché sur la fiche, comme dans l'appli (audit du 03/12/2026).
+    "contact_email,contact_phone"
 )
 # Police d'icônes réduite aux seules icônes utilisées (audit du 20/11/2026 :
 # 503 Ko sur chaque page avant, 4,5 Ko après). Toute nouvelle icône passée à
@@ -325,6 +327,63 @@ def more_photos(event: dict) -> str:
     return f'<div class="panel"><h2>Photos</h2><div class="ev-photos">{thumbs}</div></div>'
 
 
+# Infos de la fiche venues d'ailleurs que la table events (audit du 03/12/2026,
+# pour être raccord avec l'appli) : vues, « Proposé par », page organisateur.
+EVENT_VIEWS: dict[str, int] = {}
+EVENT_PROPOSER: dict[str, str] = {}
+EVENT_ORGANIZER: dict[str, tuple[str, str]] = {}
+
+
+def _rpc(name: str, payload: dict | None = None):
+    request = urllib.request.Request(
+        f"{SUPABASE_URL}/rest/v1/rpc/{name}", data=json.dumps(payload or {}).encode(),
+        headers={"apikey": SUPABASE_ANON_KEY, "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
+                 "Content-Type": "application/json"})
+    with urlopen_gz(request, timeout=60) as response:
+        return json.load(response)
+
+
+def load_event_extras(events: list[dict], kits: list[dict]) -> None:
+    """Vues (popular_events_public, comme « Vu par N personnes » de l'appli),
+    nom du contributeur (event_organizer, seulement pour les sorties ajoutées
+    par quelqu'un : source « app ») et page organisateur (/o/…). En cas
+    d'échec, la fiche paraît sans ces lignes."""
+    try:
+        EVENT_VIEWS.update({r["event_id"]: int(r["viewers"]) for r in _rpc("popular_events_public") or []})
+    except Exception as exc:  # noqa: BLE001
+        print(f"popular_events_public : {exc}", file=sys.stderr)
+    for ev in events:
+        if ev.get("source") != "app":
+            continue
+        try:
+            org = _rpc("event_organizer", {"p_event_id": ev["id"]})
+            if org and org.get("name"):
+                EVENT_PROPOSER[ev["id"]] = org["name"]
+        except Exception:  # noqa: BLE001
+            continue
+    for row in kits:
+        if row.get("kind") in ("site", "facebook") and row.get("label") and row.get("slug"):
+            EVENT_ORGANIZER[row["event_id"]] = (row["slug"], row["label"])
+
+
+def contact_fact(event: dict) -> str:
+    links = []
+    site = (event.get("website_url") or "").strip()
+    if site:
+        href = site if site.startswith("http") else f"https://{site}"
+        label = re.sub(r"^https?://(www\.)?", "", site).rstrip("/")[:40]
+        links.append(f'<a href="{e(href)}" target="_blank" rel="noopener nofollow">{e(label)}</a>')
+    mail = (event.get("contact_email") or "").strip()
+    if mail:
+        links.append(f'<a href="mailto:{e(mail)}">{e(mail)}</a>')
+    tel = (event.get("contact_phone") or "").strip()
+    if tel:
+        links.append(f'<a href="tel:{e(re.sub(r"[^0-9+]", "", tel))}">{e(tel)}</a>')
+    if not links:
+        return ""
+    return f'<div><span>☎️</span><p><b>Contact</b>{"<br>".join(links)}</p></div>'
+
+
 def image_for(event: dict, root: str = "") -> str:
     return real_image(event) or category_photo(event.get("category_id"), root)
 
@@ -413,6 +472,14 @@ def place_label(event: dict) -> str:
     name, address = event.get("location_name") or "", event.get("address") or ""
     # Adresse qui reprend déjà le nom du lieu : pas de doublon.
     if name and address.startswith(name):
+        return address
+    # Nom presque identique au début de l'adresse (« Parking de E.Leclerc » et
+    # « Parking E.Leclerc, 69830 … », audit du 03/12/2026) : l'adresse seule.
+    words = lambda t: {w for w in re.findall(r"[a-z0-9]+", fold(t)) if len(w) > 2}
+    head = address.split(",")[0]
+    if name and head and words(name) and words(name) <= words(head) | {"de", "du", "des"}:
+        return address
+    if name and fold(name) == fold(address):
         return address
     return ", ".join(p for p in (name, address) if p)
 
@@ -710,6 +777,7 @@ def layout(title: str, body: str, *, description: str, url: str, image: str | No
           <li><a href="{root}lotos/">Lotos</a></li>
           <li><a href="{root}gratuit/">Sorties gratuites</a></li>
           <li><a href="{root}enfants/">En famille</a></li>
+          <li><a href="{root}plus-vues/">Les plus vues</a></li>
           <li><a href="{root}quand-il-pleut/">Quand il pleut</a></li>
         </ul></div>
         <div class="footer-col"><h2>Outils</h2><ul>
@@ -733,7 +801,7 @@ def layout(title: str, body: str, *, description: str, url: str, image: str | No
     <p class="footer-note">Informations issues des agendas publics et des organisateurs, mises à jour chaque jour. Vérifie auprès de l'organisateur avant de te déplacer.</p>
   </footer>
   {qr_card(root)}
-  {"" if url.rstrip("/").endswith("/ajouter") else f'<a class="add-fab" href="{root}ajouter/?ref=bouton-flottant" data-goatcounter-click="clic-bouton-ajouter">+ Ajouter un événement</a>'}
+  {"" if url.rstrip("/").endswith("/ajouter") else f'<a class="add-fab" href="{root}ajouter/?ref=bouton-flottant" data-goatcounter-click="clic-bouton-ajouter" aria-label="Ajouter un événement" title="Ajouter un événement"><span aria-hidden="true">+</span><span class="fab-label">Ajouter un événement</span></a>'}
 {leaflet_js}  <script src="{root}app.js" defer></script>
   <script data-goatcounter="https://wavents.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
@@ -1299,6 +1367,7 @@ def event_page(event: dict, neighbours: list[dict], series: dict[str, list[dict]
           <h1>{e(event['title'])}</h1>
           <p class="ev-when">🗓️ {e(when)}</p>
           <p class="ev-where">📍 {e(town or place)}{f' · <a class="town-more" href="{root}{town_page}">Toutes les sorties à {e(commune_page_name(event) or town)} →</a>' if town_page else ''}</p>
+          {f'<p class="ev-by">Proposé par {e(EVENT_PROPOSER[event["id"]])}</p>' if event["id"] in EVENT_PROPOSER else ''}
           <div class="badges">{''.join(badges)}</div>
         </div>
       </div>
@@ -1317,7 +1386,10 @@ def event_page(event: dict, neighbours: list[dict], series: dict[str, list[dict]
         <div><span>📍</span><p><b>Où</b>{e(place)}</p></div>
         {setting_fact(event)}
         <div><span>💶</span><p><b>Prix</b>{e(price_label(event))}</p></div>
+        {contact_fact(event)}
+        {f'<div><span>👀</span><p><b>Vues</b>Vu par {EVENT_VIEWS[event["id"]]} personne{"s" if EVENT_VIEWS[event["id"]] > 1 else ""}</p></div>' if EVENT_VIEWS.get(event["id"]) else ''}
       </div>
+      {f'<a class="org-more" href="{root}o/{EVENT_ORGANIZER[event["id"]][0]}/">Toutes les sorties de {e(EVENT_ORGANIZER[event["id"]][1])}&nbsp;→</a>' if event["id"] in EVENT_ORGANIZER else ''}
       {report_link(event, url, when)}
       <div class="panel mini-map-panel"><div id="mini-map" data-lat="{lat}" data-lon="{lon}" data-color="{color}" data-icon="{re.sub(r"<[^>]+>", "", emoji)}"></div></div>
       <div class="panel app-promo"><img src="{root}img/logo-256.png" alt="" width="56" height="56"><p><b>Ne rate plus rien près de chez toi</b>Favoris, rappels et notifs avec l'appli Wavents.</p>{play_cta('small')}</div>
@@ -1743,7 +1815,7 @@ THEMES = [
     ("gratuit", "Sorties gratuites dans le Beaujolais", "Sorties gratuites",
      "Gratuit", is_free, 14),
     ("enfants", "Sorties en famille et avec les enfants dans le Beaujolais", "Sorties en famille",
-     "En famille", lambda ev: bool(ev.get("for_kids")), 21),
+     "En famille", lambda ev: bool(ev.get("for_kids")), 10),  # 21 j → 10 (audit du 03/12 : page trop longue)
     # Jours de pluie (Paul, 23/11/2026, idée vue chez Yatoo) : sorties en
     # intérieur (sûr ou probable), et une page par ville (rain_pages).
     ("quand-il-pleut", "Que faire quand il pleut dans le Beaujolais ?", "Que faire quand il pleut ?",
@@ -1936,7 +2008,7 @@ def theme_page(slug: str, page_title: str, h1: str, kicker: str, keep, days: int
     body = f"""  <section class="ev-hero town-hero"><div class="ev-hero-inner">
     <a class="back" href="{root}">← Accueil</a>
     <p class="kicker">{e(kicker)}</p>
-    <h1>{e(h1)}</h1>
+    <h1>{e(h1).replace(" ?", "&nbsp;?")}</h1>
     <p class="lead">{e(intro)}</p>
     <div class="hero-actions">{play_cta()}</div>
   </div></section>
@@ -1954,6 +2026,27 @@ def theme_page(slug: str, page_title: str, h1: str, kicker: str, keep, days: int
         depth=depth,
         page_class="town-page",
     ), len(ordered)
+
+
+def plus_vues_page(upcoming: list[dict], series: dict[str, list[dict]], now: datetime) -> str:
+    """« Les plus vues » comme dans l'appli (audit du 03/12/2026) : les sorties
+    à venir les plus regardées (appli + site), à moins de THEME_RADIUS_KM km."""
+    root = "../"
+    pool = [ev for ev in upcoming if EVENT_VIEWS.get(ev["id"])
+            and distance_km(ev["latitude"], ev["longitude"], HOME) <= THEME_RADIUS_KM]
+    top = sorted(collapse_series(pool), key=lambda ev: -EVENT_VIEWS.get(ev["id"], 0))[:30]
+    rows = "".join(row_card(ev, series, root) for ev in top)
+    intro = "Les sorties qui attirent le plus de monde autour de toi en ce moment, sur l'appli et sur le site."
+    body = f"""  <section class="ev-hero town-hero"><div class="ev-hero-inner">
+    <a class="back" href="{root}">← Accueil</a>
+    <p class="kicker">Les plus vues</p>
+    <h1>Ce qui attire le monde</h1>
+    <p class="lead">{e(intro)}</p>
+    <div class="hero-actions">{play_cta()}</div>
+  </div></section>
+  <section class="section"><div class="rows">{rows}</div></section>"""
+    return layout("Les sorties les plus vues du Beaujolais – Wavents", body, description=intro,
+                  url=f"{BASE_URL}/plus-vues/", depth=1, page_class="town-page")
 
 
 # Pages « grands rendez-vous » (22/10, accord de Paul) : les assistants IA
@@ -3139,13 +3232,24 @@ def add_page() -> str:
           <label><input type="radio" name="prix" value="inconnu" checked> Je ne sais pas</label>
           <label class="montant" id="montant-box" hidden>Prix en €<input id="montant" inputmode="decimal" placeholder="5"></label>
         </fieldset>
-        <label class="check"><input type="checkbox" id="famille"> En famille</label>
+        <fieldset class="f prix"><span>Sortie en famille</span>
+          <label><input type="radio" name="famille" value="oui"> Oui</label>
+          <label><input type="radio" name="famille" value="non"> Non</label>
+          <label><input type="radio" name="famille" value="inconnu" checked> Je ne sais pas</label>
+        </fieldset>
+        <fieldset class="f prix"><span>Intérieur / extérieur</span>
+          <label><input type="radio" name="cadre" value="interieur"> Intérieur</label>
+          <label><input type="radio" name="cadre" value="exterieur"> Extérieur</label>
+          <label><input type="radio" name="cadre" value="inconnu" checked> Je ne sais pas</label>
+        </fieldset>
         <label class="f"><span>Description</span><textarea id="description" rows="4" maxlength="10000"></textarea></label>
         <div class="grid2">
           <label class="f"><span>Lien (site, billetterie)</span><input type="url" id="site"></label>
           <label class="f"><span>E-mail de contact (affiché sur la fiche)</span><input type="email" id="email"></label>
           <label class="f"><span>Téléphone (affiché sur la fiche)</span><input type="tel" id="tel"></label>
         </div>
+        <label class="f"><span>D'autres photos (facultatif, 4 au plus)</span><input type="file" id="photos-plus" accept="image/*" multiple></label>
+        <label class="f"><span>Ton nom, ou celui de ton asso (facultatif)</span><input id="auteur" maxlength="60" autocomplete="organization" placeholder="Ex. : Sou des écoles de Genay"></label>
         <input id="piege" name="site_web" tabindex="-1" autocomplete="off" class="piege" aria-hidden="true">
         <button class="btn btn-sun send" id="envoyer" type="submit">Envoyer mon événement</button>
         <p class="add-status" id="envoi-status" aria-live="polite"></p>
@@ -3433,8 +3537,11 @@ def unsubscribe_page() -> str:
                   url=f"{BASE_URL}/o/desinscription/", extra_head=NOINDEX, depth=2, page_class="town-page")
 
 
+KITS_ROWS: list[dict] = []
+
+
 def write_organizer_pages(out: Path, events: list[dict], series: dict[str, list[dict]]) -> int:
-    groups = organizer_groups(fetch_organizer_kits(), events)
+    groups = organizer_groups(KITS_ROWS or fetch_organizer_kits(), events)
     for slug, group in groups.items():
         folder = out / organizer_path(slug)
         (folder / "kit").mkdir(parents=True, exist_ok=True)
@@ -3968,6 +4075,8 @@ def main() -> int:
         by_day.setdefault(wall_time(ev["start_date"]).date(), []).append(ev)
 
     communes = group_by_commune(upcoming)
+    KITS_ROWS[:] = fetch_organizer_kits()
+    load_event_extras(events, KITS_ROWS)
     repeats = repeat_groups(events)
     canonical_ids = repeat_canonicals(repeats, now)
     for ev in events:
@@ -4072,6 +4181,8 @@ def main() -> int:
         theme_counts[slug] = count
         (out / slug).mkdir(exist_ok=True)
         (out / slug / "index.html").write_text(page, encoding="utf-8")
+    (out / "plus-vues").mkdir(exist_ok=True)
+    (out / "plus-vues" / "index.html").write_text(plus_vues_page(upcoming, series, now), encoding="utf-8")
     for fest in FESTIVALS:
         (out / fest["slug"]).mkdir(exist_ok=True)
         (out / fest["slug"] / "index.html").write_text(festival_page(fest, upcoming, series, now), encoding="utf-8")
