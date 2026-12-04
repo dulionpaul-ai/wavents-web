@@ -69,3 +69,8 @@ Depuis le soir du 23/11 : deux styles (« photos d'ici », « vague Wavents »)
 × trois formats (chevalet, deux affichettes A5, page A4 pour le livret
 d'accueil), `?f=` et `?s=` ; texte pour les touristes (vouvoiement, à quoi
 sert la page, 3 étapes). Six PDF `wavents-sejour-<format>-<style>.pdf`.
+
+Jeu « Traversée » (04/12/2026) : `static/traversee/`, servi sur
+`https://wavents.fr/traversee/` (noindex, hors plan du site). C'est le jeu
+construit depuis le dépôt Jeu-video par `outils/publier-wavents.sh` : ne pas
+modifier ces fichiers ici, les refaire depuis Jeu-video.

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#3f95dc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Traversée</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/index-L-Bkfi5m.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CGEwoP8j.css">
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="hud" hidden>
+    <div class="boutons-course">
+      <button id="bouton-quitter" class="bouton-rond" type="button" aria-label="Revenir aux niveaux">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button id="bouton-recommencer" class="bouton-rond" type="button" aria-label="Recommencer le niveau">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+      </button>
+    </div>
+    <div class="chrono" id="chrono">0:00.0</div>
+    <div class="cap">
+      <svg class="fleche" id="fleche" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 0 L14 18 L7 14 L0 18 Z"/></svg>
+      <span id="distance">— m</span>
+    </div>
+    <div class="infos">
+      <span class="pastille" id="info-bouees" hidden></span>
+      <span class="pastille vent" id="info-vent" hidden>
+        <svg class="fleche-vent" id="fleche-vent" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M13 6l6 6-6 6"/></svg>
+        Vent
+      </span>
+    </div>
+  </div>
+
+  <div class="compteur" id="compteur" hidden>
+    <span class="compteur-valeur" id="compteur-valeur">0</span>
+    <span class="compteur-unite">nœuds</span>
+    <div class="compteur-barre"><div class="compteur-rempli" id="compteur-rempli"></div></div>
+  </div>
+
+  <div class="decompte" id="decompte" hidden aria-live="assertive"></div>
+  <div class="bandeau" id="bandeau" aria-live="polite"></div>
+  <div class="vignette-choc" aria-hidden="true"></div>
+
+  <!-- Page Liste : tous les niveaux et la progression -->
+  <div class="page-liste" id="page-liste">
+    <header class="entete-liste">
+      <h1 class="logo">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M23 4v30H8z" fill="#fff"/><path d="M27 10v24h11z" fill="#fff" opacity=".85"/><path d="M5 37h38l-5 6H10z" fill="#e0b47f"/></svg>
+        Traversée
+      </h1>
+      <div class="progression">
+        <div class="progression-texte">
+          <span id="progression-etoiles">★ 0 / 30</span>
+          <span id="progression-niveaux">0 niveau terminé sur 10</span>
+        </div>
+        <div class="barre"><div class="barre-remplie" id="barre-progression"></div></div>
+      </div>
+    </header>
+    <button class="bouton-defi-recu" id="bouton-defi-recu" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg>
+      Défi reçu
+    </button>
+    <div class="carte" id="liste-niveaux"></div>
+    <p class="aide-liste">Pour tourner : touche la gauche ou la droite de l'écran, ou glisse le doigt. Pour regarder autour : glisse le doigt en haut de l'écran. Clavier : ← → (ou Q / D).</p>
+  </div>
+
+  <!-- Début d'un niveau -->
+  <div class="ecran ecran-debut" id="ecran-debut" hidden>
+    <button class="bouton-retour" type="button" data-retour-liste>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
+    </button>
+    <div class="fiche-niveau">
+      <p class="numero-niveau" id="debut-numero">Niveau 1</p>
+      <h1 id="debut-nom">Le port</h1>
+      <p class="description" id="debut-description"></p>
+      <div class="etoiles" id="debut-etoiles"></div>
+      <p class="objectifs" id="debut-objectifs"></p>
+      <p class="aide-debut">Touche la gauche ou la droite de l'écran pour tourner. Glisse le doigt en haut de l'écran pour regarder autour.</p>
+    </div>
+    <button id="bouton-jouer" class="bouton-principal" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> Jouer
+    </button>
+  </div>
+
+  <!-- Fin d'un niveau -->
+  <div class="ecran ecran-arrivee" id="ecran-arrivee" hidden>
+    <button class="bouton-retour" type="button" data-retour-liste>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
+    </button>
+    <div class="fiche-niveau fiche-arrivee">
+      <h1 id="titre-arrivee">Arrivé !</h1>
+      <div class="etoiles grandes" id="etoiles-arrivee" aria-live="polite"></div>
+      <p class="temps" id="temps-final">0:00.0</p>
+      <p class="meilleur" id="meilleur-temps"></p>
+      <p class="petit" id="objectif-suivant"></p>
+    </div>
+    <div class="boutons-fin">
+      <button id="bouton-rejouer" class="secondaire" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Rejouer
+      </button>
+      <button id="bouton-suivant" type="button">
+        Suivant <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <button id="bouton-defier" class="secondaire bouton-defier" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
+      Défier un ami
+    </button>
+  </div>
+
+  <!-- Coller un défi reçu -->
+  <div class="ecran ecran-defi" id="fenetre-defi" hidden>
+    <div class="fiche-niveau">
+      <h1>Défi reçu</h1>
+      <p class="description">Tape le code que ton ami t’a envoyé (par exemple 12-4127), ou colle tout son message.</p>
+      <textarea id="texte-defi" rows="3" placeholder="12-4127" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p class="petit erreur" id="erreur-defi"></p>
+    </div>
+    <div class="boutons-fin">
+      <button id="bouton-annuler-defi" class="secondaire" type="button">Annuler</button>
+      <button id="bouton-relever-defi" type="button">Relever le défi</button>
+    </div>
+  </div>
+
+  <div class="voile-ecran" id="voile-ecran" aria-hidden="true"></div>
+
+</body>
+</html>
