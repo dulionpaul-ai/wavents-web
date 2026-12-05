@@ -150,7 +150,10 @@
     if (res.isFree === true) prix("gratuit", res);
     else if (res.priceAmount != null) { prix("payant", res); poser("montant", String(res.priceAmount).replace(".", ",")); }
     else prix("inconnu", res);
-    if (res.forKids === true) $("famille").checked = true;
+    if (res.forKids === true || res.forKids === false) {
+      var fk = form.querySelector('input[name="famille"][value="' + (res.forKids ? "oui" : "non") + '"]');
+      if (fk) fk.checked = true;
+    }
     choixOccurrences(res);
     revealForm(true);
   }
@@ -283,6 +286,35 @@
     });
   }
 
+  // Raccord avec l'appli (audit du 03/12/2026) : en famille Oui/Non/Je ne sais
+  // pas, intérieur/extérieur, nom du contributeur, plusieurs photos.
+  function famille() {
+    var v = (form.querySelector('input[name="famille"]:checked') || {}).value;
+    return v === "oui" ? true : v === "non" ? false : null;
+  }
+  // Comme l'appli : deux cases indépendantes, les deux = « les deux », aucune = on ne sait pas.
+  function cadre() {
+    var i = !!form.querySelector('input[name="cadre"][value="interieur"]:checked');
+    var x = !!form.querySelector('input[name="cadre"][value="exterieur"]:checked');
+    return i && x ? "les_deux" : i ? "interieur" : x ? "exterieur" : "inconnu";
+  }
+  function auteur() {
+    var v = ($("auteur").value || "").trim().slice(0, 60);
+    try { if (v) localStorage.setItem("wavents_auteur", v); } catch (e) {}
+    return v;
+  }
+  try { var a0 = localStorage.getItem("wavents_auteur"); if (a0 && $("auteur")) $("auteur").value = a0; } catch (e) {}
+  function televerserPlus() {
+    var files = Array.prototype.slice.call(($("photos-plus") || {}).files || [], 0, 4);
+    return Promise.all(files.map(function (f, i) {
+      var nom = Date.now() + "_" + i + "_site_photo.jpg";
+      return fetch(SUPA + "/storage/v1/object/event-photos/" + nom, {
+        method: "POST", headers: Object.assign({ "Content-Type": f.type || "image/jpeg" }, HEAD), body: f
+      }).then(function (r) { return r.ok ? SUPA + "/storage/v1/object/public/event-photos/" + nom : null; })
+        .catch(function () { return null; });
+    })).then(function (urls) { return urls.filter(Boolean); });
+  }
+
   function uuid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) {
@@ -306,7 +338,8 @@
     status("envoi-status", "Envoi en cours…", "busy");
 
     geocoder().then(function (pos) {
-      return televerser().then(function (photo) {
+      return Promise.all([televerser(), televerserPlus()]).then(function (res) {
+        var photo = res[0], plus = res[1];
         var dates = state.toutes && state.occurrences.length > 1
           ? state.occurrences.filter(function (o) { return o.startDate; }).map(function (o) {
               var d = o.startDate.split("T"), f = (o.endDate || "").split("T");
@@ -323,8 +356,10 @@
             latitude: pos.lat, longitude: pos.lon, start_date: d.debut, end_date: d.fin,
             start_time_known: d.hd, end_time_known: d.hf,
             price_type: v === "payant" ? "paid" : "free", price_amount: v === "payant" ? montant : null,
-            price_confirmed: v !== "inconnu", for_kids: $("famille").checked ? true : null,
-            image_url: photo || null, additional_photo_urls: [], source: "app",
+            price_confirmed: v !== "inconnu", for_kids: famille(),
+            setting: cadre(), setting_sure: cadre() !== "inconnu",
+            organizer: auteur() || null,
+            image_url: photo || null, additional_photo_urls: plus || [], source: "app",
             website_url: $("site").value.trim() || null, contact_email: $("email").value.trim() || null,
             contact_phone: $("tel").value.trim() || null
           };
@@ -346,7 +381,45 @@
     });
   });
 
+  // Identifiant du navigateur (03/12/2026) : tiré au hasard une fois, il
+  // fait de ce navigateur l'« appareil » de l'auteur (suivi de ses sorties,
+  // nom d'organisateur, mail « C'est en ligne »), comme dans l'appli.
+  function appareil() {
+    try {
+      var d = localStorage.getItem("wavents_appareil");
+      if (!d) { d = uuid(); localStorage.setItem("wavents_appareil", d); }
+      return d;
+    } catch (e) { return uuid(); }
+  }
+
+  function rpc(nom, corps) {
+    return fetch(SUPA + "/rest/v1/rpc/" + nom, {
+      method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, HEAD),
+      body: JSON.stringify(corps)
+    }).catch(function () {});
+  }
+
+  function suivre(lignes) {
+    var dev = appareil(), mail = ($("email-auteur").value || "").trim(), nom = auteur();
+    lignes.reduce(function (p, l, i) {
+      return p.then(function () { return rpc("register_event_submitter", { p_event_id: l.id, p_device_id: dev }); })
+        .then(function () { if (i === 0 && mail) return rpc("set_submitter_email", { p_event_id: l.id, p_device_id: dev, p_email: mail }); });
+    }, Promise.resolve()).then(function () {
+      if (nom) rpc("set_organizer_name", { p_device_id: dev, p_name: nom });
+    });
+  }
+
+  // L'e-mail de contact pré-remplit celui de l'auteur, tant qu'il n'a pas été
+  // touché.
+  (function () {
+    var c = $("email"), a = $("email-auteur"), touche = false;
+    if (!c || !a) return;
+    a.addEventListener("input", function () { touche = true; });
+    c.addEventListener("input", function () { if (!touche) a.value = c.value; });
+  })();
+
   function fini(lignes) {
+    suivre(lignes);
     form.hidden = true;
     var lien = lignes.length ? location.origin + "/e/" + lignes[0].id + "/" : "";
     $("merci-lien").hidden = !lien;
