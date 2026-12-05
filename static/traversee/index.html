@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-B51ZUSVG.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BtUykUDX.css">
+  <script type="module" crossorigin src="./assets/index-EYEOQpeO.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-wJW0wIDp.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -77,7 +77,7 @@
       <button id="bouton-oublier-ami" type="button" aria-label="Oublier les défis de ton ami">✕</button>
     </div>
     <div class="carte" id="liste-niveaux"></div>
-    <p class="aide-liste">Pour tourner : touche la gauche ou la droite de l'écran, ou glisse le doigt. Pour regarder autour : glisse le doigt en haut de l'écran. Clavier : ← → (ou Q / D).</p>
+    <p class="aide-liste" id="aide-liste"></p>
   </div>
 
   <!-- Début d'un niveau -->
@@ -91,7 +91,7 @@
       <p class="description" id="debut-description"></p>
       <div class="etoiles" id="debut-etoiles"></div>
       <p class="objectifs" id="debut-objectifs"></p>
-      <p class="aide-debut">Touche la gauche ou la droite de l'écran pour tourner. Glisse le doigt en haut de l'écran pour regarder autour.</p>
+      <p class="aide-debut" id="aide-debut"></p>
     </div>
     <button id="bouton-jouer" class="bouton-principal" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> Jouer
@@ -118,10 +118,43 @@
         Suivant <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
-    <button id="bouton-defier" class="secondaire bouton-defier" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
-      Défier un ami
-    </button>
+    <div class="boutons-fin boutons-annexes">
+      <button id="bouton-revoir" class="secondaire" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/></svg>
+        Revoir
+      </button>
+      <button id="bouton-defier" class="secondaire" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
+        Défier
+      </button>
+    </div>
+  </div>
+
+  <!-- Revoir la course : les deux trajectoires, en plans de cinéma -->
+  <div class="revoir" id="revoir" hidden>
+    <div class="bande-cinema haut">
+      <div class="revoir-legende">
+        <span class="revoir-course joueur"><i></i>Toi <b id="revoir-temps-joueur"></b></span>
+        <span class="revoir-course fantome" id="revoir-legende-fantome"><i></i><span id="revoir-nom-fantome"></span> <b id="revoir-temps-fantome"></b></span>
+      </div>
+      <div class="revoir-chrono" id="revoir-chrono">0:00.0</div>
+    </div>
+    <span class="etiquette-bateau joueur" id="etiquette-joueur">Toi</span>
+    <span class="etiquette-bateau fantome" id="etiquette-fantome"></span>
+    <p class="revoir-verdict" id="revoir-verdict" hidden></p>
+    <div class="bande-cinema bas">
+      <button id="revoir-fermer" class="bouton-rond" type="button" aria-label="Fermer le revoir">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <button id="revoir-plan" class="bouton-cine" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/></svg>
+        Plan suivant
+      </button>
+      <button id="revoir-vitesse" class="bouton-cine" type="button">×1</button>
+      <button id="revoir-recommencer" class="bouton-rond" type="button" aria-label="Revoir depuis le début">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+      </button>
+    </div>
   </div>
 
   <!-- Coller un défi reçu -->
