@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-CK3iNdS6.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bn4ZzF7S.css">
+  <script type="module" crossorigin src="./assets/index-Cm7Jy8eM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-e-pLtQWQ.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -138,27 +138,28 @@
       <p class="detail-equipage" id="detail-equipage" hidden></p>
       <p class="meilleur" id="meilleur-temps"></p>
       <p class="petit" id="objectif-suivant"></p>
+      <!-- Pour cette course : la revoir, ou l'envoyer à un ami (actions annexes, discrètes) -->
+      <div class="actions-course">
+        <button id="bouton-revoir" class="bouton-lien" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/></svg>
+          Replay
+        </button>
+        <button id="bouton-defier" class="bouton-lien" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
+          Défier un ami
+        </button>
+      </div>
     </div>
     <div class="boutons-fin boutons-equipage" id="fin-equipage" hidden>
-      <button id="fin-eclaireur" class="secondaire" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Rejouer l’éclaireur</button>
-      <button id="fin-galion" class="secondaire" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Rejouer le galion</button>
+      <button id="fin-eclaireur" class="reessayer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Réessayer l’éclaireur</button>
+      <button id="fin-galion" class="reessayer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Réessayer le galion</button>
     </div>
     <div class="boutons-fin" id="fin-principaux">
-      <button id="bouton-rejouer" class="secondaire" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Rejouer
+      <button id="bouton-reessayer" class="reessayer" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Réessayer
       </button>
       <button id="bouton-suivant" type="button">
         Suivant <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-      </button>
-    </div>
-    <div class="boutons-fin boutons-annexes">
-      <button id="bouton-revoir" class="secondaire" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/></svg>
-        Replay
-      </button>
-      <button id="bouton-defier" class="secondaire" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
-        Défier
       </button>
     </div>
   </div>
@@ -177,7 +178,7 @@
         Le temps de l’équipage, c’est celui du dernier arrivé.</p>
     </div>
     <div class="boutons-fin boutons-equipage">
-      <button id="relais-refaire" class="secondaire" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Rejouer l’éclaireur</button>
+      <button id="relais-refaire" class="secondaire" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Réessayer l’éclaireur</button>
       <button id="bouton-galion" type="button">Jouer le galion <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
