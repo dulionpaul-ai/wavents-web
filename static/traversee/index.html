@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-m0D9GQv3.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-e-pLtQWQ.css">
+  <script type="module" crossorigin src="./assets/index-CApxutKP.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-mF7EaLKX.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -48,6 +48,8 @@
     </div>
   </div>
 
+  <!-- Réglages pendant la course (le jeu se met en pause), sous le compteur de vitesse -->
+  <button id="bouton-reglages-course" class="bouton-roue roue-course" type="button" data-ouvrir-reglages aria-label="Réglages (pause)" hidden></button>
   <div class="compteur" id="compteur" hidden>
     <span class="compteur-valeur" id="compteur-valeur">0</span>
     <span class="compteur-unite">nœuds</span>
@@ -66,6 +68,7 @@
 
   <!-- Page Liste : tous les niveaux et la progression -->
   <div class="page-liste" id="page-liste">
+    <button class="bouton-roue roue-carte" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
     <header class="entete-liste">
       <h1 class="logo">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M23 4v30H8z" fill="#fff"/><path d="M27 10v24h11z" fill="#fff" opacity=".85"/><path d="M5 37h38l-5 6H10z" fill="#e0b47f"/></svg>
@@ -88,10 +91,6 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>
       Partager tous mes temps
     </button>
-    <button class="bouton-defi-recu" id="bouton-reglages" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.6" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4" stroke-width="2.2"/><path d="M19.20 12.00L22.00 12.00 M17.09 17.09L19.07 19.07 M12.00 19.20L12.00 22.00 M6.91 17.09L4.93 19.07 M4.80 12.00L2.00 12.00 M6.91 6.91L4.93 4.93 M12.00 4.80L12.00 2.00 M17.09 6.91L19.07 4.93" stroke-width="4" stroke-linecap="butt"/></svg>
-      Réglages
-    </button>
     </div>
     <div class="bandeau-ami" id="bandeau-ami" hidden>
       <span id="texte-ami"></span>
@@ -106,9 +105,7 @@
     <button class="bouton-retour" type="button" data-retour-liste>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
     </button>
-    <button class="bouton-reglages-debut" type="button" data-ouvrir-reglages aria-label="Réglages">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.6" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4" stroke-width="2.2"/><path d="M19.20 12.00L22.00 12.00 M17.09 17.09L19.07 19.07 M12.00 19.20L12.00 22.00 M6.91 17.09L4.93 19.07 M4.80 12.00L2.00 12.00 M6.91 6.91L4.93 4.93 M12.00 4.80L12.00 2.00 M17.09 6.91L19.07 4.93" stroke-width="4" stroke-linecap="butt"/></svg>
-    </button>
+    <button class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
     <div class="fiche-niveau">
       <p class="numero-niveau" id="debut-numero">Niveau 1</p>
       <h1 id="debut-nom">Le port</h1>
@@ -131,6 +128,7 @@
     <button class="bouton-retour" type="button" data-retour-liste>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
     </button>
+    <button class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
     <div class="fiche-niveau fiche-arrivee">
       <h1 id="titre-arrivee">Arrivé !</h1>
       <div class="etoiles grandes" id="etoiles-arrivee" aria-live="polite"></div>
@@ -169,6 +167,7 @@
     <button class="bouton-retour" type="button" data-retour-liste>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
     </button>
+    <button class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
     <div class="fiche-niveau fiche-arrivee">
       <p class="numero-niveau">Manche 1 terminée</p>
       <h1>L’éclaireur est arrivé !</h1>
