@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-rVq9QMQy.js"></script>
+  <script type="module" crossorigin src="./assets/index-j87ZMBFz.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-BWGJoeyF.css">
 </head>
 <body>
@@ -146,6 +146,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
           Défier un ami
         </button>
+        <button id="bouton-envoyer-equipage" class="bouton-lien" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
+          Envoyer à un ami
+        </button>
       </div>
     </div>
     <div class="boutons-fin boutons-equipage" id="fin-equipage" hidden>
@@ -175,6 +179,12 @@
       <p class="petit" id="relais-aide"></p>
       <p class="description">Manche 2 : le galion part à côté de l’éclaireur, qui refait exactement la même course.
         Le temps de l’équipage, c’est celui du dernier arrivé.</p>
+      <div class="actions-course">
+        <button id="relais-envoyer" class="bouton-lien" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
+          Envoyer l’éclaireur à un ami
+        </button>
+      </div>
     </div>
     <div class="boutons-fin boutons-equipage">
       <button id="relais-refaire" class="secondaire" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Réessayer l’éclaireur</button>
