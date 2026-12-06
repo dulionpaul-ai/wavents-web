@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-D09Omp5T.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CdQNqJNT.css">
+  <script type="module" crossorigin src="./assets/index-CK3iNdS6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bn4ZzF7S.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -54,6 +54,12 @@
     <div class="compteur-barre"><div class="compteur-rempli" id="compteur-rempli"></div></div>
   </div>
 
+  <!-- Mode « toucher » : où toucher pour tourner (s'allume du côté touché) -->
+  <div class="indices-toucher" id="indices-toucher" hidden aria-hidden="true">
+    <span class="indice-toucher gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
+    <span class="indice-toucher droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+  </div>
+
   <div class="decompte" id="decompte" hidden aria-live="assertive"></div>
   <div class="bandeau" id="bandeau" aria-live="polite"></div>
   <div class="vignette-choc" aria-hidden="true"></div>
@@ -82,11 +88,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>
       Partager tous mes temps
     </button>
-    <button class="bouton-rond bouton-son" id="bouton-musique" type="button" aria-pressed="true" aria-label="Musique">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l10-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path class="barre-son" d="M4 4l16 16"/></svg>
-    </button>
-    <button class="bouton-rond bouton-son" id="bouton-bruitages" type="button" aria-pressed="true" aria-label="Sons">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ondes" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="barre-son" d="M4 4l16 16"/></svg>
+    <button class="bouton-defi-recu" id="bouton-reglages" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.6" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4" stroke-width="2.2"/><path d="M19.20 12.00L22.00 12.00 M17.09 17.09L19.07 19.07 M12.00 19.20L12.00 22.00 M6.91 17.09L4.93 19.07 M4.80 12.00L2.00 12.00 M6.91 6.91L4.93 4.93 M12.00 4.80L12.00 2.00 M17.09 6.91L19.07 4.93" stroke-width="4" stroke-linecap="butt"/></svg>
+      Réglages
     </button>
     </div>
     <div class="bandeau-ami" id="bandeau-ami" hidden>
@@ -101,6 +105,9 @@
   <div class="ecran ecran-debut" id="ecran-debut" hidden>
     <button class="bouton-retour" type="button" data-retour-liste>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
+    </button>
+    <button class="bouton-reglages-debut" type="button" data-ouvrir-reglages aria-label="Réglages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.6" stroke-width="2.6"/><circle cx="12" cy="12" r="2.4" stroke-width="2.2"/><path d="M19.20 12.00L22.00 12.00 M17.09 17.09L19.07 19.07 M12.00 19.20L12.00 22.00 M6.91 17.09L4.93 19.07 M4.80 12.00L2.00 12.00 M6.91 6.91L4.93 4.93 M12.00 4.80L12.00 2.00 M17.09 6.91L19.07 4.93" stroke-width="4" stroke-linecap="butt"/></svg>
     </button>
     <div class="fiche-niveau">
       <p class="numero-niveau" id="debut-numero">Niveau 1</p>
@@ -219,6 +226,40 @@
     <div class="boutons-fin">
       <button id="bouton-annuler-defi" class="secondaire" type="button">Annuler</button>
       <button id="bouton-relever-defi" type="button">Relever le défi</button>
+    </div>
+  </div>
+
+  <!-- Réglages -->
+  <div class="ecran ecran-reglages" id="ecran-reglages" hidden role="dialog" aria-labelledby="titre-reglages">
+    <div class="fiche-niveau fiche-reglages">
+      <h1 id="titre-reglages">Réglages</h1>
+      <p class="titre-reglage">Pour tourner</p>
+      <div class="choix-direction" role="radiogroup" aria-label="Pour tourner">
+        <button class="choix" id="choix-toucher" type="button" role="radio" aria-checked="false">
+          <svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="2" width="44" height="28" rx="6" class="ecran-dessin"/><path d="M24 4v24" class="milieu"/><path d="M15 10l-5 6 5 6M33 10l5 6-5 6" class="fleches"/></svg>
+          <strong>Toucher</strong>
+          <span>Touche l’écran à gauche ou à droite. Reste appuyé pour tourner plus fort.</span>
+        </button>
+        <button class="choix" id="choix-glisser" type="button" role="radio" aria-checked="false">
+          <svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="2" width="44" height="28" rx="6" class="ecran-dessin"/><circle cx="24" cy="18" r="4" class="pouce"/><path d="M17 18h-7M31 18h7M13 15l-3 3 3 3M35 15l3 3-3 3" class="fleches"/></svg>
+          <strong>Glisser</strong>
+          <span>Pose le pouce, puis glisse-le. Plus précis.</span>
+        </button>
+      </div>
+      <div class="lignes-reglages">
+        <button class="ligne-reglage" id="reglage-musique" type="button" role="switch" aria-checked="true">
+          <span>Musique</span><span class="interrupteur"></span>
+        </button>
+        <button class="ligne-reglage" id="reglage-sons" type="button" role="switch" aria-checked="true">
+          <span>Sons</span><span class="interrupteur"></span>
+        </button>
+        <button class="ligne-reglage" id="reglage-vibrations" type="button" role="switch" aria-checked="true">
+          <span>Vibrations</span><span class="interrupteur"></span>
+        </button>
+      </div>
+    </div>
+    <div class="boutons-fin">
+      <button id="fermer-reglages" class="bouton-principal" type="button">C’est bon !</button>
     </div>
   </div>
 
