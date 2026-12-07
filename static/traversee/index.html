@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-OV-zohyx.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-KQ7dhctN.css">
+  <script type="module" crossorigin src="./assets/index-Baslu-ns.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CqytjFdL.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -22,40 +22,52 @@
       <button id="bouton-recommencer" class="bouton-rond" type="button" aria-label="Recommencer le niveau">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
       </button>
-      <button id="bouton-changer-bateau" class="bouton-changer" type="button" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
-        <span id="nom-autre-bateau">Galion</span>
-      </button>
     </div>
     <div class="choix-bateau choix-course" id="choix-bateau-course" hidden></div>
     <div class="chrono" id="chrono">0:00.0</div>
+    <!-- Instruments, tous de la même hauteur : marée à gauche, direction au milieu, vent, vitesse à droite. -->
+    <div class="instruments">
+      <div class="instruments-gauche">
+        <span class="pastille maree" id="info-maree" hidden>
+          <span class="jauge-maree"><span id="niveau-maree"></span></span>
+          <b class="sens-maree" id="sens-maree">↑</b> Marée
+        </span>
+      </div>
+      <div class="cap">
+        <svg class="fleche" id="fleche" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 0 L14 18 L7 14 L0 18 Z"/></svg>
+        <span id="distance">— m</span>
+      </div>
+      <div class="instruments-droite">
+        <span class="pastille vent" id="info-vent" hidden>
+          <svg class="fleche-vent" id="fleche-vent" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M13 6l6 6-6 6"/></svg>
+          <span class="mot-vent">Vent</span>
+        </span>
+        <div class="compteur" id="compteur" hidden aria-label="Vitesse">
+          <svg viewBox="0 0 48 26" aria-hidden="true">
+            <path class="compteur-fond" d="M5 23a19 19 0 0 1 38 0" pathLength="100"/>
+            <path class="compteur-arc" id="compteur-arc" d="M5 23a19 19 0 0 1 38 0" pathLength="100"/>
+          </svg>
+          <span class="compteur-valeur" id="compteur-valeur">0</span>
+        </div>
+      </div>
+    </div>
+    <!-- Ligne du dessous : le bateau (à gauche), les bouées qui restent (sous la flèche). -->
+    <div class="sous-instruments">
+      <div class="sous-gauche">
+        <span class="pastille bateau-joue" id="info-bateau" hidden></span>
+        <button id="bouton-changer-bateau" class="bouton-changer" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+          <span id="nom-autre-bateau">Galion</span>
+        </button>
+      </div>
+      <span class="pastille bouees" id="info-bouees" hidden></span>
+    </div>
     <button class="etiquette-coequipier" id="etiquette-coequipier" type="button" hidden>Éclaireur</button>
     <button class="bouton-mon-bateau" id="bouton-mon-bateau" type="button" hidden>Regarder devant</button>
-    <div class="cap">
-      <svg class="fleche" id="fleche" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 0 L14 18 L7 14 L0 18 Z"/></svg>
-      <span id="distance">— m</span>
-    </div>
-    <div class="infos">
-      <span class="pastille bateau-joue" id="info-bateau" hidden></span>
-      <span class="pastille" id="info-bouees" hidden></span>
-      <span class="pastille vent" id="info-vent" hidden>
-        <svg class="fleche-vent" id="fleche-vent" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M13 6l6 6-6 6"/></svg>
-        Vent
-      </span>
-      <span class="pastille maree" id="info-maree" hidden>
-        <span class="jauge-maree"><span id="niveau-maree"></span></span>
-        <span id="texte-maree">Marée</span>
-      </span>
-    </div>
   </div>
 
   <!-- Réglages pendant la course (le jeu se met en pause), au même endroit que sur les autres écrans -->
   <button id="bouton-reglages-course" class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages (pause)" hidden></button>
-  <div class="compteur" id="compteur" hidden>
-    <span class="compteur-valeur" id="compteur-valeur">0</span>
-    <span class="compteur-unite">nœuds</span>
-    <div class="compteur-barre"><div class="compteur-rempli" id="compteur-rempli"></div></div>
-  </div>
 
   <!-- Mode « toucher » : où toucher pour tourner (s'allume du côté touché) -->
   <div class="indices-toucher" id="indices-toucher" hidden aria-hidden="true">
