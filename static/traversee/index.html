@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-DdA2T6_q.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-YP2xMOSC.css">
+  <script type="module" crossorigin src="./assets/index-BaTrahQx.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D_nd_src.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -87,6 +87,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg>
       Défi reçu
     </button>
+    <button class="bouton-defi-recu" id="bouton-duo" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5"/></svg>
+      Jouer à deux
+    </button>
     <button class="bouton-defi-recu" id="bouton-partager-tout" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>
       Partager tous mes temps
@@ -118,6 +122,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> <span id="texte-jouer">Jouer</span>
     </button>
     <button id="bouton-revoir-debut" class="bouton-lien" type="button" hidden>Revoir tes meilleurs fantômes</button>
+    <button id="bouton-duo-debut" class="bouton-lien" type="button">Jouer ce niveau à deux</button>
     <div class="boutons-fin boutons-equipage" id="debut-equipage" hidden>
       <button id="debut-eclaireur" class="bouton-principal" type="button">Jouer l’éclaireur</button>
       <button id="debut-galion" class="bouton-principal" type="button">Jouer le galion</button>
@@ -252,6 +257,21 @@
     <div class="boutons-fin">
       <button id="bouton-annuler-defi" class="secondaire" type="button">Annuler</button>
       <button id="bouton-relever-defi" type="button">Relever le défi</button>
+    </div>
+  </div>
+
+  <!-- Jouer à deux : créer une partie (code à donner) ou rejoindre celle d'un ami -->
+  <div class="ecran ecran-defi" id="fenetre-duo" hidden>
+    <div class="fiche-niveau">
+      <h1>Jouer à deux</h1>
+      <p class="description" id="duo-texte"></p>
+      <p class="code-duo" id="duo-code" hidden></p>
+      <input id="duo-saisie" class="saisie-duo" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off" hidden />
+      <p class="petit" id="duo-etat"></p>
+    </div>
+    <div class="boutons-fin">
+      <button id="duo-annuler" class="secondaire" type="button">Annuler</button>
+      <button id="duo-rejoindre" type="button" hidden>Rejoindre</button>
     </div>
   </div>
 
