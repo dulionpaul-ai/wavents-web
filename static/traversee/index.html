@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-DTv1s5-c.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ddS4KNwx.css">
+  <script type="module" crossorigin src="./assets/index-C4dwFP25.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CFN3LwE8.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -212,6 +212,7 @@
         <span class="revoir-course joueur"><i></i>Toi <b id="revoir-temps-joueur"></b></span>
         <span class="revoir-course fantome" id="revoir-legende-fantome"><i></i><span id="revoir-nom-fantome"></span> <b id="revoir-temps-fantome"></b></span>
         <span class="revoir-course record" id="revoir-legende-record" hidden><i></i>Record d’avant <b id="revoir-temps-record"></b></span>
+        <span class="revoir-course precedent" id="revoir-legende-precedents" hidden><i></i>Autres courses <b id="revoir-nombre-precedents"></b></span>
       </div>
       <div class="revoir-chrono" id="revoir-chrono">0:00.0</div>
     </div>
@@ -241,6 +242,7 @@
         Plan suivant
       </button>
       <button id="revoir-vitesse" class="bouton-cine" type="button">×1</button>
+      <button id="revoir-tous" class="bouton-cine" type="button">Tous les fantômes</button>
       <button id="revoir-recommencer" class="bouton-rond" type="button" aria-label="Recommencer le replay">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
       </button>
