@@ -71,6 +71,27 @@
       $("jeu-ok-titre").textContent = deja ? "Tu participes déjà, " + p.prenom + " ! 🎉" : "C'est noté, " + p.prenom + " ! 🎉";
       $("jeu-ok-num").textContent = deja ? "🎟️ Tu es dans le jeu" : "🎟️ 1 ticket";
       partage($("jeu-partager"), $("jeu-lien"), page.dataset.base + "/gagner/" + slug + "/?p=" + p.code, titre);
+      // Déjà validée ? Alors plus de « Dernière étape » (Paul, 07/12/2026).
+      if (p.jeton) {
+        rpc(page, "jeu_ma_participation", { p_jeton: p.jeton }).then(function (m) {
+          if (m && m.ok && m.confirme) { $("jeu-mail").hidden = true; $("jeu-valide").hidden = false; }
+        }).catch(function () {});
+      }
+      var bouton = $("jeu-renvoyer");
+      if (bouton && !bouton.dataset.pret) {
+        bouton.dataset.pret = "1";
+        bouton.addEventListener("click", function () {
+          var st = $("jeu-renvoi-status");
+          bouton.disabled = true;
+          say(st, "Envoi…");
+          rpc(page, "jeu_renvoyer_mail", { p_jeton: p.jeton }).then(function (r) {
+            if (r && r.confirme) { $("jeu-mail").hidden = true; $("jeu-valide").hidden = false; return; }
+            if (r && r.ok) { say(st, "C'est renvoyé ! Regarde aussi les indésirables.", "ok"); count("jeu-renvoyer-mail"); return; }
+            say(st, r && r.raison === "trop" ? "Déjà renvoyé 3 fois : écris-nous à hello@wavents.fr." : "Impossible de renvoyer le mail.", "err");
+          }).catch(function () { say(st, "Pas de connexion, réessaie.", "err"); })
+            .then(function () { setTimeout(function () { bouton.disabled = false; }, 60000); });
+        });
+      }
     };
 
     rpc(page, "jeu_public", { p_slug: slug }).then(function (j) {

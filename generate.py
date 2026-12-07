@@ -2964,6 +2964,9 @@ JEU_CSS = """<style>
 .jeu-plus h3 { margin: 0 0 6px; font-size: 1.15rem; text-wrap: balance; }
 .jeu-mail { margin: 4px 0 18px; padding: 14px 16px; border-radius: 18px; line-height: 1.5; text-align: left;
   background: color-mix(in srgb, var(--sun) 30%, var(--card)); border: 2px solid var(--sun); }
+.jeu-mail p { margin: 0; }
+.jeu-mail .jeu-renvoi { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.jeu-valide { margin: 4px 0 14px; font-weight: 700; color: var(--ink); }
 .jeu-petit { font-size: .92rem; color: var(--ink-soft); margin: 0; }
 .jeu-plus p { margin: 0 0 10px; line-height: 1.5; }
 .jeu-lien { display: flex; gap: 8px; }
@@ -3038,7 +3041,11 @@ def jeu_page(jeu: dict) -> str:
 
     <div class="panel jeu-ok" id="jeu-ok" hidden>
       <h2 id="jeu-ok-titre">C'est noté&nbsp;! 🎉</h2>
-      <p class="jeu-mail">📩 <b>Dernière étape&nbsp;: ouvre le mail qu'on vient de t'envoyer et clique dedans pour valider ta participation.</b> Sans ce clic, tu n'es pas dans le tirage. Pense à regarder les indésirables.</p>
+      <div class="jeu-mail" id="jeu-mail">
+        <p>📩 <b>Dernière étape&nbsp;: ouvre le mail qu'on vient de t'envoyer et clique dedans pour valider ta participation.</b> Sans ce clic, tu n'es pas dans le tirage. Pense à regarder les indésirables.</p>
+        <p class="jeu-renvoi"><button class="btn" type="button" id="jeu-renvoyer">Renvoyer le mail</button> <span id="jeu-renvoi-status" role="status"></span></p>
+      </div>
+      <p class="jeu-valide" id="jeu-valide" hidden>✅ Ta participation est validée.</p>
       <div class="jeu-ticket"><small>Tirage du {e(jeu["tirage_txt"].rsplit(" ", 1)[0]).replace(" ", "&nbsp;")}</small><b id="jeu-ok-num"></b></div>
       <div class="jeu-plus">
         <h3>Plus de tickets = plus de chances</h3>
