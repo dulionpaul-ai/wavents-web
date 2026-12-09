@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Traversée</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-CC6RkOwC.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-RPEUx73b.css">
+  <script type="module" crossorigin src="./assets/index-Bb8n8kjB.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CCA4BY27.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -217,25 +217,40 @@
     <p class="tour-aide">Touche l’écran pour passer</p>
   </div>
 
-  <!-- Replay de la course : les deux trajectoires, en plans de cinéma -->
+  <!-- Replay de la course : les trajectoires rejouées, en plans de cinéma. Image dégagée : pas de bandes noires,
+       les noms sont sur les bateaux ; en haut le chrono et l'écart en direct, en bas la frise et quatre boutons. -->
   <div class="revoir" id="revoir" hidden>
-    <div class="bande-cinema haut">
-      <div class="revoir-legende">
-        <span class="revoir-course joueur"><i></i>Toi <b id="revoir-temps-joueur"></b></span>
-        <span class="revoir-course fantome" id="revoir-legende-fantome"><i></i><span id="revoir-nom-fantome"></span> <b id="revoir-temps-fantome"></b></span>
-        <span class="revoir-course record" id="revoir-legende-record" hidden><i></i>Record d’avant <b id="revoir-temps-record"></b></span>
-        <span class="revoir-course precedent" id="revoir-legende-precedents" hidden><i></i>Autres courses <b id="revoir-nombre-precedents"></b></span>
+    <div class="revoir-haut">
+      <button id="revoir-fermer" class="bouton-rond" type="button" aria-label="Fermer le replay">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="revoir-centre">
+        <div class="revoir-chrono" id="revoir-chrono">0:00.0</div>
+        <div class="revoir-ecart" id="revoir-ecart" hidden></div>
       </div>
-      <div class="revoir-chrono" id="revoir-chrono">0:00.0</div>
+      <span class="revoir-place" aria-hidden="true"></span>
     </div>
     <span class="etiquette-bateau joueur" id="etiquette-joueur">Toi</span>
     <span class="etiquette-bateau fantome" id="etiquette-fantome"></span>
-    <p class="revoir-verdict" id="revoir-verdict" hidden></p>
-    <!-- À la fin du Replay : les mêmes choix qu'en fin de course -->
+    <!-- Bilan de fin : le verdict, puis les temps de chacun -->
+    <div class="revoir-verdict" id="revoir-verdict" hidden>
+      <p id="revoir-verdict-texte"></p>
+      <p class="revoir-temps">
+        <span class="joueur"><i></i>Toi <b id="revoir-temps-joueur"></b></span>
+        <span class="fantome" id="revoir-legende-fantome"><i></i><span id="revoir-nom-fantome"></span> <b id="revoir-temps-fantome"></b></span>
+        <span class="record" id="revoir-legende-record" hidden><i></i>Record d’avant <b id="revoir-temps-record"></b></span>
+      </p>
+    </div>
+    <!-- À la fin du Replay : les mêmes choix qu'en fin de course, et « Revoir » pour le relancer -->
     <div class="revoir-fin" id="revoir-fin" hidden>
-      <button id="revoir-niveaux" class="revoir-niveaux" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
-      </button>
+      <div class="revoir-liens">
+        <button id="revoir-niveaux" class="revoir-niveaux" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Niveaux
+        </button>
+        <button id="revoir-recommencer" class="revoir-niveaux" type="button">
+          <span aria-hidden="true">🎬</span> Revoir
+        </button>
+      </div>
       <div class="revoir-boutons">
         <button id="revoir-reessayer" class="revoir-reessayer" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Réessayer
@@ -245,19 +260,19 @@
         </button>
       </div>
     </div>
-    <div class="bande-cinema bas">
-      <button id="revoir-fermer" class="bouton-rond" type="button" aria-label="Fermer le replay">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-      <button id="revoir-plan" class="bouton-cine" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/></svg>
-        Plan suivant
-      </button>
-      <button id="revoir-vitesse" class="bouton-cine" type="button">×1</button>
-      <button id="revoir-tous" class="bouton-cine" type="button">Tous les fantômes</button>
-      <button id="revoir-recommencer" class="bouton-rond" type="button" aria-label="Recommencer le replay">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
-      </button>
+    <div class="revoir-bas" id="revoir-bas">
+      <!-- Frise : toucher ou glisser pour aller à un moment ; un repère à l'arrivée de chaque bateau -->
+      <div class="revoir-frise" id="revoir-frise" role="slider" aria-label="Moment du replay" tabindex="0">
+        <div class="revoir-frise-rempli" id="revoir-frise-rempli"></div>
+        <i class="repere joueur" id="revoir-repere-joueur"></i>
+        <i class="repere fantome" id="revoir-repere-fantome"></i>
+      </div>
+      <div class="revoir-commandes">
+        <button id="revoir-pause" class="bouton-emoji" type="button" aria-label="Pause"><span aria-hidden="true">⏸️</span></button>
+        <button id="revoir-plan" class="bouton-emoji" type="button" aria-label="Changer de caméra"><span aria-hidden="true">🎥</span></button>
+        <button id="revoir-vitesse" class="bouton-emoji" type="button" aria-label="Accélérer"><span aria-hidden="true">⏩</span><b class="pastille" id="revoir-vitesse-pastille" hidden>×2</b></button>
+        <button id="revoir-tous" class="bouton-emoji" type="button" aria-label="Montrer tous les fantômes"><span aria-hidden="true">👻</span><b class="pastille" id="revoir-tous-pastille" hidden></b></button>
+      </div>
     </div>
   </div>
 
