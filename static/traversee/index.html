@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Piracing</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-B-a4rtft.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CUPuc8Wb.css">
+  <script type="module" crossorigin src="./assets/index-B9tQQISo.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DxBV0oWr.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -61,8 +61,15 @@
       </div>
       <span class="pastille bouees" id="info-bouees" hidden></span>
     </div>
-    <button class="etiquette-coequipier" id="etiquette-coequipier" type="button" hidden>Éclaireur</button>
-    <button class="bouton-mon-bateau" id="bouton-mon-bateau" type="button" hidden>Regarder devant</button>
+    <!-- Équipage : pastille au-dessus de l'autre bateau (petite icône dessinée + nom), ou au bord de l'écran avec une flèche -->
+    <button class="etiquette-coequipier" id="etiquette-coequipier" type="button" hidden>
+      <svg class="coequipier-icone" aria-hidden="true"><use id="coequipier-use" href="#icone-eclaireur"/></svg>
+      <span class="coequipier-nom" id="coequipier-nom">Éclaireur</span>
+      <b class="coequipier-ami" id="coequipier-ami" hidden>ami</b>
+    </button>
+    <button class="bouton-mon-bateau" id="bouton-mon-bateau" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg> Regarder devant
+    </button>
   </div>
 
   <!-- Réglages pendant la course (le jeu se met en pause), au même endroit que sur les autres écrans -->
@@ -117,7 +124,7 @@
     </header>
     <div class="boutons-defis">
     <button class="bouton-defi-recu" id="bouton-defi-recu" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4z"/><path d="M8 10h8M8 13h5"/></svg>
+      <svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icone-defi"/></svg>
       Défi reçu
     </button>
     <button class="bouton-defi-recu" id="bouton-duo" type="button">
@@ -125,13 +132,18 @@
       Jouer à deux
     </button>
     <button class="bouton-defi-recu" id="bouton-partager-tout" type="button" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5"/><path d="M5 13v6h14v-6"/></svg>
-      Partager tous mes temps
+      <svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icone-envoyer"/></svg>
+      Envoyer mes temps
     </button>
     </div>
+    <!-- Défis reçus d'un ami pour tous les niveaux : combien on en a battus -->
     <div class="bandeau-ami" id="bandeau-ami" hidden>
-      <span id="texte-ami"></span>
-      <button id="bouton-oublier-ami" type="button" aria-label="Oublier les défis de ton ami">✕</button>
+      <svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icone-coupe"/></svg>
+      <span id="texte-ami">Défis de ton ami</span>
+      <b class="score-ami" id="score-ami"></b>
+      <button id="bouton-oublier-ami" type="button" aria-label="Oublier les défis de ton ami">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+      </button>
     </div>
     <div class="carte" id="liste-niveaux"></div>
     <p class="aide-liste" id="aide-liste"></p>
@@ -143,12 +155,16 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5v13.5"/></svg> Niveaux
     </button>
     <button class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
-    <div class="fiche-niveau">
-      <p class="numero-niveau" id="debut-numero">Niveau 1</p>
-      <h1 id="debut-nom">Le port</h1>
-      <p class="description" id="debut-description"></p>
+    <!-- Fiche du niveau : enseigne de bois (nom + numéro), étoiles et temps, objectif, bateau, aide (première course seulement). -->
+    <div class="fiche-niveau fiche-debut">
+      <div class="enseigne-niveau">
+        <span class="clou g" aria-hidden="true"></span><span class="clou d" aria-hidden="true"></span>
+        <h1 id="debut-nom">Le port</h1>
+        <p class="numero-niveau" id="debut-numero">Niveau 1</p>
+      </div>
       <div class="etoiles" id="debut-etoiles"></div>
       <p class="objectifs" id="debut-objectifs"></p>
+      <p class="description" id="debut-description"></p>
       <div class="choix-bateau" id="choix-bateau" hidden></div>
       <p class="aide-debut" id="aide-debut"></p>
     </div>
@@ -206,16 +222,91 @@
     </div>
   </div>
 
+  <!-- Petits bateaux dessinés en style bonbon (relais, étiquette de l'autre bateau en course) : <use href="#icone-galion"/> -->
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="bonbon-toile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#f1dcb2"/></linearGradient>
+      <linearGradient id="bonbon-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0bb7c"/><stop offset="1" stop-color="#b8722e"/></linearGradient>
+      <linearGradient id="bonbon-turquoise" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ae8dc"/><stop offset="1" stop-color="#139e95"/></linearGradient>
+      <symbol id="icone-eclaireur" viewBox="0 0 32 32">
+        <path d="M15.5 3.2l5.6 1.7-5.6 1.7z" fill="url(#bonbon-or)"/>
+        <path d="M15.5 3v18" stroke="#8a5226" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M16.8 5.5c5.2 3.6 8.8 8.8 9.6 14.5h-9.6z" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M16.8 14.2h8.2" stroke="#e85a3a" stroke-width="2.2"/>
+        <path d="M14.2 7.5L6.6 20h7.6z" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M2.8 21.2h26.6l-3.3 5.6c-.4.7-1.1 1.1-1.9 1.1H8.2c-.8 0-1.5-.4-1.9-1.1z" fill="url(#bonbon-turquoise)" stroke="#0b7b73" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M6.5 23.4h19.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+      </symbol>
+      <symbol id="icone-galion" viewBox="0 0 32 32">
+        <path d="M7 3.5v16M15 1.8v17.5M22 3.5v15" stroke="#8a5226" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M15 1.8l4.6 1.4-4.6 1.4z" fill="#e85a3a"/>
+        <rect x="3.6" y="8.6" width="6.8" height="7" rx="1.8" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.1"/>
+        <rect x="10.6" y="4.4" width="8.8" height="6" rx="1.8" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.1"/>
+        <rect x="10.6" y="11.2" width="8.8" height="6.4" rx="1.8" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.1"/>
+        <rect x="19.4" y="7.6" width="5.2" height="6.4" rx="1.6" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.1"/>
+        <path d="M3.6 12h6.8M10.6 7.4h8.8M10.6 14.4h8.8M19.4 10.8h5.2" stroke="#e85a3a" stroke-width="1.8"/>
+        <rect x="21.6" y="15.6" width="8" height="4.6" rx="1.4" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.2"/>
+        <path d="M1.8 19.2h28.6l-1.2 3.6c-.9 2.9-2.7 4.6-5.6 4.6H8.3c-2.6 0-4.4-1.5-5.3-4.1z" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="8.5" cy="22.8" r="1.2" fill="#5a3318"/><circle cx="13.5" cy="22.8" r="1.2" fill="#5a3318"/><circle cx="18.5" cy="22.8" r="1.2" fill="#5a3318"/><circle cx="23.5" cy="22.8" r="1.2" fill="#5a3318"/>
+        <path d="M5 21h22" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/>
+      </symbol>
+      <!-- Défis entre amis : parchemin à sceau, avion de papier, coupe -->
+      <symbol id="icone-defi" viewBox="0 0 32 32">
+        <rect x="5.5" y="7" width="21" height="18" rx="2" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.3"/>
+        <rect x="3" y="4" width="26" height="5" rx="2.5" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.3"/>
+        <rect x="3" y="23" width="26" height="5" rx="2.5" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.3"/>
+        <path d="M9 13h11M9 17.5h6" stroke="#c99f62" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="21.5" cy="18" r="4.3" fill="url(#bonbon-corail)" stroke="#b8452a" stroke-width="1.3"/>
+        <path d="M21.5 15.1l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z" fill="#fff"/>
+        <path d="M6 5.8h8" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity="0.6"/>
+      </symbol>
+      <symbol id="icone-envoyer" viewBox="0 0 32 32">
+        <path d="M3 14.5L28.5 4 22 27l-6.8-7.6z" fill="url(#bonbon-bleu)" stroke="#1d5f9e" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M15.2 19.4v7.4l3.5-3.9z" fill="#1d5f9e"/>
+        <path d="M15.2 19.4L28.5 4" stroke="#1d5f9e" stroke-width="1.3"/>
+        <path d="M7.5 14l9-3.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </symbol>
+      <symbol id="icone-coupe" viewBox="0 0 32 32">
+        <path d="M9.5 7H5.8a3.6 3.6 0 0 0 4.4 6M22.5 7h3.7a3.6 3.6 0 0 1-4.4 6" fill="none" stroke="#c07d14" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M9 4h14v7.5a7 7 0 0 1-14 0z" fill="url(#bonbon-or)" stroke="#b8741a" stroke-width="1.4"/>
+        <rect x="14" y="18" width="4" height="4.5" fill="url(#bonbon-or)" stroke="#b8741a" stroke-width="1.2"/>
+        <rect x="9" y="22.5" width="14" height="5.5" rx="2" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.3"/>
+        <path d="M12.3 7v4.5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+      </symbol>
+      <symbol id="icone-classique" viewBox="0 0 32 32">
+        <path d="M11 4v17M20 6v15" stroke="#8a5226" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M11 4l4.6 1.4L11 6.8z" fill="#e85a3a"/>
+        <rect x="6" y="7.6" width="10" height="11" rx="2" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.1"/>
+        <rect x="16.4" y="9" width="7.4" height="9.4" rx="1.8" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.1"/>
+        <path d="M6 12.8h10M16.4 13.4h7.4" stroke="#e85a3a" stroke-width="2"/>
+        <path d="M2.6 20.6h26.8l-2.6 5.4c-.5 1.1-1.6 1.8-2.8 1.8H8.4c-1.3 0-2.4-.7-2.9-1.9z" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M6 22.8h20" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <!-- Équipage : l'éclaireur est arrivé, au tour du galion -->
   <div class="ecran ecran-relais" id="ecran-relais" hidden>
     <button class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
     <div class="fiche-niveau fiche-arrivee">
       <p class="numero-niveau">Manche 1 terminée</p>
       <h1>L’éclaireur est arrivé !</h1>
-      <p class="temps" id="relais-temps">0:00.0</p>
+      <!-- Le relais en image : l'éclaireur (fait, avec son temps) passe la main au galion -->
+      <div class="relais-passage">
+        <div class="relais-bateau fait">
+          <svg class="relais-icone" aria-hidden="true"><use href="#icone-eclaireur"/></svg>
+          <span class="relais-nom">Éclaireur</span>
+          <span class="temps" id="relais-temps">0:00.0</span>
+        </div>
+        <svg class="relais-fleche" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+        <div class="relais-bateau a-toi">
+          <svg class="relais-icone" aria-hidden="true"><use href="#icone-galion"/></svg>
+          <span class="relais-nom">Galion</span>
+          <span class="relais-atoi">À toi !</span>
+        </div>
+      </div>
       <p class="petit" id="relais-aide"></p>
-      <p class="description">Manche 2 : le galion part à côté de l’éclaireur, qui refait exactement la même course.
-        Le temps de l’équipage, c’est celui du dernier arrivé.</p>
+      <p class="description">L’éclaireur refait sa course à côté de toi. Le temps de l’équipage, c’est celui du dernier arrivé.</p>
       <div class="actions-course">
         <button id="relais-envoyer" class="bouton-lien" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7h16v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
@@ -249,7 +340,7 @@
   </svg>
 
   <!-- Replay de la course : les trajectoires rejouées, en plans de cinéma, entre deux bandes noires (choix de Nad) ;
-       les noms sont sur les bateaux ; en haut le chrono, en bas la frise et quatre boutons. -->
+       les noms et les temps sont sur les bateaux ; en haut le chrono, en bas quatre commandes blanches. -->
   <div class="revoir" id="revoir" hidden>
     <div class="revoir-haut">
       <button id="revoir-fermer" class="bouton-rond" type="button" aria-label="Fermer le replay">
@@ -260,13 +351,13 @@
       </div>
       <span class="revoir-place" aria-hidden="true"></span>
     </div>
-    <span class="etiquette-bateau joueur" id="etiquette-joueur">Toi</span>
+    <span class="etiquette-bateau joueur" id="etiquette-joueur">Cette course</span>
     <span class="etiquette-bateau fantome" id="etiquette-fantome"></span>
     <!-- Bilan de fin : le verdict, puis les temps de chacun -->
     <div class="revoir-verdict" id="revoir-verdict" hidden>
       <p id="revoir-verdict-texte"></p>
       <p class="revoir-temps">
-        <span class="joueur"><i></i>Toi <b id="revoir-temps-joueur"></b></span>
+        <span class="joueur"><i></i><span id="revoir-nom-joueur">Cette course</span> <b id="revoir-temps-joueur"></b></span>
         <span class="fantome" id="revoir-legende-fantome"><i></i><span id="revoir-nom-fantome"></span> <b id="revoir-temps-fantome"></b></span>
         <span class="record" id="revoir-legende-record" hidden><i></i>Record d’avant <b id="revoir-temps-record"></b></span>
       </p>
@@ -291,32 +382,30 @@
       </div>
     </div>
     <div class="revoir-bas" id="revoir-bas">
-      <!-- Frise : toucher ou glisser pour aller à un moment ; un repère à l'arrivée de chaque bateau -->
-      <div class="revoir-frise" id="revoir-frise" role="slider" aria-label="Moment du replay" tabindex="0">
-        <div class="revoir-frise-rempli" id="revoir-frise-rempli"></div>
-        <i class="repere joueur" id="revoir-repere-joueur"></i>
-        <i class="repere fantome" id="revoir-repere-fantome"></i>
-      </div>
+      <!-- Commandes sans couleur (choix de Nad) : icônes blanches dessinées sur la bande noire, et le mot « Tous » -->
       <div class="revoir-commandes">
-        <button id="revoir-pause" class="bouton-emoji" type="button" aria-label="Pause"><svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="7" height="20" rx="3.5" fill="url(#bonbon-corail)" stroke="#b8452a" stroke-width="1.5"/><rect x="18" y="6" width="7" height="20" rx="3.5" fill="url(#bonbon-corail)" stroke="#b8452a" stroke-width="1.5"/><path d="M9.5 9v5M20.5 9v5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.7"/></svg></button>
-        <button id="revoir-plan" class="bouton-emoji" type="button" aria-label="Changer de caméra"><svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><path d="M21 13l7-4v14l-7-4z" fill="url(#bonbon-bleu)" stroke="#1d5f9e" stroke-width="1.5" stroke-linejoin="round"/><rect x="3" y="9" width="19" height="15" rx="4.5" fill="url(#bonbon-bleu)" stroke="#1d5f9e" stroke-width="1.5"/><circle cx="12.5" cy="16.5" r="4.2" fill="url(#bonbon-or)" stroke="#b8741a" stroke-width="1.3"/><circle cx="11.3" cy="15.3" r="1.3" fill="#fff" opacity="0.85"/><path d="M6.5 12h4" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.7"/></svg></button>
-        <button id="revoir-vitesse" class="bouton-emoji" type="button" aria-label="Accélérer"><svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8.5c0-1.6 1.7-2.5 3-1.6l9 6.3c1.1.8 1.1 2.4 0 3.2l-9 6.3c-1.3.9-3 0-3-1.6z" fill="url(#bonbon-or)" stroke="#b8741a" stroke-width="1.5" stroke-linejoin="round"/><path d="M15 8.5c0-1.6 1.7-2.5 3-1.6l9 6.3c1.1.8 1.1 2.4 0 3.2l-9 6.3c-1.3.9-3 0-3-1.6z" fill="url(#bonbon-or)" stroke="#b8741a" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 10.5l3 2M18 10.5l3 2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/></svg><b class="pastille" id="revoir-vitesse-pastille" hidden>×2</b></button>
-        <button id="revoir-tous" class="bouton-emoji" type="button" aria-label="Montrer tous les fantômes"><svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27V15a10 10 0 0 1 20 0v12l-3.3-2.4-3.4 2.4-3.3-2.4-3.4 2.4-3.3-2.4z" fill="url(#bonbon-blanc)" stroke="#8a73d6" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="12.8" cy="14" rx="1.6" ry="2.2" fill="#3b2f63"/><ellipse cx="19.2" cy="14" rx="1.6" ry="2.2" fill="#3b2f63"/><circle cx="13.3" cy="13.2" r="0.6" fill="#fff"/><circle cx="19.7" cy="13.2" r="0.6" fill="#fff"/><ellipse cx="10" cy="19" rx="1.6" ry="1" fill="#ff9ab8" opacity="0.8"/><ellipse cx="22" cy="19" rx="1.6" ry="1" fill="#ff9ab8" opacity="0.8"/><path d="M10 9.5a7 7 0 0 1 4-2.3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><b class="pastille" id="revoir-tous-pastille" hidden></b></button>
+        <button id="revoir-pause" class="revoir-cmd" type="button" aria-label="Pause"><svg class="icone-blanche" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.6"/><rect x="14" y="4.5" width="4" height="15" rx="1.6"/></svg></button>
+        <button id="revoir-plan" class="revoir-cmd" type="button" aria-label="Changer de caméra"><svg class="icone-blanche trait" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="13.5" height="11" rx="3"/><path d="M16 11l5-3v9l-5-3"/><circle cx="9.2" cy="12.5" r="2.4"/></svg></button>
+        <button id="revoir-vitesse" class="revoir-cmd" type="button" aria-label="Accélérer"><svg class="icone-blanche" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.6c0-1 1.1-1.6 1.9-1l6.6 4.9c.7.5.7 1.5 0 2l-6.6 4.9c-.8.6-1.9 0-1.9-1z"/><path d="M12 6.6c0-1 1.1-1.6 1.9-1l6.6 4.9c.7.5.7 1.5 0 2l-6.6 4.9c-.8.6-1.9 0-1.9-1z"/></svg><b class="revoir-x2" id="revoir-vitesse-pastille" hidden>×2</b></button>
+        <button id="revoir-tous" class="revoir-cmd revoir-mot" type="button" aria-pressed="false" aria-label="Montrer tous les fantômes">Tous</button>
       </div>
     </div>
   </div>
 
   <!-- Coller un défi reçu -->
   <div class="ecran ecran-defi" id="fenetre-defi" hidden>
-    <div class="fiche-niveau">
+    <div class="fiche-niveau fiche-defi">
+      <svg class="icone-bonbon defi-grande-icone" viewBox="0 0 32 32" aria-hidden="true"><use href="#icone-defi"/></svg>
       <h1>Défi reçu</h1>
-      <p class="description">Tape le code que ton ami t’a envoyé (par exemple 12-4127), ou colle tout son message.</p>
-      <textarea id="texte-defi" rows="3" placeholder="12-4127" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p class="description">Tape le code de ton ami, ou colle son message.</p>
+      <textarea id="texte-defi" rows="2" placeholder="12-4127" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
       <p class="petit erreur" id="erreur-defi"></p>
     </div>
     <div class="boutons-fin">
       <button id="bouton-annuler-defi" class="secondaire" type="button">Annuler</button>
-      <button id="bouton-relever-defi" type="button">Relever le défi</button>
+      <button id="bouton-relever-defi" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> Jouer
+      </button>
     </div>
   </div>
 
@@ -338,9 +427,11 @@
   <!-- Réglages -->
   <!-- Page d'histoire : la première fois qu'on ouvre un chapitre -->
   <div class="ecran ecran-histoire" id="ecran-histoire" hidden role="dialog" aria-labelledby="histoire-titre">
+    <!-- Parchemin roulé en haut et en bas, chapitre sur une petite planche clouée. -->
     <div class="fiche-niveau fiche-histoire">
       <p class="numero-niveau" id="histoire-chapitre"></p>
       <h1 id="histoire-titre"></h1>
+      <svg class="histoire-trait" viewBox="0 0 120 14" aria-hidden="true"><path d="M4 7h44M72 7h44" stroke="#a0662e" stroke-width="2.5" stroke-linecap="round"/><path d="M60 1.5l5.5 5.5-5.5 5.5-5.5-5.5z" fill="#c0392b"/></svg>
       <div class="histoire-texte" id="histoire-texte"></div>
       <p class="petit" id="histoire-note" hidden></p>
     </div>
@@ -349,36 +440,41 @@
 
   <div class="ecran ecran-reglages" id="ecran-reglages" hidden role="dialog" aria-labelledby="titre-reglages">
     <div class="fiche-niveau fiche-reglages">
-      <h1 id="titre-reglages">Réglages</h1>
+      <!-- Titre sur une petite planche de bois, comme l'écran titre ; « Pause » quand le jeu attend en course -->
+      <div class="planche-reglages"><span class="clou"></span><span class="clou"></span><h1 id="titre-reglages">Réglages</h1></div>
       <p class="titre-reglage">Pour tourner</p>
       <div class="choix-direction" role="radiogroup" aria-label="Pour tourner">
         <button class="choix" id="choix-toucher" type="button" role="radio" aria-checked="false">
           <svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="2" width="44" height="28" rx="6" class="ecran-dessin"/><path d="M24 4v24" class="milieu"/><path d="M15 10l-5 6 5 6M33 10l5 6-5 6" class="fleches"/></svg>
           <strong>Toucher</strong>
-          <span>Touche l’écran à gauche ou à droite. Reste appuyé pour tourner plus fort.</span>
+          <span>Touche à gauche ou à droite.</span>
         </button>
         <button class="choix" id="choix-glisser" type="button" role="radio" aria-checked="false">
           <svg viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="2" width="44" height="28" rx="6" class="ecran-dessin"/><circle cx="24" cy="18" r="4" class="pouce"/><path d="M17 18h-7M31 18h7M13 15l-3 3 3 3M35 15l3 3-3 3" class="fleches"/></svg>
           <strong>Glisser</strong>
-          <span>Pose le pouce, puis glisse-le. Plus précis.</span>
+          <span>Glisse le pouce. Plus précis.</span>
         </button>
       </div>
-      <div class="lignes-reglages">
-        <button class="ligne-reglage" id="reglage-musique" type="button" role="switch" aria-checked="true">
-          <span>Musique</span><span class="interrupteur"></span>
+      <!-- Trois pastilles bonbon : colorées = oui, grises et barrées = non -->
+      <div class="tuiles-reglages">
+        <button class="tuile-reglage musique" id="reglage-musique" type="button" role="switch" aria-checked="true">
+          <span class="bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2l10-2.4v11.3" class="trait"/><circle cx="6.6" cy="17.6" r="2.8"/><circle cx="16.6" cy="15.2" r="2.8"/><path d="M4 4l16 16" class="barre"/></svg></span>
+          <span class="nom">Musique</span>
         </button>
-        <button class="ligne-reglage" id="reglage-sons" type="button" role="switch" aria-checked="true">
-          <span>Sons</span><span class="interrupteur"></span>
+        <button class="tuile-reglage sons" id="reglage-sons" type="button" role="switch" aria-checked="true">
+          <span class="bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2h3.6l5-4.2v14l-5-4.2H3.5z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8" class="trait"/><path d="M4 4l16 16" class="barre"/></svg></span>
+          <span class="nom">Sons</span>
         </button>
-        <button class="ligne-reglage" id="reglage-vibrations" type="button" role="switch" aria-checked="true">
-          <span>Vibrations</span><span class="interrupteur"></span>
+        <button class="tuile-reglage vibrations" id="reglage-vibrations" type="button" role="switch" aria-checked="true">
+          <span class="bulle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.5" width="8" height="17" rx="2.2"/><path d="M4.6 8.4l-1.4 1.8 1.4 1.8-1.4 1.8 1.4 1.8M19.4 8.4l1.4 1.8-1.4 1.8 1.4 1.8-1.4 1.8" class="trait"/><path d="M4 4l16 16" class="barre"/></svg></span>
+          <span class="nom">Vibrations</span>
         </button>
       </div>
-      <p class="credits">Musique originale. Instruments : FluidR3 GM (Frank Wen), licence CC BY 3.0.</p>
     </div>
     <div class="boutons-fin">
       <button id="fermer-reglages" class="bouton-principal" type="button">C’est bon !</button>
     </div>
+    <p class="credits">Musique originale. Instruments : FluidR3 GM (Frank Wen), licence CC BY 3.0.</p>
   </div>
 
   <div class="voile-ecran" id="voile-ecran" aria-hidden="true"></div>
