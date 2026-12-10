@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Piracing</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-KdPDfra1.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DxBV0oWr.css">
+  <script type="module" crossorigin src="./assets/index-DkPtbg6e.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-HKQ4CUPs.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -109,6 +109,10 @@
   <!-- Page Liste : tous les niveaux et la progression -->
   <div class="page-liste" id="page-liste">
     <button class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
+    <!-- La page défile (défilement natif, avec son élan), mais le contenu est déplacé à chaque image par le jeu,
+         en même temps que la carte 3D dessinée derrière : les îles et les noms bougent ensemble, sans décalage. -->
+    <div class="liste-fenetre">
+    <div class="liste-contenu" id="liste-contenu">
     <header class="entete-liste">
       <h1 class="logo">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M23 4v30H8z" fill="#fff"/><path d="M27 10v24h11z" fill="#fff" opacity=".85"/><path d="M5 37h38l-5 6H10z" fill="#e0b47f"/></svg>
@@ -147,6 +151,9 @@
     </div>
     <div class="carte" id="liste-niveaux"></div>
     <p class="aide-liste" id="aide-liste"></p>
+    </div>
+    </div>
+    <div class="liste-espace" id="liste-espace"></div>
   </div>
 
   <!-- Début d'un niveau -->
