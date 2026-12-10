@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Piracing</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-BrVH3jeD.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BrMO6ruo.css">
+  <script type="module" crossorigin src="./assets/index-C1Gx_hlu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DseYeThE.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -54,10 +54,7 @@
     <div class="sous-instruments">
       <div class="sous-gauche">
         <span class="pastille bateau-joue" id="info-bateau" hidden></span>
-        <!-- Coop : messages tout prêts (icônes dessinées) et qualité de la liaison -->
-        <button id="bouton-messages" class="bouton-changer bouton-messages" type="button" aria-label="Messages" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>
-        </button>
+        <!-- Coop : qualité de la liaison (le bouton des messages est posé à côté, voir #bouton-messages) -->
         <span class="liaison" id="liaison" hidden aria-label="Liaison"><i></i><i></i><i></i></span>
         <button id="bouton-changer-bateau" class="bouton-changer" type="button" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
@@ -73,8 +70,7 @@
       <b class="coequipier-ami" id="coequipier-ami" hidden>ami</b>
       <span class="coequipier-msg" id="coequipier-msg" hidden></span>
     </button>
-    <!-- Coop : les messages qu'on peut envoyer (un toucher envoie et referme) -->
-    <div class="palette-messages" id="palette-messages" hidden></div>
+
     <button class="bouton-mon-bateau" id="bouton-mon-bateau" type="button" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg> Regarder devant
     </button>
@@ -99,6 +95,12 @@
   </div>
 
   <div class="decompte" id="decompte" hidden aria-live="assertive"></div>
+  <!-- Coop : messages tout prêts, à tout moment (un toucher ouvre la palette, un autre envoie), et petites nouvelles de l'ami -->
+  <button id="bouton-messages" class="bouton-messages" type="button" aria-label="Messages" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>
+  </button>
+  <div class="palette-messages" id="palette-messages" hidden></div>
+  <div class="info-coop" id="info-coop" aria-live="polite" hidden></div>
   <div class="bandeau" id="bandeau" aria-live="polite"></div>
   <div class="vignette-choc" aria-hidden="true"></div>
 
@@ -118,6 +120,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5"/></svg>
         Coop
       </button>
+      <button class="titre-jour" id="titre-jour" type="button">Défi du jour</button>
     </div>
   </div>
 
@@ -142,6 +145,10 @@
       </div>
     </header>
     <div class="boutons-defis">
+    <button class="bouton-defi-recu bouton-jour" id="bouton-jour" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 12.6l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/></svg>
+      Défi du jour
+    </button>
     <button class="bouton-defi-recu" id="bouton-defi-recu" type="button">
       <svg class="icone-bonbon" viewBox="0 0 32 32" aria-hidden="true"><use href="#icone-defi"/></svg>
       Défi reçu
@@ -188,6 +195,11 @@
       <p class="objectifs" id="debut-objectifs"></p>
       <p class="description" id="debut-description"></p>
       <div class="choix-bateau" id="choix-bateau" hidden></div>
+      <!-- Coop : les deux joueurs avec le bateau choisi et « Prêt ! » ; le chef d'équipage peut changer de niveau -->
+      <div class="debut-coop" id="debut-coop" hidden>
+        <ul class="coop-joueurs" id="debut-coop-joueurs"></ul>
+        <button id="coop-changer-niveau" class="bouton-lien" type="button">Changer de niveau</button>
+      </div>
       <p class="aide-debut" id="aide-debut"></p>
     </div>
     <button id="bouton-jouer" class="bouton-principal" type="button">
@@ -462,17 +474,41 @@
           </button>
         </div>
         <ul class="coop-joueurs" id="coop-joueurs"></ul>
-        <p class="titre-reglage">Ton bateau</p>
-        <div class="choix-bateau coop-bateaux" id="coop-bateaux"></div>
-        <p class="titre-reglage">Niveau</p>
-        <select id="coop-niveau" class="coop-niveau"></select>
-        <p class="coop-niveau-ami" id="coop-niveau-ami" hidden></p>
         <p class="petit" id="coop-etat"></p>
       </div>
     </div>
     <div class="boutons-fin">
       <button id="duo-annuler" class="secondaire" type="button">Quitter</button>
-      <button id="coop-pret" type="button" hidden>Prêt !</button>
+      <button id="coop-choisir" type="button" hidden>Choisir le niveau</button>
+    </div>
+  </div>
+
+  <!-- Défi du jour : le même niveau pour tout le monde, un classement, le Replay des meilleurs -->
+  <div class="ecran ecran-defi ecran-jour" id="ecran-jour" hidden>
+    <div class="fiche-niveau fiche-jour">
+      <h1>Défi du jour</h1>
+      <p class="jour-niveau"><b id="jour-niveau"></b> <span id="jour-bateau"></span></p>
+      <p class="petit" id="jour-prochain"></p>
+      <p class="jour-moi" id="jour-moi"></p>
+      <ol class="jour-classement" id="jour-classement"></ol>
+      <p class="petit" id="jour-etat"></p>
+      <label class="coop-pseudo jour-pseudo"><span class="titre-reglage">Ton nom au classement</span>
+        <input id="jour-pseudo" maxlength="12" autocomplete="off" spellcheck="false" />
+      </label>
+      <div class="actions-course">
+        <button id="jour-replay-premier" class="bouton-lien" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/></svg> Replay du 1er
+        </button>
+        <button id="jour-replay-tous" class="bouton-lien" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10.5l5-3v9l-5-3"/></svg> Replay des 20 premiers
+        </button>
+      </div>
+    </div>
+    <div class="boutons-fin">
+      <button id="jour-fermer" class="secondaire" type="button">Fermer</button>
+      <button id="jour-jouer" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> Jouer
+      </button>
     </div>
   </div>
 
