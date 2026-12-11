@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Piracing</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233f95dc'/%3E%3Cpath d='M31 10v34H14z' fill='%23fff'/%3E%3Cpath d='M35 16v28h13z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M10 47h44l-6 7H16z' fill='%23dcae78'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-BJnc4JFE.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DgBJMnJX.css">
+  <script type="module" crossorigin src="./assets/index-CccRCoLV.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DiBJrioE.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -81,8 +81,12 @@
 
   <!-- Mode « toucher » : où toucher pour tourner (s'allume du côté touché) -->
   <div class="indices-toucher" id="indices-toucher" hidden aria-hidden="true">
-    <span class="indice-toucher gauche"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span>
-    <span class="indice-toucher droite"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+    <!-- Lueur sur toute la moitié touchée (c'est toute la moitié de l'écran qui fait tourner, pas seulement la flèche) -->
+    <span class="zone-toucher gauche"></span>
+    <span class="zone-toucher droite"></span>
+    <!-- Flèches courbes, les mêmes que celles du tuto « Glisser » -->
+    <span class="indice-toucher gauche"><svg viewBox="0 0 48 48"><path d="M38 40C38 22 30 14 14 14"/><path d="M22 5l-9 9 9 9"/></svg></span>
+    <span class="indice-toucher droite"><svg viewBox="0 0 48 48"><path d="M10 40C10 22 18 14 34 14"/><path d="M26 5l9 9-9 9"/></svg></span>
   </div>
 
   <!-- Toute première course, mode « glisser » : un pouce dessiné montre le geste (une seule fois) -->
