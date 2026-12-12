@@ -11,8 +11,12 @@
   <link rel="icon" href="./icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icone-180.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <script type="module" crossorigin src="./assets/index-DRUrmctv.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B0f-zs9I.css">
+  <!-- Police pirate du logo, chargée tout de suite : l'écran de chargement s'affiche avant le jeu (sinon une police de
+       secours, plus large, faisait déborder « Piracing » de son arc et le coupait sur les côtés). -->
+  <link rel="preload" href="polices/jolly-lodger.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:Jolly Lodger;font-style:normal;font-weight:400;font-display:block;src:url(polices/jolly-lodger.woff2)format("woff2")}</style>
+  <script type="module" crossorigin src="./assets/index-B-xzF_xL.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CUzMkre9.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
