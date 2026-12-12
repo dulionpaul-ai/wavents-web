@@ -1,0 +1,7 @@
+Sons enregistrés de Piracing (licence CC0 : domaine public, aucun crédit obligatoire).
+Convertis en mp3 mono, volume égalisé, silences coupés.
+
+- mouette-1 à 7 : « Solo Seagull Sound Effects », OpenGameArt (https://opengameart.org/content/solo-seagull-sound-effects), CC0.
+- eclat-1 à 6, crepitement (3 premières secondes de fw_loop) : « 25 CC0 bang / firework SFX », OpenGameArt
+  (https://opengameart.org/content/25-cc0-bang-firework-sfx), CC0.
+- gong (gong_01), clochette (bell_01) : « 100 CC0 SFX », OpenGameArt (https://opengameart.org/content/100-cc0-sfx), CC0.
