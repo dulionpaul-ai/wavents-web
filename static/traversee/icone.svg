@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 -24 272 272">
+<defs>
+        <linearGradient id="logo-or" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fffbe6"/><stop offset="0.38" stop-color="#ffe680"/><stop offset="0.7" stop-color="#ffc23a"/><stop offset="1" stop-color="#f08a24"/>
+        </linearGradient>
+        <linearGradient id="logo-bois" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a86634"/><stop offset="1" stop-color="#6e3a16"/>
+        </linearGradient>
+        <linearGradient id="logo-lame" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e8f0f8"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#9fb0c4"/>
+        </linearGradient>
+        <!-- Forme des lettres, pour découper le reflet -->
+        <clipPath id="logo-lettres"><text class="logo-nom-clip" text-anchor="middle"><textPath href="#logo-arc" startOffset="50%">Piracing</textPath></text></clipPath>
+        <path id="logo-arc" d="M24 252Q200 186 376 252"/>
+      </defs>
+<radialGradient id="fond" cx="0.5" cy="0.5" r="0.7"><stop offset="0" stop-color="#57c4f2"/><stop offset="0.6" stop-color="#2384d4"/><stop offset="1" stop-color="#0e4a8c"/></radialGradient>
+<clipPath id="carre"><rect x="64" y="-24" width="272" height="272"/></clipPath>
+<g clip-path="url(#carre)">
+<rect x="64" y="-24" width="272" height="272" fill="url(#fond)"/>
+<g fill="#fff" opacity="0.13"><path d="M200 112L599 81L599 143z"/><path d="M200 112L580 236L556 294z"/><path d="M200 112L504 372L460 416z"/><path d="M200 112L382 468L324 492z"/><path d="M200 112L231 511L169 511z"/><path d="M200 112L76 492L18 468z"/><path d="M200 112L-60 416L-104 372z"/><path d="M200 112L-156 294L-180 236z"/><path d="M200 112L-199 143L-199 81z"/><path d="M200 112L-180 -12L-156 -70z"/><path d="M200 112L-104 -148L-60 -192z"/><path d="M200 112L18 -244L76 -268z"/><path d="M200 112L169 -287L231 -287z"/><path d="M200 112L324 -268L382 -244z"/><path d="M200 112L460 -192L504 -148z"/><path d="M200 112L556 -70L580 -12z"/></g>
+<path d="M64 214q17-10 34 0t34 0 34 0 34 0 34 0 34 0 34 0 34 0V248H64z" fill="#2a7fd0"/>
+<path d="M64 228q17-10 34 0t34 0 34 0 34 0 34 0 34 0 34 0 34 0V248H64z" fill="#155fa8"/>
+<g ><g >
+          <g stroke="#3a1a08" stroke-width="14" stroke-linecap="round"><path d="M218.5 119.7L292.4 150.3"/><path d="M207.7 130.5L238.3 204.4"/><path d="M192.3 130.5L161.7 204.4"/><path d="M181.5 119.7L107.6 150.3"/><path d="M181.5 104.3L107.6 73.7"/><path d="M192.3 93.5L161.7 19.6"/><path d="M207.7 93.5L238.3 19.6"/><path d="M218.5 104.3L292.4 73.7"/></g>
+          <g stroke="url(#logo-bois)" stroke-width="8" stroke-linecap="round"><path d="M218.5 119.7L292.4 150.3"/><path d="M207.7 130.5L238.3 204.4"/><path d="M192.3 130.5L161.7 204.4"/><path d="M181.5 119.7L107.6 150.3"/><path d="M181.5 104.3L107.6 73.7"/><path d="M192.3 93.5L161.7 19.6"/><path d="M207.7 93.5L238.3 19.6"/><path d="M218.5 104.3L292.4 73.7"/></g>
+          <g fill="url(#logo-bois)" stroke="#3a1a08" stroke-width="4"><circle cx="292.4" cy="150.3" r="8"/><circle cx="238.3" cy="204.4" r="8"/><circle cx="161.7" cy="204.4" r="8"/><circle cx="107.6" cy="150.3" r="8"/><circle cx="107.6" cy="73.7" r="8"/><circle cx="161.7" cy="19.6" r="8"/><circle cx="238.3" cy="19.6" r="8"/><circle cx="292.4" cy="73.7" r="8"/></g>
+          <circle cx="200" cy="112" r="78" fill="none" stroke="#3a1a08" stroke-width="20"/>
+          <circle cx="200" cy="112" r="78" fill="none" stroke="url(#logo-bois)" stroke-width="13"/>
+          <circle cx="200" cy="112" r="78" fill="none" stroke="#ffc23a" stroke-width="2.5" stroke-dasharray="3 13" stroke-linecap="round"/>
+          <circle class="logo-moyeu" cx="200" cy="112" r="22" fill="url(#logo-or)" stroke="#3a1a08" stroke-width="4"/>
+        </g></g>
+        <!-- Tête de mort à bandana au centre de la roue (ne tourne pas) -->
+        <g class="logo-crane" transform="translate(200 112)">
+          <circle r="36" fill="#fff6e6" stroke="#3a1a08" stroke-width="5"/>
+          <path d="M-22 4a22 22 0 1 1 44 0c0 8-5 12-9 13v7h-26v-7c-4-1-9-5-9-13z" fill="#fffdf6" stroke="#3a1a08" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="-9" cy="4" rx="6" ry="7" fill="#3a1a08"/><ellipse cx="9" cy="4" rx="6" ry="7" fill="#3a1a08"/>
+          <path d="M0 11l-3 6h6z" fill="#3a1a08"/>
+          <path d="M-7 18v6M0 18v6M7 18v6" stroke="#3a1a08" stroke-width="2.4"/>
+          <path d="M-24-4q2-22 24-22t24 22q-24-8-48 0z" fill="#e8584a" stroke="#3a1a08" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="-10" cy="-14" r="2.2" fill="#fff"/><circle cx="4" cy="-17" r="2.2" fill="#fff"/><circle cx="14" cy="-10" r="2.2" fill="#fff"/>
+          <path d="M22-6l12-6-3 10 8 6-13 1z" fill="#e8584a" stroke="#3a1a08" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+
+<g transform="translate(200 112) scale(1.7)">
+          <circle r="36" fill="#fff6e6" stroke="#3a1a08" stroke-width="5"/>
+          <path d="M-22 4a22 22 0 1 1 44 0c0 8-5 12-9 13v7h-26v-7c-4-1-9-5-9-13z" fill="#fffdf6" stroke="#3a1a08" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="-9" cy="4" rx="6" ry="7" fill="#3a1a08"/><ellipse cx="9" cy="4" rx="6" ry="7" fill="#3a1a08"/>
+          <path d="M0 11l-3 6h6z" fill="#3a1a08"/>
+          <path d="M-7 18v6M0 18v6M7 18v6" stroke="#3a1a08" stroke-width="2.4"/>
+          <path d="M-24-4q2-22 24-22t24 22q-24-8-48 0z" fill="#e8584a" stroke="#3a1a08" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="-10" cy="-14" r="2.2" fill="#fff"/><circle cx="4" cy="-17" r="2.2" fill="#fff"/><circle cx="14" cy="-10" r="2.2" fill="#fff"/>
+          <path d="M22-6l12-6-3 10 8 6-13 1z" fill="#e8584a" stroke="#3a1a08" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+</g>
+</svg>
