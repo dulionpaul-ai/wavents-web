@@ -329,7 +329,7 @@ export class Soiree {
     this.state = state; this.env = env; this.socks = new Map(); this.timer = null; this.strokes = [];
     state.blockConcurrencyWhile(async () => {
       const g = (await state.storage.get("g")) || {};
-      this.g = Object.assign({ players: {}, round: null, podium: false, used: {}, drawn: [], last: null, ose: false, targets: [], guests: [] }, g);
+      this.g = Object.assign({ players: {}, round: null, podium: false, used: {}, drawn: [], last: null, ose: false, targets: [], guests: [], kids: [] }, g);
       this.g.round = null; // une manche interrompue (redémarrage) repart de l'accueil
     });
   }
@@ -374,7 +374,8 @@ export class Soiree {
     }
     if (m.t == "guests" && s.anim && Array.isArray(m.list)) {
       const seen = new Set();
-      g.guests = m.list.map((x) => String(x || "").trim().replace(/\s+/g, " ").slice(0, 16)).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 60);
+      const clean = (L) => (Array.isArray(L) ? L : []).map((x) => String(x || "").trim().replace(/\s+/g, " ").slice(0, 16)).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 60);
+      g.guests = clean(m.list); g.kids = clean(m.kids);
       this.save(); return this.push();
     }
     const p = s.pid && g.players[s.pid]; if (!p) return;
@@ -382,7 +383,7 @@ export class Soiree {
     if (m.t == "col") { p.col = Math.abs(parseInt(m.col)) % COLORS || 0; this.save(); return this.push(); }
     if (m.t == "vote" && r && r.type == "who" && r.step == "q") {
       const it = r.list[r.i];
-      if (it.k == "who" && g.players[m.target]) r.votes[s.pid] = m.target;
+      if (it.k == "who" && (g.players[m.target] || this.cands().some((c) => c.id == m.target))) r.votes[s.pid] = m.target;
       else if (it.k == "sel") {
         const c = m.joker && s.pid == it.target ? -1 : +m.c;
         if (!(c == -1 || (c >= 0 && c < SELS(it).length))) return;
@@ -564,6 +565,13 @@ export class Soiree {
     if (need.length && ok) { this.clear(); this.timer = setTimeout(() => this.advance(), 700); }
   }
 
+  // Personnes pour qui on peut voter : joueurs + famille pas (encore) connectée + enfants
+  cands() {
+    const g = this.g, out = Object.entries(g.players).map(([pid, p]) => ({ id: pid, name: p.name, col: p.col || 0 }));
+    const have = new Set(out.map((c) => c.name.toLowerCase()));
+    for (const n of [...g.guests, ...(g.kids || [])]) if (!have.has(n.toLowerCase())) { have.add(n.toLowerCase()); out.push({ id: "n:" + n, name: n, col: [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS, away: 1 }); }
+    return out.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  }
   animPids() { const a = new Set(); for (const s of this.socks.values()) if (s.anim && s.pid) a.add(s.pid); return a; }
   arm(ms) { this.clear(); this.timer = setTimeout(() => this.advance(), Math.max(0, ms)); }
   clear() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
@@ -575,7 +583,7 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
-    const v = { t: "state", me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })) };
+    const v = { t: "state", me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
     const r = g.round; if (!r) return v;
     const o = { type: r.type, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size, round: r.round };
     if (r.step == "intro") { v.r = o; return v; }
@@ -583,8 +591,9 @@ export class Soiree {
       const it = r.list[r.i]; o.kind = it.k;
       if (it.k == "who") {
         o.q = "Qui de nous " + (it.ose ? WHO_OSE : WHO)[it.i];
-        if (r.step == "q") { o.done = Object.keys(r.votes).length; o.mine = r.votes[s.pid] || null; }
-        else { const c = {}; for (const t of Object.values(r.votes)) c[t] = (c[t] || 0) + 1; o.res = Object.entries(c).map(([pid, n]) => ({ pid, name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, n })).sort((a, b) => b.n - a.n); o.votes = Object.keys(r.votes).length; }
+        const C = this.cands(), by = Object.fromEntries(C.map((x) => [x.id, x]));
+        if (r.step == "q") { o.done = Object.keys(r.votes).length; o.mine = r.votes[s.pid] || null; o.cands = C; }
+        else { const c = {}; for (const t of Object.values(r.votes)) c[t] = (c[t] || 0) + 1; o.res = Object.entries(c).map(([id, n]) => ({ pid: id, name: by[id]?.name || (id.startsWith("n:") ? id.slice(2) : "?"), col: by[id]?.col || 0, n })).sort((a, b) => b.n - a.n); o.votes = Object.keys(r.votes).length; }
       } else {
         const t = g.players[it.target] || { name: "?", col: 0 }, sq = (it.ose ? SEL_OSE : SEL)[it.i];
         o.target = it.target; o.tname = t.name; o.tcol = t.col || 0; o.q = sq[0].replace("{X}", t.name); o.choices = sq[1];

@@ -235,7 +235,7 @@ function fx(r,prev){
 }
 
 function lobby(me){
- if(document.activeElement&&document.activeElement.id=='gtxt')return;
+ if(document.activeElement&&['gtxt','ktxt'].includes(document.activeElement.id))return;
  const on=S.players.filter(p=>p.on).length,any=S.players.some(p=>p.score>0);
  app.innerHTML=`<h1 style="font-size:clamp(34px,10vw,48px)">SALUT ${esc(me.name.toUpperCase())} !</h1>
  <p class="soft">${S.anim?'Vous animez : lancez une manche en bas.':'La prochaine manche arrive…'}</p>
@@ -245,7 +245,7 @@ function lobby(me){
  ${any?`<div class="panel"><h2>Classement</h2>${ranking(5)}</div>`:''}
  ${!S.anim?`<details><summary>Changer ma couleur</summary><div class="cols">${COLS.map((c,i)=>`<button type="button" data-mycol="${i}" style="background:${c}" class="${i==me.col?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div></details>`:''}
  ${S.anim?`<details ${showAdmin?'open':''} id="adm"><summary>Réglages de l'animateur</summary><div class="panel"><p style="margin-top:0">Retirer un joueur (doublon, parti…) :</p><div class="chips">${S.players.map(p=>`<button class="chip" data-kick="${esc(p.pid)}">${esc(p.name)} ✕</button>`).join('')}</div>
- <p style="margin:16px 0 6px">Liste des invités (un prénom par ligne) :</p><textarea id="gtxt" rows="8" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc((S.guests||[]).map(g=>g.n).join('\n'))}</textarea><button class="b Y" data-h="saveg" style="margin-top:8px">Enregistrer la liste</button>
+ <p style="margin:16px 0 6px">La famille (un prénom par ligne). Chacun se choisit en arrivant, et tous apparaissent dans « Qui de nous » :</p><textarea id="gtxt" rows="12" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc((S.guests||[]).map(g=>g.n).join('\n'))}</textarea><button class="b Y" data-h="saveg" style="margin-top:8px">Enregistrer la liste</button>
  <div class="g2" style="margin-top:14px"><button class="b K" data-h="zero">Scores à zéro</button><button class="b K" data-h="wipe">Tout effacer</button></div></div></details>`:''}`;
 }
 
@@ -258,7 +258,7 @@ function who(r,me){
  if(r.kind=='sel')return sel(r,me);
  if(r.step=='q'){
   app.innerHTML=`<div class="hud"><span class="pill">Qui de nous · ${r.n}/${r.of}</span>${ring()}</div><div class="q">${esc(r.q)}</div>
-  <div class="avs">${S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<button class="av ${r.mine==p.pid?'on':''}" data-vote="${esc(p.pid)}">${av(p.col)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+  <div class="avs">${(r.cands||[]).map(p=>`<button class="av ${r.mine==p.id?'on':''}" data-vote="${esc(p.id)}">${av(p.col)}<span>${esc(p.name)}</span></button>`).join('')}</div>
   <p class="soft">${r.mine?'Vote enregistré, tu peux changer d\'avis. ':''}${r.done} vote${r.done>1?'s':''} sur ${r.total}</p>`;
  } else {
   const max=Math.max(1,...r.res.map(x=>x.n)),top=r.res.filter(x=>x.n==max&&x.n>0);
@@ -438,7 +438,7 @@ document.addEventListener('click',e=>{
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='ose')send({t:'ose',on:!S.ose});
- else if(h=='saveg'){send({t:'guests',list:document.getElementById('gtxt').value.split('\n')});b.textContent='Liste enregistrée !'}
+ else if(h=='saveg'){send({t:'guests',list:document.getElementById('gtxt').value.split('\n'),kids:[]});b.textContent='Liste enregistrée !'}
  else if(h=='wipe'){if(confirm('Effacer tous les joueurs et les scores ?'))send({t:'wipe'})}
  else if(h=='zero'){if(confirm('Remettre tous les scores à zéro ?'))send({t:'zero'})}
  else send({t:h});

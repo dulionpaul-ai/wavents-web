@@ -21,5 +21,6 @@ Look « jeu vidéo » validé par Paul le 13/12/2026 (maquette).
   rejouer la migration `v1` déjà appliquée.
 - Liste des invités (prénoms seulement) : stockée dans la salle (pas dans ce
   dépôt), modifiable dans « Réglages de l'animateur » ; à l'arrivée, chacun
-  touche son prénom.
+  touche son prénom. Tous les membres de la liste (même absents ou non
+  joueurs, comme les enfants) apparaissent dans les votes « Qui de nous ».
 - Test sans gêner la vraie partie : `?salle=test` dans l'adresse.
