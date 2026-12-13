@@ -363,7 +363,28 @@ function famItems(births, n) {
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
     const c = pick4(yg[0].name, Y.map((x) => x.name)); out.push({ k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", ...c });
   }
-  return shuffle(out).slice(0, n);
+  // Coïncidences : même jour, même année
+  const co = [];
+  for (const p of shuffle(P)) {
+    const twins = P.filter((o) => o != p && o.d == p.d && o.m == p.m);
+    if (!twins.length) continue;
+    const good = twins[0].name, pool = P.filter((o) => !(o.d == p.d && o.m == p.m)).map((x) => x.name);
+    if (pool.length >= 3) { const c = pick4(good, [good, ...pool]); co.push({ k: "fam", q: `Qui est né le même jour que ${p.name} ?`, ...c }); break; }
+  }
+  for (const p of shuffle(Y)) {
+    const same = Y.filter((o) => o != p && o.y == p.y);
+    if (!same.length) continue;
+    const good = shuffle(same)[0].name, pool = Y.filter((o) => o.y != p.y).map((x) => x.name);
+    if (pool.length >= 3) { const c = pick4(good, [good, ...pool]); co.push({ k: "fam", q: `Qui est né la même année que ${p.name} ?`, ...c }); break; }
+  }
+  const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
+  const yy = shuffle(Object.keys(cy).filter((y) => cy[y] >= 2))[0];
+  if (yy) co.push({ k: "proche", q: `Combien de membres de la famille sont nés en ${yy} ?`, ans: cy[yy], unit: "" });
+  const tyy = uniqueMax(cy);
+  if (tyy && cy[tyy] >= 2) { const c = pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]); co.push({ k: "fam", q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...c }); }
+  const keep = shuffle(co).slice(0, 2);
+  const rest = shuffle([...out, ...co.filter((x) => !keep.includes(x))]);
+  return shuffle([...keep, ...rest.slice(0, Math.max(0, n - keep.length))]);
 }
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5 };
