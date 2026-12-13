@@ -2894,6 +2894,42 @@ def lettre_action_page(kind: str) -> str:
 # jeu : la ligne de la table `jeux` (debut, fin) décide ; rien à changer ici.
 JEUX = [
     {
+        "slug": "guignol-neuville-2027",
+        "titre": "2 places pour Guignol à gagner",
+        "accroche": "« Guignol et Rio, le majestueux perroquet », samedi 16 janvier à 10 h 30 à Neuville-sur-Saône. Un spectacle de marionnettes pour les 2-11 ans.",
+        "partenaire": "Guignol Rhône-Alpes",
+        "partenaire_lieu": "Neuville-sur-Saône",
+        "lot": ("2 invitations pour « Guignol et Rio, le majestueux perroquet » par la compagnie Guignol Rhône-Alpes, "
+                "samedi 16 janvier 2027 à 10 h 30, salle Jean Vilar, place Charles-de-Gaulle à Neuville-sur-Saône. Un gagnant, deux places : venez à deux. "
+                "La compagnie contacte le gagnant pour la remise des invitations."),
+        "choix": ["2 places pour le spectacle"],
+        "image": "jeux/guignol-neuville.jpg",
+        "image_partage": "jeux/guignol-neuville-partage.jpg",
+        "kicker": "🎭 Jeu de Guignol",
+        "fin_txt": "dimanche 10 janvier 2027 à 23 h 59",
+        "tirage_txt": "lundi 11 janvier 2027",
+        "nb_gagnants": 1,
+        "max_bonus": 5,
+    },
+    {
+        "slug": "guignol-caluire-2027",
+        "titre": "2 places pour Guignol à gagner",
+        "accroche": "« Guignol et Rio, le majestueux perroquet », samedi 6 février à 10 h 30 à Caluire-et-Cuire. Un spectacle de marionnettes pour les 2-11 ans.",
+        "partenaire": "Guignol Rhône-Alpes",
+        "partenaire_lieu": "Caluire-et-Cuire",
+        "lot": ("2 invitations pour « Guignol et Rio, le majestueux perroquet » par la compagnie Guignol Rhône-Alpes, "
+                "samedi 6 février 2027 à 10 h 30, cinéma Le Méliès, 67 chemin de Vassieux à Caluire-et-Cuire. Un gagnant, deux places : venez à deux. "
+                "La compagnie contacte le gagnant pour la remise des invitations."),
+        "choix": ["2 places pour le spectacle"],
+        "image": "jeux/guignol-caluire.jpg",
+        "image_partage": "jeux/guignol-caluire-partage.jpg",
+        "kicker": "🎭 Jeu de Guignol",
+        "fin_txt": "dimanche 31 janvier 2027 à 23 h 59",
+        "tirage_txt": "lundi 1er février 2027",
+        "nb_gagnants": 1,
+        "max_bonus": 5,
+    },
+    {
         "slug": "envol-des-couleurs-noel",
         "titre": "2 cartes cadeaux à gagner",
         "accroche": "Un cours de poterie ou d'art créatif chez L'Envol des Couleurs, à Belleville.",
