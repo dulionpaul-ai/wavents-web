@@ -4,46 +4,7 @@
 
 // « Qui de nous… ? » : on vote pour quelqu'un.
 const WHO = [
-  "a déjà fait semblant d'aimer un cadeau ?",
-  "a déjà fouillé dans le téléphone de quelqu'un ?",
-  "a la recherche Google la plus honteuse ?",
-  "a le plus de photos gênantes dans son téléphone ?",
-  "a déjà envoyé un message à la mauvaise personne ?",
-  "a déjà fait semblant d'être malade pour éviter un repas de famille ?",
-  "a déjà stalké son ex sur les réseaux ?",
-  "a déjà menti sur son âge ?",
-  "a déjà fait pipi dans la piscine ?",
-  "a déjà mangé un truc tombé par terre… devant tout le monde ?",
   "ronfle le plus fort ?",
-  "se croit le plus drôle… sans l'être ?",
-  "a déjà chanté à fond sous la douche en se croyant seul ?",
-  "a déjà ri à un enterrement ?",
-  "garde ses chaussettes pour dormir ?",
-  "passe le plus de temps devant le miroir ?",
-  "finira à la télé pour une raison honteuse ?",
-  "a déjà été mis dehors d'une soirée ?",
-  "est le plus radin ?",
-  "pourrait se marier à Las Vegas sur un coup de tête ?",
-  "a déjà offert un cadeau qu'on lui avait offert ?",
-  "triche le plus aux jeux de société ?",
-  "est le plus mauvais perdant ?",
-  "a déjà dit « je t'aime » beaucoup trop tôt ?",
-  "a déjà pleuré devant un dessin animé ?",
-  "s'endormira le premier sur le canapé ?",
-  "a déjà goûté le plat en cachette avant de le servir ?",
-  "danse le plus mal ?",
-  "garderait un secret le moins longtemps ?",
-  "a déjà oublié l'anniversaire de son amoureux ou son amoureuse ?",
-  "a déjà été pris la main dans le sac en train de mentir ?",
-  "fait le plus de bruit en mangeant ?",
-  "a déjà fait une sieste au travail ?",
-  "ferait la pire star de télé-réalité ?",
-  "survivrait le moins longtemps dans un film d'horreur ?",
-  "a les pires goûts musicaux ?",
-  "parle le plus fort à table ?",
-  "a déjà eu un fou rire à un moment très mal choisi ?",
-  "a l'historique Internet qu'il vaut mieux ne jamais voir ?",
-  "se fait le plus souvent recaler par ses crushs ?",
 ];
 const WHO_OSE = [
   "a eu le plus de plans d'un soir ?",
@@ -80,17 +41,7 @@ const SEL = [
   ["{X} a déjà fait une nuit blanche pour une série ?", ["Oui", "Non"]],
   ["{X} a déjà fait pipi ailleurs que dans des toilettes en ville ?", ["Oui", "Non"]],
 ];
-const SEL_OSE = [
-  ["Combien de plans d'un soir {X} a eu ?", ["0", "1 à 3", "4 à 10", "Plus de 10"]],
-  ["Combien d'ex {X} a eu ?", ["0 ou 1", "2 à 4", "5 à 9", "10 ou plus"]],
-  ["{X} a déjà envoyé une photo coquine ?", ["Oui", "Non"]],
-  ["{X} a déjà utilisé une appli de rencontre ?", ["Oui", "Non"]],
-  ["{X} a déjà fait l'amour dans un lieu public ?", ["Oui", "Non"]],
-  ["À quel âge {X} a perdu sa virginité ?", ["Avant 16 ans", "16 à 18 ans", "19 à 21 ans", "Après 21 ans"]],
-  ["{X} a déjà eu un rencard catastrophique ?", ["Oui", "Non"]],
-  ["{X} a déjà embrassé quelqu'un dont il ne connaissait pas le prénom ?", ["Oui", "Non"]],
-  ["Combien de personnes {X} a embrassées en une seule soirée, au maximum ?", ["1", "2", "3 à 5", "Plus de 5"]],
-];
+const SEL_OSE = [];
 
 // [question, choix, index de la bonne réponse]
 const QUIZ = [
@@ -510,7 +461,7 @@ export class Soiree {
     }
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
-      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
+      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "who" || WHO.length + (g.ose ? WHO_OSE.length : 0) >= 4) && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
@@ -530,7 +481,7 @@ export class Soiree {
       // 6 questions : 4 « Qui de nous » et 2 « Sur la sellette » (s'il y a au moins 3 joueurs)
       const nSel = on.length >= 3 ? 2 : 0, nWho = PER.who - nSel;
       const pool = (base, ose, kind) => {
-        const n = (k) => this.pick(kind + (ose ? "-ose" : ""), k, (ose ? (kind == "who" ? WHO_OSE : SEL_OSE) : (kind == "who" ? WHO : SEL)).length).map((i) => ({ k: kind, i, ose }));
+        const n = (k) => { if (ose && kind == "sel" && !SEL_OSE.length) ose = false; return this.pick(kind + (ose ? "-ose" : ""), k, (ose ? (kind == "who" ? WHO_OSE : SEL_OSE) : (kind == "who" ? WHO : SEL)).length).map((i) => ({ k: kind, i, ose })); };
         if (!g.ose) return n(base);
         const half = Math.ceil(base / 2); return [...(ose = false, n(base - half)), ...(ose = true, n(half))];
       };
@@ -539,7 +490,8 @@ export class Soiree {
       const tg = shuffle(fresh).slice(0, nSel); g.targets.push(...tg);
       sels.forEach((x, k) => (x.target = tg[k]));
       const w = shuffle(whos), s2 = shuffle(sels);
-      list = nSel ? [w[0], w[1], s2[0], w[2], w[3], s2[1]] : w;
+      list = (nSel ? [w[0], w[1], s2[0], w[2], w[3], s2[1]] : w).filter(Boolean);
+      if (list.length < 3) return;
     }
     if (type == "verite") {
       // « Vrai ou pas ? » : question oui/non sur un joueur connecté, qui donne la vraie réponse
