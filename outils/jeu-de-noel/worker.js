@@ -204,12 +204,118 @@ const MUSIC = [
 
 const DRAW = ["Sapin", "Bonhomme de neige", "Cadeau", "Étoile", "Chaussette", "Renne", "Traîneau", "Cheminée", "Bougie", "Cloche", "Ange", "Flocon", "Sucre d'orge", "Bonnet", "Écharpe", "Igloo", "Pingouin", "Ours", "Lune", "Maison", "Voiture", "Avion", "Bateau", "Vélo", "Chat", "Chien", "Poisson", "Escargot", "Papillon", "Araignée", "Soleil", "Parapluie", "Lunettes", "Guitare", "Ballon", "Glace", "Gâteau", "Pizza", "Banane", "Pomme", "Champignon", "Fleur", "Montagne", "Château", "Fusée", "Robot", "Fantôme", "Dinosaure", "Girafe", "Éléphant", "Serpent", "Couronne", "Horloge", "Téléphone", "Clé", "Livre", "Ciseaux", "Tasse", "Chapeau", "Nuage", "Arc-en-ciel", "Train", "Tortue", "Cœur", "Lapin", "Hibou", "Souris", "Bûche", "Père Noël", "Feu d'artifice"];
 
-const PER = { who: 6, quiz: 8, music: 6, draw: 3 };
-const DUR = { who: 30000, sel: 35000, quiz: 20000, music: 30000, draw: 75000 };
-const RES = { who: 12000, quiz: 8000, music: 9000, draw: 9000 };
-const INTRO = 4000; // annonce de la manche
+// ---- Rafale : questions éclair (niveau moyen validé par Paul le 13/12/2026) ----
+const ENIG = [
+  ["Qu'est-ce qui a des dents mais ne mord jamais ?", ["Un peigne", "Une scie", "Un requin", "Une fourchette"], 0],
+  ["Le père de Toto a trois fils : Pif, Paf et… ?", ["Pouf", "Toto", "Pof", "Paf"], 1],
+  ["Qu'est-ce qui monte et descend sans jamais bouger ?", ["Un ascenseur", "Un escalier", "Un yoyo", "La marée"], 1],
+  ["Plus j'ai de gardiens, moins je suis gardé. Qui suis-je ?", ["Un trésor", "Un château", "Un secret", "Un prisonnier"], 2],
+  ["Qu'est-ce qui est à toi mais que les autres utilisent plus que toi ?", ["Ta voiture", "Ton prénom", "Ton téléphone", "Ton canapé"], 1],
+  ["Qu'est-ce qui se mouille en séchant ?", ["Une éponge", "Le linge", "Une serviette", "Un parapluie"], 2],
+  ["Combien de mois de l'année ont 28 jours ?", ["1", "2", "6", "12"], 3],
+  ["Un fermier a 17 moutons. Tous meurent sauf 9. Combien en reste-t-il ?", ["8", "9", "17", "0"], 1],
+  ["Je suis plein de trous mais je retiens l'eau. Qui suis-je ?", ["Une passoire", "Un filet", "Une éponge", "Un gruyère"], 2],
+  ["Qu'est-ce qui a des aiguilles mais ne pique jamais ?", ["Un sapin", "Une horloge", "Un hérisson", "Un cactus"], 1],
+  ["Quel mot s'écrit toujours mal ?", ["Faute", "Erreur", "Mal", "Faux"], 2],
+  ["Si tu prononces mon nom, je disparais. Qui suis-je ?", ["Le silence", "Un secret", "L'ombre", "Le vent"], 0],
+  ["J'ai des villes sans maisons, des forêts sans arbres et de l'eau sans poissons. Qui suis-je ?", ["Un rêve", "Un tableau", "Une carte", "Un livre"], 2],
+  ["Dans une course, tu doubles le deuxième. À quelle place es-tu ?", ["1re", "2e", "3e", "Dernière"], 1],
+  ["Qu'est-ce qui est plus grand que la tour Eiffel mais ne pèse rien ?", ["Un nuage", "Son ombre", "Le ciel", "Un arc-en-ciel"], 1],
+  ["La mère de Paul a quatre enfants : Lundi, Mardi, Mercredi et… ?", ["Jeudi", "Dimanche", "Paul", "Vendredi"], 2],
+  ["Un avion s'écrase pile sur la frontière franco-espagnole. Où enterre-t-on les survivants ?", ["En France", "En Espagne", "Nulle part", "Dans leur pays"], 2],
+  ["Un coq pond un œuf sur un toit pointu. De quel côté tombe l'œuf ?", ["À gauche", "À droite", "Au milieu", "Aucun : un coq ne pond pas"], 3],
+  ["Combien d'animaux de chaque espèce Moïse a-t-il pris dans son arche ?", ["Aucun", "1", "2", "7"], 0],
+  ["Je commence la nuit et je finis le matin. Qui suis-je ?", ["La lune", "Le rêve", "La lettre N", "Le hibou"], 2],
+];
+const CULT = [
+  ["Combien de joueurs dans une équipe de rugby à XV ?", ["11", "13", "15", "18"], 2],
+  ["Quelle est la capitale du Portugal ?", ["Porto", "Lisbonne", "Madrid", "Faro"], 1],
+  ["Quel est le plus grand pays du monde ?", ["Canada", "Chine", "Russie", "États-Unis"], 2],
+  ["Quelle planète surnomme-t-on la planète rouge ?", ["Vénus", "Mars", "Jupiter", "Saturne"], 1],
+  ["Qui a écrit « Le Petit Prince » ?", ["Jules Verne", "Saint-Exupéry", "Victor Hugo", "Marcel Pagnol"], 1],
+  ["En quelle année a eu lieu la prise de la Bastille ?", ["1715", "1789", "1815", "1848"], 1],
+  ["Quelle est la monnaie du Royaume-Uni ?", ["L'euro", "Le dollar", "La livre sterling", "Le franc"], 2],
+  ["Combien de jours compte une année bissextile ?", ["364", "365", "366", "367"], 2],
+  ["Quelle est la capitale de la Belgique ?", ["Anvers", "Liège", "Bruxelles", "Bruges"], 2],
+  ["Quel peintre s'est coupé une partie de l'oreille ?", ["Monet", "Picasso", "Van Gogh", "Dalí"], 2],
+  ["Combien de cordes a une guitare classique ?", ["4", "5", "6", "7"], 2],
+  ["Quel est le plus grand mammifère du monde ?", ["L'éléphant", "La baleine bleue", "La girafe", "Le cachalot"], 1],
+  ["Quelle langue parle-t-on au Mexique ?", ["Portugais", "Espagnol", "Mexicain", "Anglais"], 1],
+  ["Combien de secondes dans une heure ?", ["600", "1 200", "3 600", "6 000"], 2],
+  ["Dans quelle ville se trouve la statue de la Liberté ?", ["Washington", "New York", "Boston", "Chicago"], 1],
+  ["Combien de pattes a un insecte ?", ["4", "6", "8", "10"], 1],
+  ["Quel fleuve traverse Paris ?", ["La Loire", "La Seine", "Le Rhône", "La Marne"], 1],
+  ["Quel est le plus haut sommet du monde ?", ["Le K2", "Le mont Blanc", "L'Everest", "Le Kilimandjaro"], 2],
+  ["Combien de cartes compte un jeu de tarot ?", ["52", "64", "78", "90"], 2],
+  ["Quelle est la capitale de l'Allemagne ?", ["Munich", "Berlin", "Francfort", "Hambourg"], 1],
+  ["De quelle couleur est le maillot du leader du Tour de France ?", ["Vert", "Jaune", "À pois", "Blanc"], 1],
+  ["Combien de temps dure un match de foot, hors prolongations ?", ["80 min", "90 min", "100 min", "120 min"], 1],
+  ["Qui a peint « La Joconde » ?", ["Raphaël", "Michel-Ange", "Léonard de Vinci", "Botticelli"], 2],
+  ["Quel océan borde la côte ouest de la France ?", ["Pacifique", "Atlantique", "Indien", "Arctique"], 1],
+  ["Combien de côtés a un pentagone ?", ["4", "5", "6", "8"], 1],
+];
+const VF = [
+  ["La tomate est un fruit.", 0], ["Le Soleil est une étoile.", 0], ["Les chauves-souris sont aveugles.", 1],
+  ["La Grande Muraille de Chine se voit à l'œil nu depuis la Lune.", 1], ["Le dauphin est un poisson.", 1],
+  ["Les poissons rouges n'ont que 3 secondes de mémoire.", 1], ["L'Australie est plus grande que l'Europe.", 1],
+  ["Le cœur humain a quatre cavités.", 0], ["À volume égal, l'or est plus lourd que le plomb.", 0],
+  ["Le pôle Nord est un continent.", 1], ["Les pingouins vivent en Antarctique.", 1], ["La pieuvre a trois cœurs.", 0],
+  ["L'eau bout à 100 °C au sommet de l'Everest.", 1], ["Le koala est un ours.", 1], ["Le bananier est un arbre.", 1],
+  ["Le lion vit dans la jungle.", 1], ["Un bébé a plus d'os qu'un adulte.", 0], ["Un éléphant ne peut pas sauter.", 0],
+];
+// [question, réponse, unité]
+const PROCHE = [
+  ["Combien mesure la tour Eiffel, antennes comprises ?", 330, "m"],
+  ["En quelle année a été inventé le téléphone ?", 1876, ""],
+  ["Combien de pays compte l'Union européenne ?", 27, "pays"],
+  ["En quelle année est sorti le premier iPhone ?", 2007, ""],
+  ["Combien de kilomètres fait le tour de la Terre à l'équateur ?", 40075, "km"],
+  ["En quelle année l'euro est-il arrivé dans les porte-monnaie ?", 2002, ""],
+  ["Combien de pays sont membres de l'ONU ?", 193, "pays"],
+  ["Quelle est la hauteur du mont Blanc ?", 4806, "m"],
+  ["En quelle année la tour Eiffel a-t-elle été inaugurée ?", 1889, ""],
+  ["Combien de litres de sang a un adulte, environ ?", 5, "L"],
+  ["Quelle est la température à la surface du Soleil, environ ?", 5500, "°C"],
+  ["En quelle année l'homme a-t-il marché sur la Lune ?", 1969, ""],
+  ["Combien de touches a un piano ?", 88, "touches"],
+  ["Combien de départements compte la France, outre-mer compris ?", 101, ""],
+];
+const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 10000, proche: 10000 };
+
+function calc() {
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  let q, a;
+  switch (R(0, 5)) {
+    case 0: { const x = R(23, 79), y = R(14, 68); q = `${x} + ${y}`; a = x + y; break; }
+    case 1: { const x = R(6, 12), y = R(4, 9); q = `${x} × ${y}`; a = x * y; break; }
+    case 2: { const x = R(55, 99), y = R(16, 48); q = `${x} − ${y}`; a = x - y; break; }
+    case 3: { const x = R(51, 99) * 2; q = `La moitié de ${x}`; a = x / 2; break; }
+    case 4: { const x = R(13, 49); q = `Le double de ${x}`; a = x * 2; break; }
+    default: { const x = R(3, 9) * 4 * R(1, 3); q = `Le quart de ${x}`; a = x / 4; }
+  }
+  const opts = new Set([a]);
+  for (const d of [1, -1, 10, -10, 2, -2, 11, 9]) { if (opts.size >= 4) break; if (Math.random() < 0.7 && a + d > 0) opts.add(a + d); }
+  while (opts.size < 4) opts.add(a + R(3, 12));
+  const ch = shuffle([...opts]);
+  return { k: "calc", q: q + " ?", choices: ch.map(String), ok: ch.indexOf(a) };
+}
+
+// ---- Réflexe : l'écran passe au vert ; feintes possibles avant ----
+const FEINTS = ["jaune", "bleu", "texte", "touche"];
+function reflexItem() {
+  const go = 2200 + Math.floor(Math.random() * 4300);
+  const n = Math.random() < 0.25 ? 0 : Math.random() < 0.6 ? 1 : 2;
+  const feints = [];
+  for (let i = 0; i < n; i++) feints.push({ at: 700 + Math.floor(Math.random() * Math.max(300, go - 1500)), k: FEINTS[Math.floor(Math.random() * FEINTS.length)] });
+  return { k: "reflex", go, feints: feints.sort((a, b) => a.at - b.at) };
+}
+
+const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5 };
+const DUR = { who: 20000, sel: 25000, quiz: 12000, music: 15000, draw: 60000 };
+const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
+const INTRO = 3000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
-const GAMES = ["who", "quiz", "music", "draw"];
+const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
 const COLORS = 8;
 
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -279,8 +385,14 @@ export class Soiree {
       } else return;
       this.checkDone(); return this.push();
     }
-    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim && !r.audio)) {
-      r.answers[s.pid] = { c: +m.c, ms: Date.now() - r.start };
+    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim && !r.audio)) {
+      const v = m.v != null && isFinite(+m.v) ? +m.v : null;
+      r.answers[s.pid] = { c: +m.c, v, ms: Date.now() - r.start };
+      this.checkDone(); return this.push();
+    }
+    if (m.t == "tap" && r && r.type == "reflexe" && r.step == "q" && !(s.pid in r.taps)) {
+      if (m.early) { r.taps[s.pid] = { early: 1 }; p.score = Math.max(0, p.score - 150); }
+      else r.taps[s.pid] = { ms: Math.max(60, Math.min(5000, +m.ms || 5000)) };
       this.checkDone(); return this.push();
     }
     if (m.t == "guess" && r && r.type == "draw" && r.step == "q" && s.pid != r.drawer && !(s.pid in r.found)) {
@@ -341,6 +453,17 @@ export class Soiree {
       list = nSel ? [w[0], w[1], s2[0], w[2], w[3], s2[1]] : w;
     }
     if (type == "quiz") list = this.pick("quiz", PER.quiz, QUIZ.length);
+    if (type == "rafale") {
+      const one = (kind, pool) => this.pick(kind, 1, pool.length)[0];
+      const it = [];
+      for (let k = 0; k < 3; k++) it.push(calc());
+      for (let k = 0; k < 2; k++) { const v = VF[one("vf", VF)]; it.push({ k: "vf", q: v[0], choices: ["Vrai", "Faux"], ok: v[1] }); }
+      for (let k = 0; k < 2; k++) { const v = CULT[one("cult", CULT)]; it.push({ k: "cult", q: v[0], choices: v[1], ok: v[2] }); }
+      for (let k = 0; k < 2; k++) { const v = ENIG[one("enig", ENIG)]; it.push({ k: "enig", q: v[0], choices: v[1], ok: v[2] }); }
+      const pr = PROCHE[one("proche", PROCHE)]; it.push({ k: "proche", q: pr[0], ans: pr[1], unit: pr[2] });
+      list = shuffle(it);
+    }
+    if (type == "reflexe") list = Array.from({ length: PER.reflexe }, reflexItem);
     if (type == "music") list = this.pick("music", PER.music, MUSIC.length);
     if (type == "draw") {
       if (on.length < 2) return;
@@ -356,7 +479,10 @@ export class Soiree {
     const g = this.g, r = g.round;
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
     const kind = r.type == "who" ? r.list[r.i].k : r.type;
-    r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR[kind];
+    const dur = r.type == "rafale" ? RT[r.list[r.i].k] : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
+    r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
+    if (r.type == "rafale") r.answers = {};
+    if (r.type == "reflexe") r.taps = {};
     if (r.type == "who") { r.votes = {}; r.truth = null; if (kind == "sel" && !g.players[r.list[r.i].target]) { r.i++; return this.beginItem(); } }
     if (r.type == "quiz") r.answers = {};
     if (r.type == "music") {
@@ -375,7 +501,7 @@ export class Soiree {
       r.word = DRAW[this.pick("draw", 1, DRAW.length)[0]];
       r.found = {}; r.feed = []; r.drawerPts = 0; this.strokes = []; this.bcast({ t: "clear" });
     }
-    this.arm(DUR[kind]); this.save(); this.push();
+    this.arm(dur); this.save(); this.push();
   }
 
   advance() {
@@ -385,8 +511,20 @@ export class Soiree {
     if (r.step == "prep") { r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR.music; this.arm(DUR.music); this.save(); return this.push(); }
     if (r.step == "q") {
       r.step = "res"; r.ends = Date.now() + RES[r.type];
-      if (r.type == "quiz" || r.type == "music") {
-        const ok = r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.list[r.i]);
+      if (r.type == "rafale" && r.list[r.i].k == "proche") {
+        const it = r.list[r.i]; r.gains = {}; r.bonus = {};
+        const L = Object.entries(r.answers).filter(([pid, a]) => a.v != null && g.players[pid]).sort((x, y) => Math.abs(x[1].v - it.ans) - Math.abs(y[1].v - it.ans) || x[1].ms - y[1].ms);
+        const P = [800, 500, 300, 150];
+        L.forEach(([pid, a], k) => { const pts = (P[k] || 0) + (a.v == it.ans ? 200 : 0); if (pts) { r.gains[pid] = pts; g.players[pid].score += pts; } });
+        r.prox = L.slice(0, 5).map(([pid, a]) => ({ pid, v: a.v }));
+      } else if (r.type == "reflexe") {
+        r.gains = {};
+        const L = Object.entries(r.taps).filter(([pid, t]) => !t.early && g.players[pid]).sort((x, y) => x[1].ms - y[1].ms);
+        const P = [500, 350, 250, 150];
+        L.forEach(([pid], k) => { const pts = P[k] || 100; r.gains[pid] = pts; g.players[pid].score += pts; });
+      } else if (r.type == "quiz" || r.type == "music" || r.type == "rafale") {
+        const ok = r.type == "rafale" ? r.list[r.i].ok : r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.list[r.i]);
+        const D = r.type == "rafale" ? RT[r.list[r.i].k] : DUR[r.type];
         r.gains = {}; r.bonus = {};
         const on = this.online();
         for (const [pid, pl] of Object.entries(g.players)) {
@@ -394,7 +532,7 @@ export class Soiree {
           if (a && a.c == ok) {
             pl.streak = (pl.streak || 0) + 1;
             const bonus = pl.streak >= 2 ? 100 * Math.min(pl.streak - 1, 3) : 0;
-            const pts = Math.round((500 + 500 * Math.max(0, 1 - a.ms / DUR[r.type])) / 10) * 10 + bonus;
+            const pts = Math.round((500 + 500 * Math.max(0, 1 - a.ms / D)) / 10) * 10 + bonus;
             r.gains[pid] = pts; r.bonus[pid] = bonus; pl.score += pts;
           } else if (a || on.has(pid)) pl.streak = 0;
         }
@@ -412,12 +550,13 @@ export class Soiree {
       const it = r.list[r.i];
       if (it.k == "sel") ok = (on.has(it.target) ? r.truth != null : true) && need.filter((p) => p != it.target).every((p) => p in r.votes);
       else ok = need.every((p) => p in r.votes);
-    } else if (r.type == "draw") ok = need.filter((p) => p != r.drawer).every((p) => p in r.found);
+    } else if (r.type == "reflexe") ok = need.every((p) => p in r.taps);
+    else if (r.type == "draw") ok = need.filter((p) => p != r.drawer).every((p) => p in r.found);
     else {
       if (r.type == "music" && !r.audio) { const an = this.animPids(); need = need.filter((p) => !an.has(p)); }
       ok = need.every((p) => p in r.answers);
     }
-    if (need.length && ok) { this.clear(); this.timer = setTimeout(() => this.advance(), 1200); }
+    if (need.length && ok) { this.clear(); this.timer = setTimeout(() => this.advance(), 700); }
   }
 
   animPids() { const a = new Set(); for (const s of this.socks.values()) if (s.anim && s.pid) a.add(s.pid); return a; }
@@ -461,6 +600,20 @@ export class Soiree {
       }
       if (r.answers) { o.done = Object.keys(r.answers).length; o.mine = r.answers[s.pid] ? r.answers[s.pid].c : null; }
       if (r.step == "res") { o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0; }
+    }
+    if (r.type == "rafale") {
+      const it = r.list[r.i]; o.kind = it.k; o.q = it.q; o.choices = it.choices || null; o.unit = it.unit || "";
+      o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : a.c) : null;
+      if (r.step == "res") {
+        o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0;
+        if (it.k == "proche") { o.ans = it.ans; o.prox = r.prox.map((x) => ({ name: g.players[x.pid]?.name || "?", col: g.players[x.pid]?.col || 0, v: x.v, pts: r.gains[x.pid] || 0 })); }
+        else o.ok = it.ok;
+      }
+    }
+    if (r.type == "reflexe") {
+      const it = r.list[r.i]; o.done = Object.keys(r.taps).length; o.mine = r.taps[s.pid] || null;
+      if (r.step == "q") { o.go = it.go; o.feints = it.feints; }
+      else { o.gain = r.gains[s.pid] || 0; o.taps = Object.entries(r.taps).map(([pid, t]) => ({ name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, ms: t.ms || null, early: !!t.early, pts: r.gains[pid] || 0 })).sort((x, y) => (x.early - y.early) || (x.ms - y.ms)); }
     }
     if (r.type == "draw") {
       o.drawer = r.drawer; o.drawerName = g.players[r.drawer]?.name || "?"; o.drawerCol = g.players[r.drawer]?.col || 0;

@@ -4,7 +4,9 @@ Petit jeu privé de Paul pour son repas de Noël, chacun sur son téléphone :
 « Qui de nous… ? » (avec « Sur la sellette » : question sur une personne,
 qui répond en secret ; interrupteur « Questions osées »), quiz de rapidité
 (bonus de série), blind test (extrait Deezer de 30 s, `api.deezer.com/track/<id>`,
-joué seulement sur le téléphone de l'animateur), dessin à deviner, podium.
+joué seulement sur le téléphone de l'animateur), dessin à deviner, Rafale
+(10 questions éclair : calcul, vrai ou faux, culture, énigmes, le plus proche),
+Réflexe (écran qui passe au vert, avec feintes), podium.
 Look « jeu vidéo » validé par Paul le 13/12/2026 (maquette).
 
 - Page : `static/jeu-de-noel/index.html` → https://wavents.fr/jeu-de-noel/
