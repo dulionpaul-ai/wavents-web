@@ -1,8 +1,11 @@
 # Jeu de Noël en famille (13/12/2026)
 
 Petit jeu privé de Paul pour son repas de Noël, chacun sur son téléphone :
-« Qui de nous… ? », quiz de rapidité, blind test (l'animateur lance les
-chansons sur son propre téléphone), dessin à deviner, podium.
+« Qui de nous… ? » (avec « Sur la sellette » : question sur une personne,
+qui répond en secret ; interrupteur « Questions osées »), quiz de rapidité
+(bonus de série), blind test (extrait Deezer de 30 s, `api.deezer.com/track/<id>`,
+joué seulement sur le téléphone de l'animateur), dessin à deviner, podium.
+Look « jeu vidéo » validé par Paul le 13/12/2026 (maquette).
 
 - Page : `static/jeu-de-noel/index.html` → https://wavents.fr/jeu-de-noel/
   (noindex, hors menu et hors sitemap).

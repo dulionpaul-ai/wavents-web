@@ -2,53 +2,94 @@
 // La page est servie par wavents.fr/jeu-de-noel/ ; elle se connecte ici en WebSocket.
 // L'animateur se signale avec la clé HOST_KEY (secret du Worker).
 
+// « Qui de nous… ? » : on vote pour quelqu'un.
 const WHO = [
-  "s'endormira le premier sur le canapé ?",
-  "a déjà goûté le plat en cachette avant de le servir ?",
-  "ferait le plus mauvais Père Noël ?",
-  "ouvrira ses cadeaux le plus vite ?",
-  "a le plus de chances de perdre ses clés aujourd'hui ?",
-  "chante le plus faux ?",
-  "survivrait le moins longtemps sur une île déserte ?",
-  "passe le plus de temps sur son téléphone ?",
-  "ferait le meilleur lutin du Père Noël ?",
-  "arrive toujours en retard ?",
-  "pourrait manger toute la bûche tout seul ?",
-  "raconte les pires blagues ?",
-  "offre les cadeaux les plus originaux ?",
-  "emballe les cadeaux le plus mal ?",
-  "deviendra célèbre un jour ?",
-  "a le fou rire le plus contagieux ?",
-  "ferait le meilleur président de la République ?",
-  "se perdrait même avec un GPS ?",
-  "danse le mieux ?",
-  "danse le plus mal ?",
-  "garde ses décorations de Noël jusqu'en mars ?",
-  "pleure devant les films de Noël ?",
-  "gagnerait au loto… et perdrait le ticket ?",
-  "commencera la sieste avant le dessert ?",
+  "a déjà fait semblant d'aimer un cadeau ?",
+  "a déjà fouillé dans le téléphone de quelqu'un ?",
+  "a la recherche Google la plus honteuse ?",
+  "a le plus de photos gênantes dans son téléphone ?",
+  "a déjà envoyé un message à la mauvaise personne ?",
+  "a déjà fait semblant d'être malade pour éviter un repas de famille ?",
+  "a déjà stalké son ex sur les réseaux ?",
+  "a déjà menti sur son âge ?",
+  "a déjà fait pipi dans la piscine ?",
+  "a déjà mangé un truc tombé par terre… devant tout le monde ?",
+  "ronfle le plus fort ?",
+  "se croit le plus drôle… sans l'être ?",
+  "a déjà chanté à fond sous la douche en se croyant seul ?",
+  "a déjà ri à un enterrement ?",
+  "garde ses chaussettes pour dormir ?",
+  "passe le plus de temps devant le miroir ?",
+  "finira à la télé pour une raison honteuse ?",
+  "a déjà été mis dehors d'une soirée ?",
+  "est le plus radin ?",
+  "pourrait se marier à Las Vegas sur un coup de tête ?",
+  "a déjà offert un cadeau qu'on lui avait offert ?",
   "triche le plus aux jeux de société ?",
   "est le plus mauvais perdant ?",
-  "parle le plus fort à table ?",
-  "se ressert le plus souvent ?",
-  "ferait le meilleur espion ?",
-  "a déjà offert un cadeau qu'on lui avait offert ?",
-  "fuirait le premier devant une araignée ?",
-  "ferait le meilleur prof ?",
-  "tiendrait le moins longtemps sans chocolat ?",
-  "prendra le plus de photos ce soir ?",
-  "a le meilleur style vestimentaire ?",
-  "serait capable de faire le tour du monde à vélo ?",
-  "connaît tous les potins de la famille ?",
-  "oubliera quelque chose en partant ce soir ?",
-  "ferait la meilleure star de télé-réalité ?",
-  "a le rire le plus reconnaissable ?",
-  "lancera la première bataille de boules de neige ?",
-  "croit encore un peu au Père Noël ?",
-  "sera le dernier couché ce soir ?",
-  "ferait brûler des pâtes ?",
-  "aurait le plus de followers sur les réseaux ?",
+  "a déjà dit « je t'aime » beaucoup trop tôt ?",
+  "a déjà pleuré devant un dessin animé ?",
+  "s'endormira le premier sur le canapé ?",
+  "a déjà goûté le plat en cachette avant de le servir ?",
+  "danse le plus mal ?",
   "garderait un secret le moins longtemps ?",
+  "a déjà oublié l'anniversaire de son amoureux ou son amoureuse ?",
+  "a déjà été pris la main dans le sac en train de mentir ?",
+  "fait le plus de bruit en mangeant ?",
+  "a déjà fait une sieste au travail ?",
+  "ferait la pire star de télé-réalité ?",
+  "survivrait le moins longtemps dans un film d'horreur ?",
+  "a les pires goûts musicaux ?",
+  "parle le plus fort à table ?",
+  "a déjà eu un fou rire à un moment très mal choisi ?",
+  "a l'historique Internet qu'il vaut mieux ne jamais voir ?",
+  "se fait le plus souvent recaler par ses crushs ?",
+];
+const WHO_OSE = [
+  "a eu le plus de plans d'un soir ?",
+  "a déjà embrassé quelqu'un sans connaître son prénom ?",
+  "a déjà été surpris en pleine action ?",
+  "a le plus d'ex ?",
+  "a déjà envoyé une photo coquine ?",
+  "a déjà fait l'amour dans un lieu public ?",
+  "a le plus de matchs sur les applis de rencontre ?",
+  "ment le plus sur son nombre de conquêtes ?",
+  "s'est déjà réveillé sans savoir où il était ?",
+  "a déjà vomi en soirée ?",
+  "a déjà eu le rencard le plus catastrophique ?",
+  "a déjà dragué quelqu'un de déjà pris ?",
+  "a la vie amoureuse la plus mouvementée ?",
+  "a déjà fini une soirée dans un endroit improbable ?",
+];
+// « Sur la sellette » : une question sur une personne ({X}), qui répond en secret ; les autres devinent.
+const SEL = [
+  ["Combien de fois {X} a raté son permis ?", ["Jamais", "1 fois", "2 fois", "3 fois ou plus"]],
+  ["Combien de temps {X} passe sur son téléphone par jour ?", ["Moins d'1 h", "1 à 3 h", "3 à 5 h", "Plus de 5 h"]],
+  ["À quel âge {X} a eu son premier bisou ?", ["Avant 12 ans", "12 à 14 ans", "15 à 17 ans", "18 ans ou plus"]],
+  ["{X} a déjà menti à quelqu'un de cette table aujourd'hui ?", ["Oui", "Non"]],
+  ["Combien de messages non lus {X} a dans son téléphone ?", ["Moins de 10", "10 à 100", "100 à 1 000", "Plus de 1 000"]],
+  ["{X} a déjà fouillé dans le téléphone de quelqu'un ?", ["Oui", "Non"]],
+  ["Combien de fois {X} a été renvoyé de cours ?", ["Jamais", "1 fois", "2 à 5 fois", "Plus de 5 fois"]],
+  ["{X} a déjà pleuré devant un dessin animé ?", ["Oui", "Non"]],
+  ["Combien d'amendes {X} a déjà eues ?", ["Aucune", "1", "2 à 5", "Plus de 5"]],
+  ["{X} a déjà fait semblant d'aimer un cadeau reçu ce soir ?", ["Oui", "Non"]],
+  ["{X} a déjà eu un crush sur un prof ?", ["Oui", "Non"]],
+  ["Combien de fois {X} s'est fait larguer ?", ["Jamais", "1 fois", "2 à 3 fois", "4 fois ou plus"]],
+  ["{X} a déjà stalké un ex sur les réseaux ?", ["Oui", "Non"]],
+  ["À quelle heure {X} s'est couché le plus tard de sa vie ?", ["Avant 2 h", "2 h à 4 h", "4 h à 6 h", "Pas couché du tout"]],
+  ["{X} a déjà fait une nuit blanche pour une série ?", ["Oui", "Non"]],
+  ["{X} a déjà fait pipi ailleurs que dans des toilettes en ville ?", ["Oui", "Non"]],
+];
+const SEL_OSE = [
+  ["Combien de plans d'un soir {X} a eu ?", ["0", "1 à 3", "4 à 10", "Plus de 10"]],
+  ["Combien d'ex {X} a eu ?", ["0 ou 1", "2 à 4", "5 à 9", "10 ou plus"]],
+  ["{X} a déjà envoyé une photo coquine ?", ["Oui", "Non"]],
+  ["{X} a déjà utilisé une appli de rencontre ?", ["Oui", "Non"]],
+  ["{X} a déjà fait l'amour dans un lieu public ?", ["Oui", "Non"]],
+  ["À quel âge {X} a perdu sa virginité ?", ["Avant 16 ans", "16 à 18 ans", "19 à 21 ans", "Après 21 ans"]],
+  ["{X} a déjà eu un rencard catastrophique ?", ["Oui", "Non"]],
+  ["{X} a déjà embrassé quelqu'un dont il ne connaissait pas le prénom ?", ["Oui", "Non"]],
+  ["Combien de personnes {X} a embrassées en une seule soirée, au maximum ?", ["1", "2", "3 à 5", "Plus de 5"]],
 ];
 
 // [question, choix, index de la bonne réponse]
@@ -69,7 +110,7 @@ const QUIZ = [
   ["Lequel de ces prénoms n'est PAS celui d'un Roi mage ?", ["Gaspard", "Melchior", "Balthazar", "Barnabé"], 3],
   ["Qui a composé le ballet « Casse-Noisette » ?", ["Mozart", "Tchaïkovski", "Vivaldi", "Ravel"], 1],
   ["Dans « Maman, j'ai raté l'avion ! », comment s'appelle le garçon oublié ?", ["Kevin", "Brandon", "Tommy", "Billy"], 0],
-  ["Dans ce film, dans quelle ville part le reste de la famille ?", ["Londres", "Rome", "Paris", "New York"], 2],
+  ["Dans « Maman, j'ai raté l'avion ! », dans quelle ville part le reste de la famille ?", ["Londres", "Rome", "Paris", "New York"], 2],
   ["Selon la tradition finlandaise, où habite le Père Noël ?", ["En Laponie", "Au Groenland", "En Alaska", "En Sibérie"], 0],
   ["Combien de cases compte un calendrier de l'Avent classique ?", ["12", "24", "25", "31"], 1],
   ["Quelle est la capitale de l'Australie ?", ["Sydney", "Melbourne", "Canberra", "Perth"], 2],
@@ -107,68 +148,69 @@ const QUIZ = [
   ["Quel gaz les plantes absorbent-elles pour faire leur photosynthèse ?", ["L'oxygène", "L'azote", "Le dioxyde de carbone", "L'hélium"], 2],
 ];
 
-// Blind test : l'animateur lance la chanson sur son propre téléphone (Spotify, Deezer, YouTube…).
-// [titre, artiste]
+// Blind test : extrait Deezer de 30 s joué sur le téléphone de l'animateur. [titre, artiste, id Deezer]
 const MUSIC = [
-  ["All I Want for Christmas Is You", "Mariah Carey"],
-  ["Last Christmas", "Wham!"],
-  ["Petit Papa Noël", "Tino Rossi"],
-  ["Jingle Bell Rock", "Bobby Helms"],
-  ["Let It Snow!", "Dean Martin"],
-  ["Feliz Navidad", "José Feliciano"],
-  ["Rockin' Around the Christmas Tree", "Brenda Lee"],
-  ["Santa Tell Me", "Ariana Grande"],
-  ["Libérée, délivrée", "La Reine des neiges"],
-  ["Hakuna Matata", "Le Roi lion"],
-  ["Je te promets", "Johnny Hallyday"],
-  ["Les Champs-Élysées", "Joe Dassin"],
-  ["Alexandrie Alexandra", "Claude François"],
-  ["La Bohème", "Charles Aznavour"],
-  ["Comme d'habitude", "Claude François"],
-  ["Ces soirées-là", "Yannick"],
-  ["Femme like U", "K-Maro"],
-  ["Tous les mêmes", "Stromae"],
-  ["Alors on danse", "Stromae"],
-  ["Je veux", "Zaz"],
-  ["Dernière danse", "Indila"],
-  ["Djadja", "Aya Nakamura"],
-  ["Balance ton quoi", "Angèle"],
-  ["Tout oublier", "Angèle"],
-  ["Papaoutai", "Stromae"],
-  ["Mistral gagnant", "Renaud"],
-  ["L'Aventurier", "Indochine"],
-  ["Ella, elle l'a", "France Gall"],
-  ["Résiste", "France Gall"],
-  ["Les Démons de minuit", "Images"],
-  ["Joe le taxi", "Vanessa Paradis"],
-  ["Billie Jean", "Michael Jackson"],
-  ["Dancing Queen", "ABBA"],
-  ["Bohemian Rhapsody", "Queen"],
-  ["I Will Survive", "Gloria Gaynor"],
-  ["Africa", "Toto"],
-  ["Happy", "Pharrell Williams"],
-  ["Shape of You", "Ed Sheeran"],
-  ["Uptown Funk", "Mark Ronson et Bruno Mars"],
-  ["Despacito", "Luis Fonsi"],
-  ["Gangnam Style", "PSY"],
-  ["Macarena", "Los del Río"],
-  ["Laisse tomber les filles", "France Gall"],
-  ["La Danse des canards", "J.J. Lionel"],
-  ["Le Lion est mort ce soir", "Pow Wow"],
-  ["Tomber la chemise", "Zebda"],
-  ["Je l'aime à mourir", "Francis Cabrel"],
-  ["Pour que tu m'aimes encore", "Céline Dion"],
-  ["Flowers", "Miley Cyrus"],
-  ["Blinding Lights", "The Weeknd"],
+  ["All I Want for Christmas Is You", "Mariah Carey", 62710442],
+  ["Last Christmas", "Wham!", 1036586],
+  ["Petit Papa Noël", "Tino Rossi", 3104809],
+  ["Jingle Bell Rock", "Bobby Helms", 24136701],
+  ["Let It Snow!", "Dean Martin", 4304510],
+  ["Feliz Navidad", "José Feliciano", 991049],
+  ["Rockin' Around the Christmas Tree", "Brenda Lee", 593706102],
+  ["Santa Tell Me", "Ariana Grande", 90728983],
+  ["Libérée, délivrée", "La Reine des neiges", 72427143],
+  ["Hakuna Matata", "Le Roi lion", 24307621],
+  ["Je te promets", "Johnny Hallyday", 2308590],
+  ["Les Champs-Élysées", "Joe Dassin", 561685],
+  ["Alexandrie Alexandra", "Claude François", 793796],
+  ["La Bohème", "Charles Aznavour", 3413187],
+  ["Comme d'habitude", "Claude François", 1090312],
+  ["Les Lacs du Connemara", "Michel Sardou", 882920],
+  ["Femme like U", "K-Maro", 2165492407],
+  ["Tous les mêmes", "Stromae", 1910408597],
+  ["Alors on danse", "Stromae", 6297555],
+  ["Je veux", "Zaz", 17199784],
+  ["Dernière danse", "Indila", 74427067],
+  ["Djadja", "Aya Nakamura", 576851222],
+  ["Balance ton quoi", "Angèle", 546875572],
+  ["Tout oublier", "Angèle", 546875592],
+  ["Papaoutai", "Stromae", 67234288],
+  ["Mistral gagnant", "Renaud", 5151905],
+  ["L'Aventurier", "Indochine", 1132150],
+  ["Ella, elle l'a", "France Gall", 46251471],
+  ["Résiste", "France Gall", 46307001],
+  ["Les Démons de minuit", "Images", 4108057],
+  ["Joe le taxi", "Vanessa Paradis", 2202840],
+  ["Billie Jean", "Michael Jackson", 4603408],
+  ["Dancing Queen", "ABBA", 884025],
+  ["Bohemian Rhapsody", "Queen", 4091937401],
+  ["I Will Survive", "Gloria Gaynor", 975366],
+  ["Africa", "Toto", 1079668],
+  ["Happy", "Pharrell Williams", 701326562],
+  ["Shape of You", "Ed Sheeran", 139470659],
+  ["Uptown Funk", "Mark Ronson et Bruno Mars", 92734438],
+  ["Despacito", "Luis Fonsi", 623698142],
+  ["Gangnam Style", "PSY", 60726278],
+  ["Macarena", "Los del Río", 990761],
+  ["Laisse tomber les filles", "France Gall", 110873534],
+  ["La Danse des canards", "J.J. Lionel", 254954],
+  ["Le Lion est mort ce soir", "Pow Wow", 2149986],
+  ["Tomber la chemise", "Zebda", 2277531],
+  ["Je l'aime à mourir", "Francis Cabrel", 72064735],
+  ["Pour que tu m'aimes encore", "Céline Dion", 13163980],
+  ["Flowers", "Miley Cyrus", 2105158337],
+  ["Blinding Lights", "The Weeknd", 908604612],
 ];
 
 const DRAW = ["Sapin", "Bonhomme de neige", "Cadeau", "Étoile", "Chaussette", "Renne", "Traîneau", "Cheminée", "Bougie", "Cloche", "Ange", "Flocon", "Sucre d'orge", "Bonnet", "Écharpe", "Igloo", "Pingouin", "Ours", "Lune", "Maison", "Voiture", "Avion", "Bateau", "Vélo", "Chat", "Chien", "Poisson", "Escargot", "Papillon", "Araignée", "Soleil", "Parapluie", "Lunettes", "Guitare", "Ballon", "Glace", "Gâteau", "Pizza", "Banane", "Pomme", "Champignon", "Fleur", "Montagne", "Château", "Fusée", "Robot", "Fantôme", "Dinosaure", "Girafe", "Éléphant", "Serpent", "Couronne", "Horloge", "Téléphone", "Clé", "Livre", "Ciseaux", "Tasse", "Chapeau", "Nuage", "Arc-en-ciel", "Train", "Tortue", "Cœur", "Lapin", "Hibou", "Souris", "Bûche", "Père Noël", "Feu d'artifice"];
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3 };
-const DUR = { who: 30000, quiz: 20000, music: 30000, draw: 75000 };
-const PREP = 120000; // blind test : délai max pour que l'animateur lance la chanson
-const RES = { who: 12000, quiz: 8000, music: 8000, draw: 9000 };
+const DUR = { who: 30000, sel: 35000, quiz: 20000, music: 30000, draw: 75000 };
+const RES = { who: 12000, quiz: 8000, music: 9000, draw: 9000 };
+const INTRO = 4000; // annonce de la manche
+const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 const GAMES = ["who", "quiz", "music", "draw"];
+const COLORS = 8;
 
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe")
@@ -180,7 +222,9 @@ export class Soiree {
   constructor(state, env) {
     this.state = state; this.env = env; this.socks = new Map(); this.timer = null; this.strokes = [];
     state.blockConcurrencyWhile(async () => {
-      this.g = (await state.storage.get("g")) || { players: {}, round: null, podium: false, used: { who: [], quiz: [], music: [], draw: [] }, drawn: [], last: null };
+      const g = (await state.storage.get("g")) || {};
+      this.g = Object.assign({ players: {}, round: null, podium: false, used: {}, drawn: [], last: null, ose: false, targets: [] }, g);
+      this.g.round = null; // une manche interrompue (redémarrage) repart de l'accueil
     });
   }
 
@@ -191,18 +235,18 @@ export class Soiree {
     const s = { ws: server, pid: null, anim: false };
     this.socks.set(server, s);
     server.addEventListener("message", (e) => { try { this.onMsg(s, JSON.parse(e.data)); } catch (err) { } });
-    const bye = () => { this.socks.delete(server); this.push(); };
+    const bye = () => { this.socks.delete(server); this.checkDone(); this.push(); };
     server.addEventListener("close", bye); server.addEventListener("error", bye);
     return new Response(null, { status: 101, webSocket: client });
   }
 
   save() { this.state.storage.put("g", this.g); }
   online() { const o = new Set(); for (const s of this.socks.values()) if (s.pid && this.g.players[s.pid]) o.add(s.pid); return o; }
-  animPids() { const a = new Set(); for (const s of this.socks.values()) if (s.anim && s.pid) a.add(s.pid); return a; }
   send(s, m) { try { s.ws.send(JSON.stringify(m)); } catch (e) { } }
-  pick(kind, n, pool) {
-    let free = pool.filter((i) => !this.g.used[kind].includes(i));
-    if (free.length < n) { this.g.used[kind] = []; free = pool; }
+  pick(kind, n, len) {
+    const used = this.g.used[kind] || (this.g.used[kind] = []);
+    let free = [...Array(len).keys()].filter((i) => !used.includes(i));
+    if (free.length < n) { this.g.used[kind] = []; free = [...Array(len).keys()]; }
     const out = shuffle(free).slice(0, n); this.g.used[kind].push(...out); return out;
   }
 
@@ -211,22 +255,32 @@ export class Soiree {
     if (m.t == "hello") {
       if (m.key && this.env.HOST_KEY && m.key === this.env.HOST_KEY) s.anim = true;
       let pid = m.pid && g.players[m.pid] ? m.pid : null;
-      const name = String(m.name || "").trim().replace(/\s+/g, " ").slice(0, 20);
+      const name = String(m.name || "").trim().replace(/\s+/g, " ").slice(0, 16);
+      const col = Math.abs(parseInt(m.col)) % COLORS || 0;
       if (!pid && name) {
         pid = rid(); let n = name, k = 2;
         while (Object.values(g.players).some((p) => p.name.toLowerCase() == n.toLowerCase())) n = name + " " + k++;
-        g.players[pid] = { name: n, score: 0 }; this.save();
+        g.players[pid] = { name: n, score: 0, col, streak: 0 }; this.save();
       }
       s.pid = pid;
-      this.ensureTimer();
       this.send(s, { t: "ink-all", strokes: this.strokes });
       return this.push();
     }
     const p = s.pid && g.players[s.pid]; if (!p) return;
     const r = g.round;
-    if (m.t == "vote" && r && r.type == "who" && r.step == "q" && g.players[m.target]) { r.votes[s.pid] = m.target; this.checkDone(); return this.push(); }
-    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim)) {
-      const c = +m.c; r.answers[s.pid] = { c, ms: Date.now() - r.start };
+    if (m.t == "col") { p.col = Math.abs(parseInt(m.col)) % COLORS || 0; this.save(); return this.push(); }
+    if (m.t == "vote" && r && r.type == "who" && r.step == "q") {
+      const it = r.list[r.i];
+      if (it.k == "who" && g.players[m.target]) r.votes[s.pid] = m.target;
+      else if (it.k == "sel") {
+        const c = m.joker && s.pid == it.target ? -1 : +m.c;
+        if (!(c == -1 || (c >= 0 && c < SELS(it).length))) return;
+        if (s.pid == it.target) r.truth = c; else r.votes[s.pid] = c;
+      } else return;
+      this.checkDone(); return this.push();
+    }
+    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim && !r.audio)) {
+      r.answers[s.pid] = { c: +m.c, ms: Date.now() - r.start };
       this.checkDone(); return this.push();
     }
     if (m.t == "guess" && r && r.type == "draw" && r.step == "q" && s.pid != r.drawer && !(s.pid in r.found)) {
@@ -236,9 +290,10 @@ export class Soiree {
         const k = Object.keys(r.found).length, pts = Math.max(200, 600 - 100 * k);
         r.found[s.pid] = pts; p.score += pts;
         const d = g.players[r.drawer]; if (d && k < 6) { d.score += 100; r.drawerPts += 100; }
-        r.feed.push({ n: p.name, ok: 1 }); this.save(); this.checkDone();
+        r.feed.push({ n: p.name, ok: 1, pts }); this.save(); this.checkDone();
       } else {
-        r.feed.push({ n: p.name, txt: (lev(a, b) <= 2 || (a.length > 3 && b.includes(a))) ? "" : txt, hot: lev(a, b) <= 2 || (a.length > 3 && b.includes(a)) ? 1 : 0 });
+        const hot = lev(a, b) <= 2 || (a.length > 3 && b.includes(a));
+        r.feed.push({ n: p.name, txt: hot ? "" : txt, hot: hot ? 1 : 0 });
       }
       r.feed = r.feed.slice(-8); return this.push();
     }
@@ -246,7 +301,7 @@ export class Soiree {
       if (m.t == "clear") { this.strokes = []; return this.bcast({ t: "clear" }); }
       const st = m.s; if (!st || !Array.isArray(st.p) || st.p.length > 200) return;
       const seg = { id: String(st.id).slice(0, 12), c: String(st.c).slice(0, 9), w: Math.min(+st.w || 3, 40), p: st.p.map((q) => [+q[0] || 0, +q[1] || 0]) };
-      let old = this.strokes.find((x) => x.id == seg.id);
+      const old = this.strokes.find((x) => x.id == seg.id);
       if (old) old.p.push(...seg.p); else this.strokes.push({ ...seg, p: seg.p.slice() });
       if (this.strokes.length > 600) this.strokes.shift();
       return this.bcast({ t: "ink", s: seg }, s);
@@ -254,115 +309,171 @@ export class Soiree {
     if (!s.anim) return;
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
-      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last))[0];
+      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "draw" || this.online().size >= 2)))[0];
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
+    if (m.t == "ose") { g.ose = !!m.on; this.save(); return this.push(); }
     if (m.t == "stop") { this.clear(); g.round = null; g.podium = false; this.save(); return this.push(); }
     if (m.t == "podium") { this.clear(); g.round = null; g.podium = true; this.save(); return this.push(); }
-    if (m.t == "zero") { for (const q of Object.values(g.players)) q.score = 0; g.podium = false; this.save(); return this.push(); }
-    if (m.t == "wipe") { this.clear(); g.players = {}; g.round = null; g.podium = false; g.drawn = []; this.save(); return this.push(); }
+    if (m.t == "zero") { for (const q of Object.values(g.players)) { q.score = 0; q.streak = 0; } g.podium = false; this.save(); return this.push(); }
+    if (m.t == "wipe") { this.clear(); g.players = {}; g.round = null; g.podium = false; g.drawn = []; g.targets = []; this.save(); return this.push(); }
     if (m.t == "kick" && g.players[m.pid]) { delete g.players[m.pid]; this.save(); return this.push(); }
   }
 
   startRound(type) {
-    const g = this.g; this.clear(); g.podium = false; g.last = type;
+    const g = this.g; this.clear(); g.podium = false;
+    const on = [...this.online()];
     let list;
-    if (type == "who") list = this.pick("who", PER.who, WHO.map((_, i) => i));
-    if (type == "quiz") list = this.pick("quiz", PER.quiz, QUIZ.map((_, i) => i));
-    if (type == "music") list = this.pick("music", PER.music, MUSIC.map((_, i) => i));
+    if (type == "who") {
+      // 6 questions : 4 « Qui de nous » et 2 « Sur la sellette » (s'il y a au moins 3 joueurs)
+      const nSel = on.length >= 3 ? 2 : 0, nWho = PER.who - nSel;
+      const pool = (base, ose, kind) => {
+        const n = (k) => this.pick(kind + (ose ? "-ose" : ""), k, (ose ? (kind == "who" ? WHO_OSE : SEL_OSE) : (kind == "who" ? WHO : SEL)).length).map((i) => ({ k: kind, i, ose }));
+        if (!g.ose) return n(base);
+        const half = Math.ceil(base / 2); return [...(ose = false, n(base - half)), ...(ose = true, n(half))];
+      };
+      const whos = pool(nWho, false, "who"), sels = pool(nSel, false, "sel");
+      let fresh = on.filter((x) => !g.targets.includes(x)); if (fresh.length < nSel) { g.targets = []; fresh = on; }
+      const tg = shuffle(fresh).slice(0, nSel); g.targets.push(...tg);
+      sels.forEach((x, k) => (x.target = tg[k]));
+      const w = shuffle(whos), s2 = shuffle(sels);
+      list = nSel ? [w[0], w[1], s2[0], w[2], w[3], s2[1]] : w;
+    }
+    if (type == "quiz") list = this.pick("quiz", PER.quiz, QUIZ.length);
+    if (type == "music") list = this.pick("music", PER.music, MUSIC.length);
     if (type == "draw") {
-      const on = [...this.online()]; if (on.length < 2) return;
-      let fresh = on.filter((p) => !g.drawn.includes(p)); if (fresh.length < PER.draw) { g.drawn = []; fresh = on; }
+      if (on.length < 2) return;
+      let fresh = on.filter((x) => !g.drawn.includes(x)); if (fresh.length < PER.draw) { g.drawn = []; fresh = on; }
       list = shuffle(fresh).slice(0, Math.min(PER.draw, fresh.length));
     }
-    g.round = { type, list, i: -1 };
-    this.nextItem();
+    g.last = type;
+    g.round = { type, list, i: 0, step: "intro", ends: Date.now() + INTRO };
+    this.arm(INTRO); this.save(); this.push();
   }
 
-  nextItem() {
-    const g = this.g, r = g.round; r.i++;
+  async beginItem() {
+    const g = this.g, r = g.round;
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
-    r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR[r.type];
-    if (r.type == "who") r.votes = {};
-    if (r.type == "quiz" || r.type == "music") { r.answers = {}; if (r.type == "music") r.choices = shuffle([r.list[r.i], ...shuffle(MUSIC.map((_, i) => i).filter((i) => i != r.list[r.i])).slice(0, 3)]); }
+    const kind = r.type == "who" ? r.list[r.i].k : r.type;
+    r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR[kind];
+    if (r.type == "who") { r.votes = {}; r.truth = null; if (kind == "sel" && !g.players[r.list[r.i].target]) { r.i++; return this.beginItem(); } }
+    if (r.type == "quiz") r.answers = {};
+    if (r.type == "music") {
+      r.answers = {}; r.audio = null;
+      r.choices = shuffle([r.list[r.i], ...shuffle([...Array(MUSIC.length).keys()].filter((i) => i != r.list[r.i])).slice(0, 3)]);
+      r.step = "prep"; r.ends = Date.now() + PREP; this.arm(PREP); this.save(); this.push();
+      const at = r.i;
+      try {
+        const d = await (await fetch("https://api.deezer.com/track/" + MUSIC[r.list[r.i]][2])).json();
+        if (g.round === r && r.i == at && d && d.preview) { r.audio = d.preview; this.push(); }
+      } catch (e) { }
+      return;
+    }
     if (r.type == "draw") {
       r.drawer = r.list[r.i]; g.drawn.push(r.drawer);
-      r.word = DRAW[this.pick("draw", 1, DRAW.map((_, i) => i))[0]];
+      r.word = DRAW[this.pick("draw", 1, DRAW.length)[0]];
       r.found = {}; r.feed = []; r.drawerPts = 0; this.strokes = []; this.bcast({ t: "clear" });
     }
-    if (r.type == "music") { r.step = "prep"; r.ends = Date.now() + PREP; this.arm(PREP); }
-    else this.arm(DUR[r.type]);
-    this.save(); this.push();
+    this.arm(DUR[kind]); this.save(); this.push();
   }
 
   advance() {
-    const r = this.g.round; if (!r) return;
+    const g = this.g, r = g.round; if (!r) return;
     this.clear();
-    if (r.step == "prep") { r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR[r.type]; this.arm(DUR[r.type]); this.save(); return this.push(); }
+    if (r.step == "intro") return this.beginItem();
+    if (r.step == "prep") { r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR.music; this.arm(DUR.music); this.save(); return this.push(); }
     if (r.step == "q") {
       r.step = "res"; r.ends = Date.now() + RES[r.type];
       if (r.type == "quiz" || r.type == "music") {
         const ok = r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.list[r.i]);
-        r.gains = {};
-        for (const [pid, a] of Object.entries(r.answers)) {
-          if (a.c == ok && this.g.players[pid]) {
-            const pts = Math.round((500 + 500 * Math.max(0, 1 - a.ms / DUR[r.type])) / 10) * 10;
-            r.gains[pid] = pts; this.g.players[pid].score += pts;
-          }
+        r.gains = {}; r.bonus = {};
+        const on = this.online();
+        for (const [pid, pl] of Object.entries(g.players)) {
+          const a = r.answers[pid];
+          if (a && a.c == ok) {
+            pl.streak = (pl.streak || 0) + 1;
+            const bonus = pl.streak >= 2 ? 100 * Math.min(pl.streak - 1, 3) : 0;
+            const pts = Math.round((500 + 500 * Math.max(0, 1 - a.ms / DUR[r.type])) / 10) * 10 + bonus;
+            r.gains[pid] = pts; r.bonus[pid] = bonus; pl.score += pts;
+          } else if (a || on.has(pid)) pl.streak = 0;
         }
       }
       this.arm(RES[r.type]); this.save(); return this.push();
     }
-    this.nextItem();
+    r.i++; r.step = "intro2"; return this.beginItem();
   }
 
   checkDone() {
     const r = this.g.round; if (!r || r.step != "q") return;
     const on = this.online();
-    let need = [...on], have;
-    if (r.type == "who") have = r.votes;
-    else if (r.type == "draw") { need = need.filter((p) => p != r.drawer); have = r.found; }
-    else { have = r.answers; if (r.type == "music") { const an = this.animPids(); need = need.filter((p) => !an.has(p)); } }
-    if (need.length && need.every((p) => p in have)) { this.clear(); this.timer = setTimeout(() => this.advance(), 1200); }
+    let need = [...on], ok;
+    if (r.type == "who") {
+      const it = r.list[r.i];
+      if (it.k == "sel") ok = (on.has(it.target) ? r.truth != null : true) && need.filter((p) => p != it.target).every((p) => p in r.votes);
+      else ok = need.every((p) => p in r.votes);
+    } else if (r.type == "draw") ok = need.filter((p) => p != r.drawer).every((p) => p in r.found);
+    else {
+      if (r.type == "music" && !r.audio) { const an = this.animPids(); need = need.filter((p) => !an.has(p)); }
+      ok = need.every((p) => p in r.answers);
+    }
+    if (need.length && ok) { this.clear(); this.timer = setTimeout(() => this.advance(), 1200); }
   }
 
+  animPids() { const a = new Set(); for (const s of this.socks.values()) if (s.anim && s.pid) a.add(s.pid); return a; }
   arm(ms) { this.clear(); this.timer = setTimeout(() => this.advance(), Math.max(0, ms)); }
   clear() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
-  ensureTimer() { const r = this.g.round; if (r && !this.timer) this.arm(r.ends - Date.now()); }
 
   bcast(m, except) { const t = JSON.stringify(m); for (const s of this.socks.values()) if (s != except) try { s.ws.send(t); } catch (e) { } }
-
   push() { for (const s of this.socks.values()) this.send(s, this.view(s)); }
 
   view(s) {
     const g = this.g, on = this.online(), now = Date.now();
-    const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, on: on.has(pid) }));
-    const v = { t: "state", me: s.pid, anim: s.anim, players, podium: g.podium, r: null };
+    const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
+    const v = { t: "state", me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null };
     const r = g.round; if (!r) return v;
-    const o = { type: r.type, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
+    const o = { type: r.type, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size, round: r.round };
+    if (r.step == "intro") { v.r = o; return v; }
     if (r.type == "who") {
-      o.q = "Qui de nous " + WHO[r.list[r.i]];
-      if (r.step == "q") { o.done = Object.keys(r.votes).length; o.mine = r.votes[s.pid] || null; }
-      else { const c = {}; for (const t of Object.values(r.votes)) c[t] = (c[t] || 0) + 1; o.res = Object.entries(c).map(([pid, n]) => ({ name: g.players[pid]?.name || "?", n })).sort((a, b) => b.n - a.n); o.votes = Object.keys(r.votes).length; }
+      const it = r.list[r.i]; o.kind = it.k;
+      if (it.k == "who") {
+        o.q = "Qui de nous " + (it.ose ? WHO_OSE : WHO)[it.i];
+        if (r.step == "q") { o.done = Object.keys(r.votes).length; o.mine = r.votes[s.pid] || null; }
+        else { const c = {}; for (const t of Object.values(r.votes)) c[t] = (c[t] || 0) + 1; o.res = Object.entries(c).map(([pid, n]) => ({ pid, name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, n })).sort((a, b) => b.n - a.n); o.votes = Object.keys(r.votes).length; }
+      } else {
+        const t = g.players[it.target] || { name: "?", col: 0 }, sq = (it.ose ? SEL_OSE : SEL)[it.i];
+        o.target = it.target; o.tname = t.name; o.tcol = t.col || 0; o.q = sq[0].replace("{X}", t.name); o.choices = sq[1];
+        o.isTarget = s.pid == it.target;
+        if (r.step == "q") { o.done = Object.keys(r.votes).length + (r.truth != null ? 1 : 0); o.mine = o.isTarget ? r.truth : (r.votes[s.pid] ?? null); }
+        else {
+          o.truth = r.truth; o.counts = sq[1].map((_, k) => Object.values(r.votes).filter((x) => x == k).length);
+          o.right = r.truth != null && r.truth >= 0 ? Object.entries(r.votes).filter(([, c]) => c == r.truth).map(([pid]) => g.players[pid]?.name).filter(Boolean) : [];
+        }
+      }
     }
     if (r.type == "quiz" || r.type == "music") {
       if (r.type == "quiz") { const q = QUIZ[r.list[r.i]]; o.q = q[0]; o.choices = q[1]; o.ok = r.step == "res" ? q[2] : null; }
-      else { const t = MUSIC[r.list[r.i]]; o.q = "Quelle est cette chanson ?"; o.choices = r.choices.map((i) => MUSIC[i][0] + " · " + MUSIC[i][1]); o.ok = r.step == "res" || s.anim ? r.choices.indexOf(r.list[r.i]) : null; if (s.anim) o.play = t[0] + " – " + t[1]; }
-      o.done = Object.keys(r.answers).length; o.mine = r.answers[s.pid] ? r.answers[s.pid].c : null;
-      if (r.step == "res") o.gain = r.gains[s.pid] || 0;
+      else {
+        const t = MUSIC[r.list[r.i]]; o.q = "Quelle est cette chanson ?"; o.choices = r.choices.map((i) => [MUSIC[i][0], MUSIC[i][1]]);
+        o.ok = r.step == "res" ? r.choices.indexOf(r.list[r.i]) : null;
+        o.hasAudio = !!r.audio;
+        if (s.anim) { o.audio = r.audio; if (!r.audio) { o.play = t[0] + " – " + t[1]; o.ok = r.choices.indexOf(r.list[r.i]); } }
+      }
+      if (r.answers) { o.done = Object.keys(r.answers).length; o.mine = r.answers[s.pid] ? r.answers[s.pid].c : null; }
+      if (r.step == "res") { o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0; }
     }
     if (r.type == "draw") {
-      o.drawer = r.drawer; o.drawerName = g.players[r.drawer]?.name || "?";
+      o.drawer = r.drawer; o.drawerName = g.players[r.drawer]?.name || "?"; o.drawerCol = g.players[r.drawer]?.col || 0;
       const see = r.step == "res" || s.pid == r.drawer || s.pid in r.found;
       o.word = see ? r.word : null;
       o.hint = r.word.split(" ").map((w) => w.replace(/[^\s'-]/g, "_")).join("   ");
       o.feed = r.feed; o.found = Object.keys(r.found).length; o.foundMe = s.pid in r.found;
-      if (r.step == "res") { o.finders = Object.entries(r.found).map(([pid, pts]) => ({ name: g.players[pid]?.name || "?", pts })); o.drawerPts = r.drawerPts; }
+      if (r.step == "res") { o.finders = Object.entries(r.found).map(([pid, pts]) => ({ name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, pts })); o.drawerPts = r.drawerPts; }
     }
     v.r = o; return v;
   }
 }
+const SELS = (it) => (it.ose ? SEL_OSE : SEL)[it.i][1];
 
 export default {
   async fetch(req, env) {

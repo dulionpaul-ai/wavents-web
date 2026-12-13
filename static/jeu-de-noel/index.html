@@ -4,88 +4,116 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0e2a22">
+<meta name="theme-color" content="#160f3d">
 <title>Noël en famille</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0e2a22;--deep:#081c16;--card:#143a2f;--line:#2b5a4b;--ink:#fbf6ea;--soft:#c9dccf;--gold:#f2c14e;--red:#d93a3a;--green:#2fa36b;--blue:#2f7fd1;--ochre:#b8761b}
+:root{color-scheme:dark;--bg:#160f3d;--ink:#fff;--soft:#c8c2ff;--y:#ffc928;--r:#ff4d6d;--c:#1ec8e8;--g:#38d97a;--o:#ff8a2b;--v:#9b6bff;--line:#4a3cb0}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
-h1,h2,.lob{font-family:Lobster,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
-h1{font-size:clamp(38px,10vw,54px);color:var(--gold);text-align:center}
-h2{font-size:clamp(28px,7vw,36px);color:var(--gold);text-align:center}
-.wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
-button{font:inherit;font-weight:900;color:inherit;border:0;border-radius:14px;min-height:48px;padding:10px 16px;cursor:pointer;background:var(--card)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button:disabled{opacity:.5}
-.gd{background:var(--gold);color:#3a2500}
-.full{width:100%}
-input{font:inherit;font-size:18px;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--deep);color:var(--ink)}
+html,body{margin:0;min-height:100%;color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{background:var(--bg) radial-gradient(120% 60% at 50% 0%,#3b25a0,#160f3d 70%) no-repeat}
+h1,h2,.ti{font-family:"Lilita One",Fredoka,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(42px,12vw,60px);color:var(--y);text-align:center;text-shadow:0 5px 0 #c9302c}
+h2{font-size:28px;text-align:center;color:var(--y)}
+.wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.b{display:block;width:100%;border-radius:18px;padding:13px 10px;min-height:52px;text-align:center;font-family:"Lilita One";font-size:19px;color:#fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 5px 0 rgba(0,0,0,.35);transition:transform .06s}
+.b:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 1px 0 rgba(0,0,0,.35)}
+.b:disabled{cursor:default}
+.Y{background:var(--y);color:#3a2300}.R{background:var(--r)}.C{background:var(--c);color:#06283a}.G{background:var(--g);color:#06351b}.O{background:var(--o)}.V{background:var(--v)}.K{background:rgba(255,255,255,.13);box-shadow:none}
+input{font:inherit;font-size:18px;font-weight:600;width:100%;padding:13px 14px;border-radius:18px;border:3px solid var(--line);background:#0d0930;color:#fff}
+input::placeholder{color:#8f86d9}
 .soft{color:var(--soft);text-align:center;margin:6px 0}
-.card{background:var(--card);border-radius:18px;padding:16px;margin-top:14px}
-.q{background:var(--card);border-radius:18px;padding:16px;font-weight:900;font-size:clamp(19px,5vw,23px);text-align:center;margin:10px 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.chip{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800}
-.chip.off{opacity:.45}
-.chip.me{background:var(--gold);color:#3a2500}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:10px}
-.grid button{padding:8px 6px;font-size:16px;overflow-wrap:anywhere}
-.grid button.on{background:var(--gold);color:#3a2500}
-.choices{display:grid;gap:10px;margin-top:12px}
-.choices button{color:#fff;text-align:left;padding:14px 16px;font-size:18px;min-height:58px}
-.choices button.mine{outline:4px solid var(--ink);outline-offset:-4px}
-.choices button.dim{opacity:.35}
-.choices button.ok{background:var(--green)!important;opacity:1}
-.bar{height:10px;border-radius:10px;background:var(--deep);overflow:hidden;margin:8px 0}
-.bar i{display:block;height:100%;background:var(--gold);transition:width .3s linear}
-.res{display:grid;grid-template-columns:minmax(0,7em) 1fr 2em;gap:8px;align-items:center;font-weight:800;margin:8px 0}
-.res .bar{height:20px;margin:0}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:6px}
+.pill{background:rgba(255,255,255,.13);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
+.pill.O{background:var(--o)}
+.ring{display:block;width:64px;height:64px;margin:0 auto}
+.ring text{font-family:"Lilita One";font-size:19px;fill:#fff}
+.q{font-family:"Lilita One";font-size:clamp(22px,6vw,28px);text-align:center;line-height:1.15;margin:10px 0 14px}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 6px;margin-top:10px}
+.av{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-size:15px;text-align:center;border-radius:16px;padding:6px 2px}
+.av svg{width:54px;height:54px}
+.av span{max-width:100%;overflow-wrap:anywhere;padding:0 6px;border-radius:8px}
+.av.on span{background:var(--y);color:#3a2300}
+.av.on svg{transform:scale(1.12)}
+.av.off{opacity:.4}
+button.av:active svg{transform:scale(.92)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g1{display:grid;gap:12px}
+.ch .b{min-height:78px;font-size:clamp(17px,4.6vw,21px);line-height:1.15}
+.ch .b small{display:block;font-family:Fredoka;font-weight:600;font-size:14px;opacity:.85}
+.ch .b.mine{outline:4px solid #fff;outline-offset:2px}
+.ch .b.dim{opacity:.3}
+.ch .b.ok{outline:4px solid #fff;outline-offset:2px;opacity:1}
+.res{display:grid;grid-template-columns:minmax(0,7em) 1fr 2em;gap:8px;align-items:center;font-weight:700;margin:9px 0}
+.bar{height:20px;border-radius:12px;background:rgba(255,255,255,.13);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:12px}
 .res span:last-child{text-align:right}
-.rank{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:12px;padding:9px 14px;font-weight:800;margin-top:6px}
-.rank.me{outline:2px solid var(--gold)}
-.big{font-family:Lobster,serif;font-size:clamp(40px,12vw,64px);color:var(--gold);text-align:center;line-height:1.05;margin:8px 0;overflow-wrap:anywhere}
-.tm{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:2px 10px;font-weight:900;font-variant-numeric:tabular-nums}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--soft);font-weight:800;margin-bottom:4px}
-.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:220px;margin:18px 0 6px}
-.pod div{flex:1;max-width:130px;border-radius:14px 14px 0 0;background:var(--card);text-align:center;font-weight:900;padding:10px 4px;overflow-wrap:anywhere}
-.pod .p1{height:100%;background:var(--gold);color:#3a2500}.pod .p2{height:74%}.pod .p3{height:56%}
-#draw{max-width:560px;margin:0 auto;padding:0 16px 24px}
-#cv{display:block;width:min(100%,calc(58vh * .75));aspect-ratio:3/4;background:#fffdf7;border-radius:16px;touch-action:none;margin:8px auto 0}
-.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.pal button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid transparent}
-.pal button.on{border-color:var(--gold)}
-.pal .tool{width:auto;border-radius:12px;padding:0 12px;font-size:15px}
-.feed{min-height:3.2em;font-size:15px;color:var(--soft);margin-top:8px}
-.feed b{color:var(--green)}.feed em{color:var(--gold);font-style:normal;font-weight:800}
+.rank{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:6px 12px;font-weight:700;margin-top:7px}
+.rank svg{width:30px;height:30px;flex:none}
+.rank .sc{margin-left:auto;font-variant-numeric:tabular-nums}
+.rank.me{background:var(--y);color:#3a2300}
+.up{color:var(--g);font-size:13px}.me .up{color:#0a6b33}.dn{color:var(--r);font-size:13px}
+.big{font-family:"Lilita One";text-align:center;font-size:clamp(36px,11vw,56px);line-height:1.05;margin:8px 0;overflow-wrap:anywhere}
+.pts{font-family:"Lilita One";font-size:64px;text-align:center;line-height:1;text-shadow:0 5px 0 rgba(0,0,0,.35)}
+.panel{background:rgba(255,255,255,.08);border-radius:22px;padding:16px;margin-top:14px}
+.splash{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.burst{width:min(250px,70vw);height:auto;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-30deg)}to{transform:none}}
+.count{font-family:"Lilita One";font-size:72px;color:#fff;line-height:1}
+.hero{display:block;margin:0 auto;width:96px;height:96px}
+.eq{display:flex;gap:6px;align-items:center;justify-content:center;height:80px}
+.eq i{width:12px;border-radius:8px;background:var(--v);animation:eq .8s ease-in-out infinite alternate}
+.eq i:nth-child(2n){background:var(--r);animation-duration:.6s}.eq i:nth-child(3n){background:var(--c);animation-duration:.9s}
+@keyframes eq{from{height:14px}to{height:74px}}
+.eq.stop i{animation:none;height:14px}
+#draw{max-width:560px;margin:0 auto;padding:0 16px 20px}
+#cv{display:block;width:min(100%,calc(56vh * .75));aspect-ratio:3/4;background:#fff;border-radius:18px;touch-action:none;margin:6px auto 0;box-shadow:inset 0 -5px 0 rgba(0,0,0,.1)}
+.pal{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:12px}
+.pal button{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
+.pal button.on{border-color:#fff;transform:scale(1.12)}
+.pal .tool{width:auto;border-radius:14px;padding:0 14px;font-weight:700;font-size:15px;background:rgba(255,255,255,.13);border:0}
+.feed{min-height:3em;font-size:16px;color:var(--soft);margin-top:10px}
+.feed b{color:var(--g)}.feed em{color:var(--y);font-style:normal;font-weight:700}
 form.g{display:flex;gap:8px;margin-top:8px}
-form.g button{flex:none}
-#host{position:fixed;left:0;right:0;bottom:0;background:var(--deep);border-top:2px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
-#host .in{max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-#host button{flex:1 1 40%;min-height:46px}
-#host .lbl{width:100%;text-align:center;color:var(--gold);font-weight:900;font-size:14px}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.games button{min-height:64px;font-size:17px}
-.games .rnd{grid-column:1/-1;background:var(--gold);color:#3a2500}
-#net{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;text-align:center;font-weight:900;padding:6px;z-index:9}
-.qr{background:#fff;border-radius:16px;padding:12px;width:min(260px,80vw);margin:12px auto}
+form.g .b{width:auto;flex:none;padding:0 18px}
+#host{position:fixed;left:0;right:0;bottom:0;background:#0d0930ee;border-top:2px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
+#host .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#host .b{font-size:16px;min-height:46px;padding:9px 8px}
+#host .wide{grid-column:1/-1}
+#host .lbl{grid-column:1/-1;text-align:center;color:var(--soft);font-weight:700;font-size:14px}
+#host .sw{font-family:Fredoka;font-weight:700;font-size:15px}
+#net{position:fixed;top:0;left:0;right:0;background:var(--r);color:#fff;text-align:center;font-weight:700;padding:6px;z-index:9}
+.qr{background:#fff;border-radius:18px;padding:12px;width:min(250px,75vw);margin:14px auto 6px}
 .qr svg{display:block;width:100%;height:auto}
-.tree{display:block;width:120px;margin:10px auto}
-.snd{font-size:15px;color:var(--soft);text-align:center;margin-top:24px}
-details{margin-top:14px}
-summary{cursor:pointer;color:var(--soft);font-weight:800;padding:8px 0}
+.cols{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
+.cols button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
+.cols button.on{border-color:#fff;transform:scale(1.15)}
+details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700;padding:8px 0;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:rgba(255,255,255,.13);border-radius:999px;padding:6px 14px;font-weight:700}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;height:260px;margin:18px 0 6px}
+.pod div{flex:1;max-width:130px;border-radius:16px 16px 0 0;text-align:center;font-family:"Lilita One";font-size:17px;padding:8px 4px;overflow-wrap:anywhere;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2)}
+.pod svg{width:48px;height:48px;display:block;margin:0 auto 4px}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:20;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="a" viewBox="0 0 48 48"><circle cx="24" cy="26" r="20"/><circle cx="17" cy="23" r="5" fill="#fff"/><circle cx="31" cy="23" r="5" fill="#fff"/><circle cx="18" cy="24" r="2.4" fill="#160f3d"/><circle cx="32" cy="24" r="2.4" fill="#160f3d"/><path d="M17 33q7 6 14 0" stroke="#160f3d" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M10 14q14-16 28 0z" fill="#ff4d6d"/><path d="M9 14h30" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="10" r="4" fill="#fff"/></symbol>
+</defs></svg>
 <div id="net" hidden>Connexion…</div>
-<main class="wrap" id="app"><h1>Noël en famille</h1><p class="soft">Chargement…</p></main>
+<main class="wrap" id="app"><h1>NOËL<br>EN FAMILLE</h1><p class="soft">Chargement…</p></main>
 <section id="draw" hidden>
   <canvas id="cv" width="600" height="800" aria-label="Dessin"></canvas>
   <div class="pal" id="pal" hidden></div>
   <div class="feed" id="feed" aria-live="polite"></div>
-  <form class="g" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Votre réponse…" aria-label="Votre réponse"><button class="gd">OK</button></form>
+  <form class="g" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Ta réponse…" aria-label="Ta réponse"><button class="b Y">OK</button></form>
 </section>
 <div id="host" hidden><div class="in" id="hostIn"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -96,13 +124,26 @@ const WS=P.get('ws')||'wss://jeu-de-noel.dulionpaul.workers.dev/ws';
 const SALLE=P.get('salle')||'noel';
 const LINK='https://wavents.fr/jeu-de-noel/';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-if(P.get('anim')){ls.set('jdn-key',P.get('anim'));history.replaceState(null,'',location.pathname+(P.get('ws')?'?ws='+encodeURIComponent(P.get('ws')):''))}
+if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams();for(const k of ['ws','salle'])if(P.get(k))keep.set(k,P.get(k));history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:''))}
 const KEY=ls.get('jdn-key');
-let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,showQR=false,showAdmin=false;
+const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
+const BTN=['R','C','G','O'];
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin'};
+const GRULE={who:'Votez pour quelqu\'un. Pas de points, que des fous rires.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.'};
+let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*8)),showQR=false,showAdmin=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLORS=['var(--red)','var(--blue)','var(--green)','var(--ochre)'];
-const TREE='<svg class="tree" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8L22 46h12L14 70h16L6 92h88L70 70h16L66 46h12z" fill="#1a6b4a"/><path d="M50 8l28 38H66l20 24H70l24 22H50z" fill="#000" opacity=".18"/><rect x="44" y="92" width="12" height="8" fill="#5a3a1e"/><path d="M50 1l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="#f2c14e"/><circle cx="38" cy="58" r="4" fill="#d93a3a"/><circle cx="62" cy="78" r="4" fill="#f2c14e"/><circle cx="56" cy="40" r="3.5" fill="#fbf6ea"/><circle cx="30" cy="84" r="3.5" fill="#fbf6ea"/></svg>';
+const av=c=>`<svg viewBox="0 0 48 48" style="fill:${COLS[(c|0)%8]}" aria-hidden="true"><use href="#a"/></svg>`;
+const fmt=n=>Number(n).toLocaleString('fr-FR');
+
+/* ---------- sons ---------- */
+let AC=null;
+const unlock=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}};
+document.addEventListener('pointerdown',unlock,{passive:true});
+function tone(f,t0,d,type='square',v=.06){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}
+const sfx={good(){tone(660,0,.12);tone(880,.1,.12);tone(1320,.2,.25)},bad(){tone(220,0,.25,'sawtooth',.05);tone(165,.2,.35,'sawtooth',.05)},tick(){tone(1000,0,.05,'square',.03)},intro(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.18))},pop(){tone(740,0,.08,'triangle',.08)}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function confetti(n=60){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=COLS[i%8];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=(1.8+Math.random()*1.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
 
 /* ---------- connexion ---------- */
 function connect(){
@@ -114,152 +155,208 @@ function connect(){
  ws.onerror=()=>{try{ws.close()}catch(e){}};
 }
 const send=m=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))};
-function hello(){send({t:'hello',pid,name:pendingName,key:KEY})}
+function hello(){send({t:'hello',pid,name:pendingName,col:myCol,key:KEY})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
-
 function on(m){
  if(m.t=='state'){
   if(m.me){pid=m.me;ls.set('jdn-pid',pid);pendingName=null}
   else if(pid&&!pendingName){pid=null;ls.set('jdn-pid',null)}
   const prev=S;S=m;render(prev);
- } else if(m.t=='ink'){inkSeg(m.s)}
+ } else if(m.t=='ink')inkSeg(m.s);
  else if(m.t=='ink-all'){strokes={};ctxClear();for(const s of m.strokes)inkSeg(s)}
  else if(m.t=='clear'){strokes={};ctxClear()}
 }
 
-/* ---------- affichage ---------- */
-const meP=()=>S&&S.players.find(p=>p.pid==S.me);
-const sorted=()=>S.players.slice().sort((a,b)=>b.score-a.score);
-const ends=l=>Date.now()+l;
-let endAt=0,endTotal=1;
-setInterval(()=>{const l=Math.max(0,endAt-Date.now());for(const el of document.querySelectorAll('[data-t]'))el.textContent=Math.ceil(l/1000)+' s';for(const el of document.querySelectorAll('[data-tb]'))el.style.width=(100*l/endTotal)+'%'},250);
+/* ---------- chrono ---------- */
+let endAt=0,endTotal=1,lastSec=-1;
+setInterval(()=>{
+ const l=Math.max(0,endAt-Date.now()),sec=Math.ceil(l/1000);
+ for(const el of document.querySelectorAll('[data-t]'))el.textContent=sec;
+ for(const el of document.querySelectorAll('[data-ring]'))el.style.strokeDashoffset=176*(1-l/endTotal);
+ if(S&&S.r&&S.r.step=='q'&&sec!=lastSec&&sec<=5&&sec>0&&!(S.r.mine!=null))sfx.tick();
+ lastSec=sec;
+},200);
+const ring=(col='#ffc928')=>`<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/><circle data-ring cx="32" cy="32" r="28" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="176" stroke-dashoffset="0" transform="rotate(-90 32 32)" stroke-linecap="round"/><text data-t x="32" y="39" text-anchor="middle">${Math.ceil((S.r?.left||0)/1000)}</text></svg>`;
 
+/* ---------- écrans ---------- */
+const meP=()=>S&&S.players.find(p=>p.pid==S.me);
+const sorted=()=>S.players.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
 function ranking(n){
  const L=sorted(),i=L.findIndex(p=>p.pid==S.me);
- let h=L.slice(0,n).map((p,k)=>`<div class="rank ${p.pid==S.me?'me':''}"><span>${k+1}. ${esc(p.name)}</span><span>${p.score.toLocaleString('fr-FR')}</span></div>`).join('');
- if(i>=n)h+=`<div class="rank me"><span>${i+1}. ${esc(L[i].name)}</span><span>${L[i].score.toLocaleString('fr-FR')}</span></div>`;
- return h;
+ const row=(p,k)=>{const was=prevRanks[p.pid],d=was!=null?was-k:0;return `<div class="rank ${p.pid==S.me?'me':''}">${av(p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(p.score)}</span></div>`};
+ return L.slice(0,n).map(row).join('')+(i>=n?row(L[i],i):'');
 }
+const snapRanks=()=>{prevRanks={};sorted().forEach((p,k)=>prevRanks[p.pid]=k)};
 
 function joinView(){
- app.innerHTML=`<h1>Noël en famille</h1>${TREE}<p class="soft">Tapez votre prénom pour rejoindre la partie.</p>
- <form id="join" class="card"><input id="name" maxlength="20" autocomplete="given-name" placeholder="Votre prénom" aria-label="Votre prénom" required><button class="gd full" style="margin-top:10px">Je rejoins</button></form>`;
- document.getElementById('join').onsubmit=e=>{e.preventDefault();const v=document.getElementById('name').value.trim();if(!v)return;pendingName=v;hello();e.target.querySelector('button').disabled=true};
+ app.innerHTML=`<h1 style="margin-top:4vh">NOËL<br>EN FAMILLE</h1>
+ <div id="jav" style="margin:18px auto 0;width:110px">${av(myCol)}</div>
+ <p class="soft">Choisis ta couleur</p><div class="cols">${COLS.map((c,i)=>`<button type="button" data-col="${i}" style="background:${c}" class="${i==myCol?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div>
+ <form id="join" class="g1"><input id="name" maxlength="16" autocomplete="given-name" placeholder="Ton prénom…" aria-label="Ton prénom" required><button class="b Y">JOUER</button></form>`;
+ document.getElementById('join').onsubmit=e=>{e.preventDefault();const v=document.getElementById('name').value.trim();if(!v)return;unlock();pendingName=v;ls.set('jdn-col',myCol);hello();e.target.querySelector('button').disabled=true};
 }
 
 function render(prev){
  const me=meP();
- if(!me){drawEl.hidden=true;host.hidden=true;if(!document.getElementById('join'))joinView();return}
+ if(!me){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();return}
  const r=S.r;
- if(r){const key=r.type+r.n+r.step;if(!render.k||render.k!=key){endAt=ends(r.left);endTotal=Math.max(r.left,1);render.k=key}else endAt=ends(r.left)}else render.k=null;
- drawEl.hidden=!(r&&r.type=='draw');
+ if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}endAt=Date.now()+r.left}else render.k=null;
+ if(!(r&&r.type=='music'&&(r.step=='q'||r.step=='res')))stopAudio();
+ drawEl.hidden=!(r&&r.type=='draw'&&r.step!='intro');
  renderHost();
- if(S.podium)return podium();
+ if(S.podium){if(!prev||!prev.podium)setTimeout(()=>{confetti(120);sfx.intro()},100);return podium()}
  if(!r)return lobby(me);
+ if(r.step=='intro')return intro(r);
  ({who,quiz,music:quiz,draw})[r.type](r,me,prev);
 }
 
-function head(r,label){return `<div class="top"><span>${label} · ${r.n}/${r.of}</span><span class="tm" data-t>${Math.ceil(r.left/1000)} s</span></div><div class="bar"><i data-tb style="width:100%"></i></div>`}
-
-function lobby(me){
- const any=S.players.some(p=>p.score>0);
- app.innerHTML=`<h1>Noël en famille</h1>
- <p class="soft">Bonjour <b>${esc(me.name)}</b> ! ${S.anim?'Vous animez : choisissez une manche en bas.':'Le prochain jeu va bientôt commencer.'}</p>
- <div class="chips">${S.players.map(p=>`<span class="chip ${p.pid==S.me?'me':''} ${p.on?'':'off'}">${esc(p.name)}</span>`).join('')}</div>
- <p class="soft">${S.players.filter(p=>p.on).length} joueur${S.players.filter(p=>p.on).length>1?'s':''} connecté${S.players.filter(p=>p.on).length>1?'s':''}</p>
- ${any?`<div class="card"><h2>Classement</h2>${ranking(5)}</div>`:''}
- ${S.anim&&showQR?`<div class="qr">${qrSvg()}</div><p class="soft">${LINK.replace('https://','')}</p>`:''}
- ${S.anim?adminBlock():''}`;
+function fx(r,prev){
+ const k=r.type+r.n+r.step;if(k==lastFx)return;lastFx=k;
+ if(r.step=='intro'){sfx.intro();buzz(80)}
+ if(r.step=='q'){snapRanks();buzz(40)}
+ if(r.step=='res'&&(r.type=='quiz'||r.type=='music')){if(r.gain){sfx.good();confetti(40);buzz([40,60,40])}else if(!(S.anim&&r.type=='music'&&!r.hasAudio)){sfx.bad();buzz(200)}}
+ if(r.step=='res'&&r.type=='who')sfx.pop();
 }
 
-function adminBlock(){
- return `<details ${showAdmin?'open':''} id="adm"><summary>Réglages de l'animateur</summary>
- <div class="card"><p style="margin-top:0">Retirer un joueur (doublon, parti…) :</p><div class="chips">${S.players.map(p=>`<button class="chip" data-kick="${esc(p.pid)}">${esc(p.name)} ✕</button>`).join('')}</div>
- <div class="games" style="margin-top:14px"><button data-h="zero">Scores à zéro</button><button data-h="wipe">Tout effacer</button></div></div></details>`;
+function lobby(me){
+ const on=S.players.filter(p=>p.on).length,any=S.players.some(p=>p.score>0);
+ app.innerHTML=`<h1 style="font-size:clamp(34px,10vw,48px)">SALUT ${esc(me.name.toUpperCase())} !</h1>
+ <p class="soft">${S.anim?'Vous animez : lancez une manche en bas.':'La prochaine manche arrive…'}</p>
+ <div class="avs">${S.players.map(p=>`<div class="av ${p.pid==S.me?'on':''} ${p.on?'':'off'}">${av(p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div>
+ <p class="soft">${on} joueur${on>1?'s':''} dans la salle</p>
+ ${S.anim&&showQR?`<div class="qr">${qrSvg()}</div><p class="soft">${LINK.replace('https://','')}</p>`:''}
+ ${any?`<div class="panel"><h2>Classement</h2>${ranking(5)}</div>`:''}
+ ${!S.anim?`<details><summary>Changer ma couleur</summary><div class="cols">${COLS.map((c,i)=>`<button type="button" data-mycol="${i}" style="background:${c}" class="${i==me.col?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div></details>`:''}
+ ${S.anim?`<details ${showAdmin?'open':''} id="adm"><summary>Réglages de l'animateur</summary><div class="panel"><p style="margin-top:0">Retirer un joueur (doublon, parti…) :</p><div class="chips">${S.players.map(p=>`<button class="chip" data-kick="${esc(p.pid)}">${esc(p.name)} ✕</button>`).join('')}</div>
+ <div class="g2" style="margin-top:14px"><button class="b K" data-h="zero">Scores à zéro</button><button class="b K" data-h="wipe">Tout effacer</button></div></div></details>`:''}`;
+}
+
+function intro(r){
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
+ <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p><div class="count" data-t>${Math.ceil(r.left/1000)}</div></div>`;
 }
 
 function who(r,me){
+ if(r.kind=='sel')return sel(r,me);
  if(r.step=='q'){
-  app.innerHTML=`${head(r,'Qui de nous')}<div class="q">${esc(r.q)}</div>
-  <div class="grid">${S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<button data-vote="${esc(p.pid)}" class="${r.mine==p.pid?'on':''}">${esc(p.name)}</button>`).join('')}</div>
-  <p class="soft">${r.mine?'Vote enregistré, vous pouvez changer d\'avis. ':''}${r.done} vote${r.done>1?'s':''} sur ${r.total}</p>`;
+  app.innerHTML=`<div class="hud"><span class="pill">Qui de nous · ${r.n}/${r.of}</span>${ring()}</div><div class="q">${esc(r.q)}</div>
+  <div class="avs">${S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(p=>`<button class="av ${r.mine==p.pid?'on':''}" data-vote="${esc(p.pid)}">${av(p.col)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+  <p class="soft">${r.mine?'Vote enregistré, tu peux changer d\'avis. ':''}${r.done} vote${r.done>1?'s':''} sur ${r.total}</p>`;
  } else {
-  const max=Math.max(1,...r.res.map(x=>x.n)),top=r.res.filter(x=>x.n==max&&x.n>0).map(x=>x.name);
-  app.innerHTML=`${head(r,'Qui de nous')}<div class="q">${esc(r.q)}</div>
-  <div class="big">${top.length?esc(top.join(' et '))+' !':'Personne…'}</div>
-  <p class="soft">${r.votes} vote${r.votes>1?'s':''}</p>
-  ${r.res.map(x=>`<div class="res"><span>${esc(x.name)}</span><div class="bar"><i style="width:${100*x.n/max}%"></i></div><span>${x.n}</span></div>`).join('')}`;
+  const max=Math.max(1,...r.res.map(x=>x.n)),top=r.res.filter(x=>x.n==max&&x.n>0);
+  app.innerHTML=`<div class="hud"><span class="pill">Qui de nous · ${r.n}/${r.of}</span></div><div class="q" style="font-size:20px;color:var(--soft)">${esc(r.q)}</div>
+  ${top.length?`<div style="display:flex;justify-content:center;gap:10px">${top.map(x=>`<div style="width:90px">${av(x.col)}</div>`).join('')}</div><div class="big" style="color:var(--y)">${esc(top.map(x=>x.name).join(' et ').toUpperCase())} !</div>`:'<div class="big">PERSONNE…</div>'}
+  ${r.res.map(x=>`<div class="res"><span>${esc(x.name)}</span><div class="bar"><i style="width:${100*x.n/max}%;background:${COLS[x.col%8]}"></i></div><span>${x.n}</span></div>`).join('')}`;
  }
 }
 
+function sel(r,me){
+ const head=`<div class="hud"><span class="pill">Sur la sellette · ${r.n}/${r.of}</span>${r.step=='q'?ring('#ff4d6d'):''}</div>
+ <div style="text-align:center"><div class="hero">${av(r.tcol)}</div><div class="ti" style="font-size:26px;color:${COLS[r.tcol%8]}">${r.isTarget?'C\'EST TOI !':esc(r.tname.toUpperCase())}</div></div>
+ <div class="q">${esc(r.q)}</div>`;
+ if(r.step=='q'){
+  app.innerHTML=head+`${r.isTarget?'<p class="soft" style="margin-top:-6px">Réponds en secret : les autres doivent deviner.</p>':''}
+  <div class="${r.choices.length>2?'g2':'g2'} ch">${r.choices.map((c,i)=>`<button class="b ${BTN[i]} ${r.mine===i?'mine':''} ${r.mine!=null&&r.mine!==i?'dim':''}" data-sel="${i}">${esc(c)}</button>`).join('')}</div>
+  ${r.isTarget?`<button class="b K" style="margin-top:12px" data-joker>${r.mine===-1?'Joker joué !':'Joker : je ne réponds pas'}</button>`:''}
+  <p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
+ } else {
+  const max=Math.max(1,...r.counts);
+  app.innerHTML=head+`<div class="big" style="color:var(--y)">${r.truth==null?'PAS DE RÉPONSE…':r.truth<0?'JOKER !':esc(r.choices[r.truth].toUpperCase())+' !'}</div>
+  ${r.choices.map((c,i)=>`<div class="res"><span>${esc(c)}</span><div class="bar"><i style="width:${100*r.counts[i]/max}%;background:var(--${BTN[i].toLowerCase()})"></i></div><span>${r.counts[i]}</span></div>`).join('')}
+  ${r.right.length?`<p class="soft" style="font-size:18px">Bien vu ${esc(r.right.join(', '))} !</p>`:r.truth>=0?'<p class="soft">Personne n\'avait deviné…</p>':''}`;
+ }
+}
+
+let audio=null,audioSrc=null;
+function stopAudio(){if(audio){try{audio.pause()}catch(e){}audio=null;audioSrc=null}}
+function playAudio(src){unlock();stopAudio();audio=new Audio(src);audioSrc=src;audio.play().catch(()=>{})}
+
 function quiz(r,me){
- const lbl=r.type=='music'?'Blind test':'Quiz';
+ const mus=r.type=='music',lbl=mus?'Blind test':'Quiz';
  if(r.step=='prep'){
-  app.innerHTML=`<div class="top"><span>${lbl} · ${r.n}/${r.of}</span></div>${S.anim
-   ?`<div class="card" style="text-align:center"><p style="margin:0">Lancez cette chanson sur votre téléphone ou votre enceinte :</p><div class="big" style="font-size:clamp(28px,8vw,40px)">${esc(r.play)}</div><p class="soft">Puis touchez « C'est lancé ! » en bas. Vous ne jouez pas cette manche.</p></div>`
-   :`${TREE}<div class="big">Ouvrez grand les oreilles…</div><p class="soft">La chanson va démarrer.</p>`}`;
+  if(S.anim){
+   app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.audio
+    ?`<div class="splash" style="min-height:50vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:19px;font-weight:600;margin:0">Posez votre téléphone au milieu de la table,<br>volume à fond, puis :</p><button class="b Y" data-play style="font-size:24px;padding:20px">LANCER L'EXTRAIT</button><p class="soft">Vous jouez aussi : vous ne voyez pas le titre.</p></div>`
+    :r.hasAudio===false&&r.play?`<div class="panel" style="text-align:center"><p style="margin:0">L'extrait n'a pas pu être chargé. Lancez cette chanson vous-même :</p><div class="big" style="font-size:30px;color:var(--y)">${esc(r.play)}</div><p class="soft">Puis touchez « C'est lancé ! » en bas. Vous ne jouez pas cette question.</p></div>`
+    :`<div class="splash" style="min-height:50vh"><p class="soft">Chargement de l'extrait…</p></div>`}`;
+  } else app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div><div class="splash" style="min-height:60vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">OUVREZ GRAND LES OREILLES…</div><p class="soft">La chanson va démarrer.</p></div>`;
   return;
  }
- const res=r.step=='res',ans=r.mine!=null;
- app.innerHTML=`${head(r,lbl)}<div class="q">${esc(r.q)}</div>
- ${S.anim&&r.type=='music'&&!res?`<p class="soft">En cours : <b>${esc(r.play)}</b></p>`:''}
- <div class="choices">${r.choices.map((c,i)=>`<button data-ans="${i}" style="background:${COLORS[i%4]}" class="${r.mine===i?'mine':''} ${res&&i==r.ok?'ok':''} ${(res&&i!=r.ok)||(!res&&ans&&r.mine!==i)?'dim':''}" ${ans||res||(S.anim&&r.type=='music')?'disabled':''}>${esc(c)}</button>`).join('')}</div>
- ${res?`<div class="card" style="text-align:center">${S.anim&&r.type=='music'?'':r.mine==null?'<b>Pas de réponse</b>':r.gain?`<b style="color:var(--green);font-size:22px">Bravo ! +${r.gain} points</b>`:'<b style="color:#ff8a8a;font-size:22px">Raté !</b>'}</div><div class="card"><h2>Classement</h2>${ranking(5)}</div>`
- :`<p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.type=='music'&&r.total>1?r.total-1:r.total}</p>`}`;
+ const res=r.step=='res',ans=r.mine!=null,me2=meP(),locked=ans||res||(S.anim&&mus&&!r.hasAudio);
+ const top=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span>${!res?ring(mus?'#9b6bff':'#1ec8e8'):''}${me2.streak>=2&&!res?`<span class="pill O">Série de ${me2.streak}</span>`:''}</div>`;
+ if(res&&!(S.anim&&mus&&!r.hasAudio)){
+  const okTxt=Array.isArray(r.choices[r.ok])?r.choices[r.ok].join(' · '):r.choices[r.ok];
+  app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
+  <p style="margin:0;font-weight:600">La réponse : <b style="color:var(--y)">${esc(okTxt)}</b></p></div>
+  <div class="panel">${ranking(5)}</div>`;
+  return;
+ }
+ app.innerHTML=top+`${mus?`<div class="eq ${res?'stop':''}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`:''}<div class="q">${esc(r.q)}</div>
+ ${S.anim&&mus&&r.play?`<p class="soft">En cours : <b>${esc(r.play)}</b></p>`:''}
+ <div class="${r.choices.length==4&&!mus?'g2':'g1'} ch">${r.choices.map((c,i)=>{const t=Array.isArray(c)?`${esc(c[0])}<small>${esc(c[1])}</small>`:esc(c);return `<button class="b ${BTN[i]} ${r.mine===i?'mine':''} ${res&&i==r.ok?'ok':''} ${(res&&i!=r.ok)||(!res&&ans&&r.mine!==i)?'dim':''}" data-ans="${i}" ${locked?'disabled':''}>${t}</button>`}).join('')}</div>
+ ${res?'':`<p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
 }
 
 function draw(r,me,prev){
  const mine=r.drawer==S.me,res=r.step=='res';
  const newTurn=!prev||!prev.r||prev.r.type!='draw'||prev.r.n!=r.n;
+ const top=`<div class="hud"><span class="pill">Dessin · ${r.n}/${r.of}</span>${!res?ring('#38d97a'):''}</div>`;
  if(res){
-  app.innerHTML=`${head(r,'Dessin')}<p class="soft">Le mot était</p><div class="big">${esc(r.word)}</div>
-  <div class="card">${r.finders.length?r.finders.map(f=>`<div class="rank"><span>${esc(f.name)}</span><span>+${f.pts}</span></div>`).join('')+`<div class="rank"><span>${esc(r.drawerName)} (dessin)</span><span>+${r.drawerPts}</span></div>`:'<p style="margin:0;text-align:center">Personne n\'a trouvé…</p>'}</div>`;
+  app.innerHTML=top+`<p class="soft">Le mot était</p><div class="big" style="color:var(--y)">${esc(r.word.toUpperCase())}</div>
+  <div class="panel">${r.finders.length?r.finders.map(f=>`<div class="rank">${av(f.col)}<span>${esc(f.name)}</span><span class="sc">+${f.pts}</span></div>`).join('')+`<div class="rank">${av(r.drawerCol)}<span>${esc(r.drawerName)} (dessin)</span><span class="sc">+${r.drawerPts}</span></div>`:'<p style="margin:0;text-align:center">Personne n\'a trouvé…</p>'}</div>`;
  } else if(mine){
-  app.innerHTML=`${head(r,'Dessin')}<p class="soft" style="margin-bottom:0">À vous de dessiner :</p><div class="big" style="margin-top:2px">${esc(r.word)}</div><p class="soft" style="margin:0">${r.found} sur ${Math.max(0,r.total-1)} ont trouvé</p>`;
+  app.innerHTML=top+`<p class="soft" style="margin:0">À toi de dessiner :</p><div class="big" style="margin:2px 0;color:var(--y)">${esc(r.word.toUpperCase())}</div><p class="soft" style="margin:0">${r.found} sur ${Math.max(0,r.total-1)} ont trouvé</p>`;
  } else {
-  app.innerHTML=`${head(r,'Dessin')}<p class="soft" style="margin-bottom:0"><b>${esc(r.drawerName)}</b> dessine…</p>
-  ${r.foundMe?`<div class="big" style="font-size:34px;color:var(--green)">Trouvé : ${esc(r.word)}</div>`:`<div class="big" style="font-size:30px;letter-spacing:.12em">${esc(r.hint)}</div>`}`;
+  app.innerHTML=top+`<p class="soft" style="margin:0"><b>${esc(r.drawerName)}</b> dessine…</p>
+  ${r.foundMe?`<div class="big" style="font-size:30px;color:var(--g)">TROUVÉ : ${esc(r.word.toUpperCase())}</div>`:`<div class="big" style="font-size:28px;letter-spacing:.14em">${esc(r.hint)}</div>`}`;
  }
  document.getElementById('pal').hidden=!(mine&&!res);
- cvEl.style.cursor=mine&&!res?'crosshair':'default';
- const gf=document.getElementById('gform');gf.hidden=mine||res||r.foundMe;
- document.getElementById('feed').innerHTML=(r.feed||[]).slice(-4).map(f=>f.ok?`<b>${esc(f.n)} a trouvé !</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`${esc(f.n)} : ${esc(f.txt)}`).join('<br>');
- if(newTurn){document.getElementById('guess').value=''}
+ document.getElementById('gform').hidden=mine||res||r.foundMe;
+ document.getElementById('feed').innerHTML=(r.feed||[]).slice(-4).map(f=>f.ok?`<b>${esc(f.n)} a trouvé ! +${f.pts||''}</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`${esc(f.n)} : ${esc(f.txt)}`).join('<br>');
+ if(prev&&prev.r&&prev.r.type=='draw'&&!prev.r.foundMe&&r.foundMe){sfx.good();confetti(40);buzz([40,60,40])}
+ if(prev&&prev.r&&prev.r.feed&&r.feed&&r.feed.length&&prev.r.feed.length!=r.feed.length&&r.feed[r.feed.length-1].ok&&!r.foundMe)sfx.pop();
+ if(newTurn)document.getElementById('guess').value='';
 }
 
 function podium(){
- const L=sorted(),t=L.slice(0,3);
- app.innerHTML=`<h1>Le podium</h1>${t.length?`<div class="pod">${[1,0,2].map(i=>t[i]?`<div class="p${i+1}">${i+1}<br>${esc(t[i].name)}<br>${t[i].score.toLocaleString('fr-FR')}</div>`:'').join('')}</div>`:''}
- <div class="card">${L.slice(3).map((p,k)=>`<div class="rank ${p.pid==S.me?'me':''}"><span>${k+4}. ${esc(p.name)}</span><span>${p.score.toLocaleString('fr-FR')}</span></div>`).join('')||'<p class="soft" style="margin:0">Bravo à tous !</p>'}</div>
- <h2 style="margin-top:20px">Joyeux Noël !</h2>`;
+ const L=sorted(),t=L.slice(0,3),cl=['Y','C','O'];
+ app.innerHTML=`<h1>PODIUM</h1>${t.length?`<div class="pod">${[1,0,2].map(i=>t[i]?`<div class="${cl[i]}" style="height:${[100,72,52][i]}%">${av(t[i].col)}${esc(t[i].name)}<br>${fmt(t[i].score)}</div>`:'').join('')}</div>`:''}
+ <div class="panel">${L.slice(3).map((p,k)=>`<div class="rank ${p.pid==S.me?'me':''}">${av(p.col)}<span>${k+4}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')||'<p class="soft" style="margin:0">Bravo à tous !</p>'}</div>
+ <button class="b G" style="margin-top:16px" data-confetti>JOYEUX NOËL !</button>`;
 }
 
 function renderHost(){
- requestAnimationFrame(()=>{document.body.style.paddingBottom=host.hidden?'':(host.offsetHeight+12)+'px'});
- if(!S.anim){host.hidden=true;return}
+ if(!S.anim){host.hidden=true;document.body.style.paddingBottom='';return}
  host.hidden=false;const r=S.r;
  if(r){
-  const lab=r.step=='prep'?'C\'est lancé !':r.step=='q'?'Passer / voir le résultat':(r.n<r.of?'Suivant':'Terminer la manche');
-  hostIn.innerHTML=`<span class="lbl">Animateur</span><button class="gd" data-h="next">${lab}</button><button data-h="stop">Arrêter la manche</button>`;
+  const lab=r.step=='intro'?'Commencer tout de suite':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'Suivant':'Fin de la manche');
+  hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>`;
  } else {
-  hostIn.innerHTML=`<span class="lbl">Animateur · lancer une manche</span>
-  <div class="games" style="width:100%;margin:0"><button class="rnd" data-h="start" data-g="random">Manche au hasard</button>
-  <button data-h="start" data-g="who">Qui de nous</button><button data-h="start" data-g="quiz">Quiz</button>
-  <button data-h="start" data-g="music">Blind test</button><button data-h="start" data-g="draw">Dessin</button>
-  <button data-h="qr">${showQR?'Cacher le QR code':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button></div>`;
+  hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="random">MANCHE AU HASARD</button>
+  <button class="b R" data-h="start" data-g="who">Qui de nous</button><button class="b C" data-h="start" data-g="quiz">Quiz</button>
+  <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
+  <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
+  <button class="b K wide sw" data-h="ose" style="${S.ose?'background:var(--r)':''}">Questions osées : ${S.ose?'activées':'désactivées'}</button>`;
  }
+ requestAnimationFrame(()=>{document.body.style.paddingBottom=(host.offsetHeight+12)+'px'});
 }
-
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.vote){send({t:'vote',target:b.dataset.vote});return}
- if(b.dataset.ans!=null&&!b.disabled){send({t:'ans',c:+b.dataset.ans});S.r.mine=+b.dataset.ans;render(S);return}
+ if(b.dataset.col!=null){myCol=+b.dataset.col;ls.set('jdn-col',myCol);document.getElementById('jav').innerHTML=av(myCol);for(const x of document.querySelectorAll('[data-col]'))x.classList.toggle('on',x==b);return}
+ if(b.dataset.mycol!=null){myCol=+b.dataset.mycol;ls.set('jdn-col',myCol);send({t:'col',col:myCol});return}
+ if(b.dataset.vote){sfx.pop();send({t:'vote',target:b.dataset.vote});return}
+ if(b.dataset.sel!=null){sfx.pop();send({t:'vote',c:+b.dataset.sel});return}
+ if(b.hasAttribute('data-joker')){send({t:'vote',joker:1});return}
+ if(b.dataset.ans!=null&&!b.disabled){sfx.pop();send({t:'ans',c:+b.dataset.ans});S.r.mine=+b.dataset.ans;render(S);return}
+ if(b.hasAttribute('data-play')){playAudio(S.r.audio);send({t:'next'});return}
+ if(b.hasAttribute('data-confetti')){confetti(80);sfx.good();return}
  if(b.dataset.kick){if(confirm('Retirer ce joueur ?'))send({t:'kick',pid:b.dataset.kick});return}
  const h=b.dataset.h;if(!h)return;
- if(h=='start'){send({t:'start',game:b.dataset.g});showQR=false}
+ if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
+ else if(h=='ose')send({t:'ose',on:!S.ose});
  else if(h=='wipe'){if(confirm('Effacer tous les joueurs et les scores ?'))send({t:'wipe'})}
  else if(h=='zero'){if(confirm('Remettre tous les scores à zéro ?'))send({t:'zero'})}
  else send({t:h});
@@ -268,18 +365,18 @@ document.addEventListener('toggle',e=>{if(e.target.id=='adm')showAdmin=e.target.
 
 /* ---------- dessin ---------- */
 const cvEl=document.getElementById('cv'),ctx=cvEl.getContext('2d');
-const BG='#fffdf7',INKS=['#1d1d1b','#d93a3a','#2f7fd1','#2fa36b','#e0a21f','#8a4fc9','#7a4a22'];
-let strokes={},color=INKS[0],size=6,cur=null,buf=[];
+const BG='#ffffff',INKS=['#160f3d','#ff4d6d','#1ec8e8','#38d97a','#ffc928','#ff8a2b','#9b6bff','#8b5a2b'];
+let strokes={},color=INKS[0],cur=null,buf=[];
+const SIZE=6,ERASE=26;
 const pal=document.getElementById('pal');
-pal.innerHTML=INKS.map((c,i)=>`<button type="button" data-c="${c}" style="background:${c}" class="${i?'':'on'}" aria-label="Couleur"></button>`).join('')+`<button type="button" class="tool" data-sz>Trait fin</button><button type="button" class="tool" data-c="${BG}">Gomme</button><button type="button" class="tool" data-clr>Tout effacer</button>`;
+pal.innerHTML=INKS.map((c,i)=>`<button type="button" data-c="${c}" style="background:${c}" class="${i?'':'on'}" aria-label="Couleur"></button>`).join('')+`<button type="button" class="tool" data-c="${BG}">Gomme</button><button type="button" class="tool" data-clr>Tout effacer</button>`;
 pal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
- if(b.dataset.c){color=b.dataset.c;for(const x of pal.querySelectorAll('[data-c]'))x.classList.toggle('on',x==b);if(color==BG)size=Math.max(size,22);else if(size>14)size=6}
- else if(b.hasAttribute('data-sz')){size=size==6?14:size==14?3:6;b.textContent=size==3?'Trait très fin':size==14?'Trait épais':'Trait fin'}
+ if(b.dataset.c){color=b.dataset.c;for(const x of pal.querySelectorAll('[data-c]'))x.classList.toggle('on',x==b)}
  else if(b.hasAttribute('data-clr')){strokes={};ctxClear();send({t:'clear'})}});
 function ctxClear(){ctx.fillStyle=BG;ctx.fillRect(0,0,cvEl.width,cvEl.height)}
 ctxClear();
 function inkSeg(s){
- const W=cvEl.width,H=cvEl.height,o=strokes[s.id]||(strokes[s.id]={c:s.c,w:s.w,last:null});
+ const W=cvEl.width,H=cvEl.height,o=strokes[s.id]||(strokes[s.id]={last:null});
  ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=s.w*W/400;ctx.lineCap='round';ctx.lineJoin='round';
  let last=o.last;
  for(const p of s.p){const x=p[0]*W,y=p[1]*H;
@@ -290,7 +387,7 @@ function inkSeg(s){
 }
 const canDraw=()=>S&&S.r&&S.r.type=='draw'&&S.r.step=='q'&&S.r.drawer==S.me;
 const pt=e=>{const b=cvEl.getBoundingClientRect();return[+((e.clientX-b.left)/b.width).toFixed(4),+((e.clientY-b.top)/b.height).toFixed(4)]};
-cvEl.addEventListener('pointerdown',e=>{if(!canDraw())return;e.preventDefault();cvEl.setPointerCapture(e.pointerId);cur={id:Math.random().toString(36).slice(2,10),c:color,w:size};const p=pt(e);buf=[p];inkSeg({...cur,p:[p]})});
+cvEl.addEventListener('pointerdown',e=>{if(!canDraw())return;e.preventDefault();cvEl.setPointerCapture(e.pointerId);cur={id:Math.random().toString(36).slice(2,10),c:color,w:color==BG?ERASE:SIZE};const p=pt(e);buf=[p];inkSeg({...cur,p:[p]})});
 cvEl.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const ps=evs.map(pt);buf.push(...ps);inkSeg({...cur,p:ps})});
 const up=()=>{if(!cur)return;flush();cur=null};
 cvEl.addEventListener('pointerup',up);cvEl.addEventListener('pointercancel',up);
