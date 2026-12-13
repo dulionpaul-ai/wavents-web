@@ -19,4 +19,7 @@ Look « jeu vidéo » validé par Paul le 13/12/2026 (maquette).
 - Redéployer : PUT `accounts/<id>/workers/scripts/jeu-de-noel` (module
   `worker.js`, liaison `SOIREE` → `Soiree`, secret `HOST_KEY`), sans
   rejouer la migration `v1` déjà appliquée.
+- Liste des invités (prénoms seulement) : stockée dans la salle (pas dans ce
+  dépôt), modifiable dans « Réglages de l'animateur » ; à l'arrivée, chacun
+  touche son prénom.
 - Test sans gêner la vraie partie : `?salle=test` dans l'adresse.

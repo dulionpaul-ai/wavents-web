@@ -329,7 +329,7 @@ export class Soiree {
     this.state = state; this.env = env; this.socks = new Map(); this.timer = null; this.strokes = [];
     state.blockConcurrencyWhile(async () => {
       const g = (await state.storage.get("g")) || {};
-      this.g = Object.assign({ players: {}, round: null, podium: false, used: {}, drawn: [], last: null, ose: false, targets: [] }, g);
+      this.g = Object.assign({ players: {}, round: null, podium: false, used: {}, drawn: [], last: null, ose: false, targets: [], guests: [] }, g);
       this.g.round = null; // une manche interrompue (redémarrage) repart de l'accueil
     });
   }
@@ -371,6 +371,11 @@ export class Soiree {
       s.pid = pid;
       this.send(s, { t: "ink-all", strokes: this.strokes });
       return this.push();
+    }
+    if (m.t == "guests" && s.anim && Array.isArray(m.list)) {
+      const seen = new Set();
+      g.guests = m.list.map((x) => String(x || "").trim().replace(/\s+/g, " ").slice(0, 16)).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 60);
+      this.save(); return this.push();
     }
     const p = s.pid && g.players[s.pid]; if (!p) return;
     const r = g.round;
@@ -569,7 +574,8 @@ export class Soiree {
   view(s) {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
-    const v = { t: "state", me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null };
+    const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
+    const v = { t: "state", me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })) };
     const r = g.round; if (!r) return v;
     const o = { type: r.type, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size, round: r.round };
     if (r.step == "intro") { v.r = o; return v; }

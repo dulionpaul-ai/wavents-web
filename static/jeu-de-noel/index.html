@@ -195,13 +195,24 @@ function joinView(){
  app.innerHTML=`<h1 style="margin-top:4vh">NOËL<br>EN FAMILLE</h1>
  <div id="jav" style="margin:18px auto 0;width:110px">${av(myCol)}</div>
  <p class="soft">Choisis ta couleur</p><div class="cols">${COLS.map((c,i)=>`<button type="button" data-col="${i}" style="background:${c}" class="${i==myCol?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div>
- <form id="join" class="g1"><input id="name" maxlength="16" autocomplete="given-name" placeholder="Ton prénom…" aria-label="Ton prénom" required><button class="b Y">JOUER</button></form>`;
+ <div id="gl"></div>
+ <form id="join" class="g1" hidden><input id="name" maxlength="16" autocomplete="given-name" placeholder="Ton prénom…" aria-label="Ton prénom" required><button class="b Y">JOUER</button></form>`;
+ guestList();
  document.getElementById('join').onsubmit=e=>{e.preventDefault();const v=document.getElementById('name').value.trim();if(!v)return;unlock();pendingName=v;ls.set('jdn-col',myCol);hello();e.target.querySelector('button').disabled=true};
 }
 
+function guestList(){
+ const gl=document.getElementById('gl'),f=document.getElementById('join');if(!gl)return;
+ const G=(S&&S.guests)||[];
+ if(!G.length){gl.innerHTML='';f.hidden=false;return}
+ if(guestList.typing){gl.innerHTML=`<button type="button" class="b K" data-backlist style="margin-bottom:12px">← Revenir à la liste</button>`;f.hidden=false;return}
+ f.hidden=true;
+ gl.innerHTML=`<p class="soft" style="margin-top:0">Touche ton prénom :</p><div class="g2">${G.map(g=>`<button type="button" class="b ${g.taken?'K':'Y'}" data-pick="${esc(g.n)}" ${g.taken?'disabled style="opacity:.35"':''}>${esc(g.n)}</button>`).join('')}</div>
+ <button type="button" class="b K" data-notinlist style="margin-top:12px">Je ne suis pas dans la liste</button>`;
+}
 function render(prev){
  const me=meP();
- if(!me){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();return}
+ if(!me){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}endAt=Date.now()+r.left}else render.k=null;
  if(!(r&&r.type=='music'&&(r.step=='q'||r.step=='res')))stopAudio();
@@ -224,6 +235,7 @@ function fx(r,prev){
 }
 
 function lobby(me){
+ if(document.activeElement&&document.activeElement.id=='gtxt')return;
  const on=S.players.filter(p=>p.on).length,any=S.players.some(p=>p.score>0);
  app.innerHTML=`<h1 style="font-size:clamp(34px,10vw,48px)">SALUT ${esc(me.name.toUpperCase())} !</h1>
  <p class="soft">${S.anim?'Vous animez : lancez une manche en bas.':'La prochaine manche arrive…'}</p>
@@ -233,6 +245,7 @@ function lobby(me){
  ${any?`<div class="panel"><h2>Classement</h2>${ranking(5)}</div>`:''}
  ${!S.anim?`<details><summary>Changer ma couleur</summary><div class="cols">${COLS.map((c,i)=>`<button type="button" data-mycol="${i}" style="background:${c}" class="${i==me.col?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div></details>`:''}
  ${S.anim?`<details ${showAdmin?'open':''} id="adm"><summary>Réglages de l'animateur</summary><div class="panel"><p style="margin-top:0">Retirer un joueur (doublon, parti…) :</p><div class="chips">${S.players.map(p=>`<button class="chip" data-kick="${esc(p.pid)}">${esc(p.name)} ✕</button>`).join('')}</div>
+ <p style="margin:16px 0 6px">Liste des invités (un prénom par ligne) :</p><textarea id="gtxt" rows="8" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc((S.guests||[]).map(g=>g.n).join('\n'))}</textarea><button class="b Y" data-h="saveg" style="margin-top:8px">Enregistrer la liste</button>
  <div class="g2" style="margin-top:14px"><button class="b K" data-h="zero">Scores à zéro</button><button class="b K" data-h="wipe">Tout effacer</button></div></div></details>`:''}`;
 }
 
@@ -409,6 +422,9 @@ function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.cre
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pick){unlock();pendingName=b.dataset.pick;ls.set('jdn-col',myCol);hello();for(const x of document.querySelectorAll('[data-pick]'))x.disabled=true;return}
+ if(b.hasAttribute('data-notinlist')){guestList.typing=true;guestList();document.getElementById('name').focus();return}
+ if(b.hasAttribute('data-backlist')){guestList.typing=false;guestList();return}
  if(b.dataset.col!=null){myCol=+b.dataset.col;ls.set('jdn-col',myCol);document.getElementById('jav').innerHTML=av(myCol);for(const x of document.querySelectorAll('[data-col]'))x.classList.toggle('on',x==b);return}
  if(b.dataset.mycol!=null){myCol=+b.dataset.mycol;ls.set('jdn-col',myCol);send({t:'col',col:myCol});return}
  if(b.dataset.vote){sfx.pop();send({t:'vote',target:b.dataset.vote});return}
@@ -422,6 +438,7 @@ document.addEventListener('click',e=>{
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='ose')send({t:'ose',on:!S.ose});
+ else if(h=='saveg'){send({t:'guests',list:document.getElementById('gtxt').value.split('\n')});b.textContent='Liste enregistrée !'}
  else if(h=='wipe'){if(confirm('Effacer tous les joueurs et les scores ?'))send({t:'wipe'})}
  else if(h=='zero'){if(confirm('Remettre tous les scores à zéro ?'))send({t:'zero'})}
  else send({t:h});
