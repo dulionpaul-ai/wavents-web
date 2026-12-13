@@ -5,12 +5,32 @@
 // « Qui de nous… ? » : on vote pour quelqu'un.
 const WHO = [
   "ronfle le plus fort ?",
+  "conduit le plus mal ?",
+  "arrive toujours le dernier aux repas de famille ?",
+  "a visité le plus de pays ?",
+  "s'endort le plus vite en voiture ?",
+  "se perd le plus souvent, même avec un GPS ?",
+  "met le plus de temps à se garer ?",
+  "a la voiture la plus en bazar ?",
+  "part en week-end avec la plus grosse valise ?",
+  "sauterait en parachute sans hésiter ?",
+  "partirait faire le tour du monde demain si on lui proposait ?",
+  "a le plus de chances de rater son train ou son avion ?",
+  "prendrait le volant pour traverser l'Europe d'une traite ?",
+  "rapporte toujours le souvenir le plus moche de vacances ?",
 ];
 const WHO_OSE = [];
 // « Sur la sellette » : une question sur une personne ({X}), qui répond en secret ; les autres devinent.
 const SEL = [
   ["Combien de fois {X} a raté son permis ?", ["Jamais", "1 fois", "2 fois", "3 fois ou plus"]],
   ["À quel âge {X} a eu son premier bisou avec la langue ?", ["Avant 12 ans", "12 à 14 ans", "15 à 17 ans", "18 ans ou plus"]],
+  ["Combien de pays {X} a visités ?", ["Moins de 5", "5 à 10", "11 à 20", "Plus de 20"]],
+  ["À quel âge {X} a eu son permis ?", ["Avant 19 ans", "19 ou 20 ans", "21 à 25 ans", "Après 25 ans ou pas de permis"]],
+  ["Combien de voitures {X} a eues dans sa vie ?", ["0 ou 1", "2 ou 3", "4 ou 5", "6 ou plus"]],
+  ["À quel âge {X} a pris l'avion pour la première fois ?", ["Avant 10 ans", "10 à 17 ans", "18 à 25 ans", "Après 25 ans ou jamais"]],
+  ["Combien de fois {X} a déménagé ?", ["0 à 2", "3 à 5", "6 à 9", "10 ou plus"]],
+  ["À quel âge {X} a quitté la maison de ses parents ?", ["Avant 18 ans", "18 à 20 ans", "21 à 25 ans", "Après 25 ans ou pas encore"]],
+  ["Combien de fois {X} est monté dans un avion cette année ?", ["Jamais", "1 ou 2 fois", "3 à 5 fois", "Plus de 5 fois"]],
 ];
 const SEL_OSE = [];
 
@@ -300,7 +320,32 @@ function famItems(births, n) {
   return shuffle([...co, ...shuffle(out).slice(0, Math.max(0, n - co.length))]);
 }
 
-const VER = ["a déjà mis les pieds en Asie ?", "a déjà sauté en parachute ?", "a déjà dormi à la belle étoile ?", "a déjà perdu des points sur son permis ?", "a déjà chanté au karaoké ?", "s'est déjà cassé un os ?", "a déjà raté un avion ?", "a déjà rencontré une célébrité ?", "a déjà gagné à un jeu à gratter ?", "a déjà mangé des insectes ?", "a déjà vu une aurore boréale ?", "a déjà couru un semi-marathon ?", "a un tatouage ?", "sait skier ?", "sait jouer d'un instrument ?", "est déjà passé à la télé ?", "a déjà passé une nuit aux urgences ?", "a déjà oublié l'anniversaire de quelqu'un à cette table ?", "s'est déjà endormi au cinéma ?", "a déjà monté un meuble sans lire la notice ?", "a déjà fait du stop ?", "a déjà eu un accident de voiture ?", "a lu tous les Harry Potter ?", "a vu tous les épisodes de Friends ?", "a déjà cuisiné une dinde ?", "a déjà mangé des escargots ?", "est déjà monté en montgolfière ou en hélicoptère ?", "a déjà traversé l'Atlantique ?", "a déjà appelé sa maîtresse ou son prof « maman » ?", "a déjà vécu à l'étranger ?", "a déjà pris un bain de mer en hiver ?", "a déjà fait un tour de manège à sensation en criant ?", "a déjà été recalé à l'entrée d'une boîte de nuit ?", "a déjà dansé sur une table ?", "a déjà menti sur son âge ?", "a déjà offert un cadeau qu'on lui avait offert ?", "a déjà pleuré devant un dessin animé ?", "a déjà fait une fausse note à un mariage ?", "a déjà fait une sieste de plus de 3 heures ?", "a déjà conduit sur le circuit d'une piste de karting ?", "a déjà eu un fou rire à un enterrement ou à la messe ?", "a déjà mangé une pizza entière tout seul ?", "sait faire du vélo sans les mains ?", "a déjà dormi dans sa voiture ?", "a déjà été sur scène devant plus de 100 personnes ?"];
+const VER = [
+  "a déjà mis les pieds en Asie ?",
+  "a déjà sauté en parachute ?",
+  "a encore tous ses points sur son permis ?",
+  "a déjà été flashé par un radar ?",
+  "est déjà tombé en panne sèche ?",
+  "s'est déjà fait enlever sa voiture par la fourrière ?",
+  "a déjà eu un accrochage en se garant ?",
+  "s'est déjà fait arrêter par les gendarmes au bord de la route ?",
+  "a déjà conduit à gauche, en Angleterre ou ailleurs ?",
+  "a déjà conduit une moto ?",
+  "a déjà mis les pieds en Amérique ?",
+  "a déjà mis les pieds en Afrique ?",
+  "a déjà fait du saut à l'élastique ?",
+  "a déjà fait de la plongée sous-marine ?",
+  "a déjà dormi dans un aéroport ?",
+  "a déjà perdu sa valise en voyage ?",
+  "a déjà vu un volcan en activité ?",
+  "a déjà nagé avec des dauphins ou des requins ?",
+  "a déjà grimpé un sommet de plus de 3 000 mètres ?",
+  "a déjà fait du surf ?",
+  "est déjà monté à cheval ?",
+  "a déjà pris un vol de plus de 10 heures ?",
+  "a déjà fait un voyage en camping-car ?",
+  "a déjà fait du ski hors piste ?",
+];
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
 const DUR = { who: 20000, sel: 25000, ver: 15000, quiz: 12000, music: 15000, draw: 60000 };
