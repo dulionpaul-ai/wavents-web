@@ -356,6 +356,8 @@ function famItems(births, n) {
     }
     const p = shuffle(Y)[0]; out.push({ k: "proche", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
     const q = shuffle(Y)[0]; out.push({ k: "proche", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
+    const days = (b) => Math.round((Date.UTC(2026, 11, 24) - Date.UTC(b.y, b.m - 1, b.d)) / 864e5);
+    for (const z of shuffle(Y).slice(0, 2)) out.push({ k: "proche", q: `Combien de jours aura vécu ${z.name} le soir de Noël ?`, ans: days(z), unit: "jours" });
   }
   if (Y.length >= 4) {
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
