@@ -30,6 +30,10 @@ GitHub Pages, domaine personnalisé dans Settings > Pages). L'ancienne
 adresse github.io redirige vers wavents.fr ; à changer aussi dans l'appli
 (`lib/utils/share_links.dart`) si le domaine change.
 
+Jeu de Noël en famille (13/12/2026, page privée de Paul, noindex) :
+`jeu-de-noel/`, salle de jeu sur un Worker Cloudflare, voir
+`outils/jeu-de-noel/README.md`.
+
 Kits de diffusion (20/11/2026, pages noindex, hors plan du site) :
 `affiche/` (affiche A4 « Que faire ce week-end autour de <commune> ? »
 pour les vitrines, une par commune de `AFFICHE_COMMUNES`), `sejour/` (les
