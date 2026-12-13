@@ -10,21 +10,7 @@ const WHO_OSE = [];
 // « Sur la sellette » : une question sur une personne ({X}), qui répond en secret ; les autres devinent.
 const SEL = [
   ["Combien de fois {X} a raté son permis ?", ["Jamais", "1 fois", "2 fois", "3 fois ou plus"]],
-  ["Combien de temps {X} passe sur son téléphone par jour ?", ["Moins d'1 h", "1 à 3 h", "3 à 5 h", "Plus de 5 h"]],
-  ["À quel âge {X} a eu son premier bisou ?", ["Avant 12 ans", "12 à 14 ans", "15 à 17 ans", "18 ans ou plus"]],
-  ["{X} a déjà menti à quelqu'un de cette table aujourd'hui ?", ["Oui", "Non"]],
-  ["Combien de messages non lus {X} a dans son téléphone ?", ["Moins de 10", "10 à 100", "100 à 1 000", "Plus de 1 000"]],
-  ["{X} a déjà fouillé dans le téléphone de quelqu'un ?", ["Oui", "Non"]],
-  ["Combien de fois {X} a été renvoyé de cours ?", ["Jamais", "1 fois", "2 à 5 fois", "Plus de 5 fois"]],
-  ["{X} a déjà pleuré devant un dessin animé ?", ["Oui", "Non"]],
-  ["Combien d'amendes {X} a déjà eues ?", ["Aucune", "1", "2 à 5", "Plus de 5"]],
-  ["{X} a déjà fait semblant d'aimer un cadeau reçu ce soir ?", ["Oui", "Non"]],
-  ["{X} a déjà eu un crush sur un prof ?", ["Oui", "Non"]],
-  ["Combien de fois {X} s'est fait larguer ?", ["Jamais", "1 fois", "2 à 3 fois", "4 fois ou plus"]],
-  ["{X} a déjà stalké un ex sur les réseaux ?", ["Oui", "Non"]],
-  ["À quelle heure {X} s'est couché le plus tard de sa vie ?", ["Avant 2 h", "2 h à 4 h", "4 h à 6 h", "Pas couché du tout"]],
-  ["{X} a déjà fait une nuit blanche pour une série ?", ["Oui", "Non"]],
-  ["{X} a déjà fait pipi ailleurs que dans des toilettes en ville ?", ["Oui", "Non"]],
+  ["À quel âge {X} a eu son premier bisou avec la langue ?", ["Avant 12 ans", "12 à 14 ans", "15 à 17 ans", "18 ans ou plus"]],
 ];
 const SEL_OSE = [];
 

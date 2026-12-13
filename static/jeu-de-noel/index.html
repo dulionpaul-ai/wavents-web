@@ -431,7 +431,7 @@ function renderHost(){
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button><button class="b C wide" data-h="start" data-g="verite">Vrai ou pas ?</button>
   ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">La famille en questions</button>':''}
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
-  <button class="b K wide sw" data-h="ose" style="${S.ose?'background:var(--r)':''}">Questions osées : ${S.ose?'activées':'désactivées'}</button>`;
+`;
  }
  requestAnimationFrame(()=>{document.body.style.paddingBottom=(host.offsetHeight+12)+'px'});
 }
