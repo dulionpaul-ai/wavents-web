@@ -378,12 +378,14 @@ function famItems(births, n) {
   return shuffle([...co, ...shuffle(out).slice(0, Math.max(0, n - co.length))]);
 }
 
-const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5 };
-const DUR = { who: 20000, sel: 25000, quiz: 12000, music: 15000, draw: 60000 };
+const VER = ["a déjà mis les pieds en Asie ?", "a déjà sauté en parachute ?", "a déjà dormi à la belle étoile ?", "a déjà perdu des points sur son permis ?", "a déjà chanté au karaoké ?", "s'est déjà cassé un os ?", "a déjà raté un avion ?", "a déjà rencontré une célébrité ?", "a déjà gagné à un jeu à gratter ?", "a déjà mangé des insectes ?", "a déjà vu une aurore boréale ?", "a déjà couru un semi-marathon ?", "a un tatouage ?", "sait skier ?", "sait jouer d'un instrument ?", "est déjà passé à la télé ?", "a déjà passé une nuit aux urgences ?", "a déjà oublié l'anniversaire de quelqu'un à cette table ?", "s'est déjà endormi au cinéma ?", "a déjà monté un meuble sans lire la notice ?", "a déjà fait du stop ?", "a déjà eu un accident de voiture ?", "a lu tous les Harry Potter ?", "a vu tous les épisodes de Friends ?", "a déjà cuisiné une dinde ?", "a déjà mangé des escargots ?", "est déjà monté en montgolfière ou en hélicoptère ?", "a déjà traversé l'Atlantique ?", "a déjà appelé sa maîtresse ou son prof « maman » ?", "a déjà vécu à l'étranger ?", "a déjà pris un bain de mer en hiver ?", "a déjà fait un tour de manège à sensation en criant ?", "a déjà été recalé à l'entrée d'une boîte de nuit ?", "a déjà dansé sur une table ?", "a déjà menti sur son âge ?", "a déjà offert un cadeau qu'on lui avait offert ?", "a déjà pleuré devant un dessin animé ?", "a déjà fait une fausse note à un mariage ?", "a déjà fait une sieste de plus de 3 heures ?", "a déjà conduit sur le circuit d'une piste de karting ?", "a déjà eu un fou rire à un enterrement ou à la messe ?", "a déjà mangé une pizza entière tout seul ?", "sait faire du vélo sans les mains ?", "a déjà dormi dans sa voiture ?", "a déjà été sur scène devant plus de 100 personnes ?"];
+
+const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
+const DUR = { who: 20000, sel: 25000, ver: 15000, quiz: 12000, music: 15000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 3000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
-const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
+const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe", "verite"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 8;
 
@@ -508,7 +510,7 @@ export class Soiree {
     }
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
-      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "draw" || this.online().size >= 2)))[0];
+      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
@@ -539,6 +541,14 @@ export class Soiree {
       const w = shuffle(whos), s2 = shuffle(sels);
       list = nSel ? [w[0], w[1], s2[0], w[2], w[3], s2[1]] : w;
     }
+    if (type == "verite") {
+      // « Vrai ou pas ? » : question oui/non sur un joueur connecté, qui donne la vraie réponse
+      if (on.length < 2) return;
+      let fresh = on.filter((x) => !g.targets.includes(x)); if (fresh.length < PER.verite) { g.targets = []; fresh = on; }
+      const tg = [...shuffle(fresh), ...shuffle(on), ...shuffle(on), ...shuffle(on)].slice(0, PER.verite); for (let k = 1; k < tg.length; k++) if (tg[k] == tg[k - 1]) { const j = tg.findIndex((x, i) => i > k && x != tg[k]); if (j > 0) [tg[k], tg[j]] = [tg[j], tg[k]]; }
+      g.targets.push(...tg);
+      list = this.pick("ver", PER.verite, VER.length).map((i, k) => ({ k: "sel", v: 1, i, target: tg[k] }));
+    }
     if (type == "quiz") list = this.pick("quiz", PER.quiz, QUIZ.length);
     if (type == "rafale") {
       const one = (kind, pool) => this.pick(kind, 1, pool.length)[0];
@@ -558,6 +568,7 @@ export class Soiree {
       list = shuffle(fresh).slice(0, Math.min(PER.draw, fresh.length));
     }
     g.last = type;
+    if (type == "verite") { g.round = { type: "who", sub: "verite", list, i: 0, step: "intro", ends: Date.now() + INTRO }; this.arm(INTRO); this.save(); return this.push(); }
     g.round = { type, list, i: 0, step: "intro", ends: Date.now() + INTRO };
     this.arm(INTRO); this.save(); this.push();
   }
@@ -565,12 +576,12 @@ export class Soiree {
   async beginItem() {
     const g = this.g, r = g.round;
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
-    const kind = r.type == "who" ? r.list[r.i].k : r.type;
+    const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
     const dur = r.type == "rafale" ? RT[r.list[r.i].k] : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
     if (r.type == "rafale") r.answers = {};
     if (r.type == "reflexe") r.taps = {};
-    if (r.type == "who") { r.votes = {}; r.truth = null; if (kind == "sel" && !g.players[r.list[r.i].target]) { r.i++; return this.beginItem(); } }
+    if (r.type == "who") { r.votes = {}; r.truth = null; if (r.list[r.i].k == "sel" && (!g.players[r.list[r.i].target] || (r.list[r.i].v && !this.online().has(r.list[r.i].target)))) { r.i++; return this.beginItem(); } }
     if (r.type == "quiz") r.answers = {};
     if (r.type == "music") {
       r.answers = {}; r.audio = null;
@@ -598,6 +609,10 @@ export class Soiree {
     if (r.step == "prep") { r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR.music; this.arm(DUR.music); this.save(); return this.push(); }
     if (r.step == "q") {
       r.step = "res"; r.ends = Date.now() + RES[r.type];
+      if (r.type == "who" && r.list[r.i].v) {
+        r.gains = {};
+        if (r.truth != null && r.truth >= 0) for (const [pid, c] of Object.entries(r.votes)) if (c == r.truth && g.players[pid]) { r.gains[pid] = 400; g.players[pid].score += 400; }
+      }
       if (r.type == "rafale" && r.list[r.i].k == "proche") {
         const it = r.list[r.i]; r.gains = {}; r.bonus = {};
         const L = Object.entries(r.answers).filter(([pid, a]) => a.v != null && g.players[pid]).sort((x, y) => Math.abs(x[1].v - it.ans) - Math.abs(y[1].v - it.ans) || x[1].ms - y[1].ms);
@@ -678,8 +693,9 @@ export class Soiree {
         if (r.step == "q") { o.done = Object.keys(r.votes).length; o.mine = r.votes[s.pid] || null; o.cands = C; }
         else { const c = {}; for (const t of Object.values(r.votes)) c[t] = (c[t] || 0) + 1; o.res = Object.entries(c).map(([id, n]) => ({ pid: id, name: by[id]?.name || (id.startsWith("n:") ? id.slice(2) : "?"), col: by[id]?.col || 0, n })).sort((a, b) => b.n - a.n); o.votes = Object.keys(r.votes).length; }
       } else {
-        const t = g.players[it.target] || { name: "?", col: 0 }, sq = (it.ose ? SEL_OSE : SEL)[it.i];
-        o.target = it.target; o.tname = t.name; o.tcol = t.col || 0; o.q = sq[0].replace("{X}", t.name); o.choices = sq[1];
+        const t = g.players[it.target] || { name: "?", col: 0 }, sq = it.v ? ["Est-ce que {X} " + VER[it.i], ["Oui", "Non"]] : (it.ose ? SEL_OSE : SEL)[it.i];
+        o.target = it.target; o.tname = t.name; o.tcol = t.col || 0; o.q = sq[0].replace("{X}", t.name); o.choices = sq[1]; o.v = !!it.v;
+        if (it.v && r.step == "res") o.gain = (r.gains || {})[s.pid] || 0;
         o.isTarget = s.pid == it.target;
         if (r.step == "q") { o.done = Object.keys(r.votes).length + (r.truth != null ? 1 : 0); o.mine = o.isTarget ? r.truth : (r.votes[s.pid] ?? null); }
         else {

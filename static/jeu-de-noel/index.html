@@ -131,8 +131,8 @@ if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
-const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'La famille'};
-const GRULE={who:'Votez pour quelqu\'un. Pas de points, que des fous rires.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'10 questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Touche l\'écran dès qu\'il devient VERT. Attention aux pièges !',famille:'Anniversaires, signes, âges… Connais-tu ta famille ?'};
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'La famille',verite:'Vrai ou pas ?'};
+const GRULE={who:'Votez pour quelqu\'un. Pas de points, que des fous rires.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'10 questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Touche l\'écran dès qu\'il devient VERT. Attention aux pièges !',famille:'Anniversaires, signes, âges… Connais-tu ta famille ?',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*8)),showQR=false,showAdmin=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -230,6 +230,7 @@ function fx(r,prev){
  if(r.step=='intro'){sfx.intro();buzz(80)}
  if(r.step=='q'){snapRanks();buzz(40)}
  if(r.step=='res'&&r.type=='reflexe'){if(r.gain)confetti(30)}
+ else if(r.step=='res'&&r.v&&r.gain){sfx.good();confetti(40);buzz([40,60,40])}
  else if(r.step=='res'&&(r.type=='quiz'||r.type=='music'||r.type=='rafale')){if(r.gain){sfx.good();confetti(40);buzz([40,60,40])}else if(!(S.anim&&r.type=='music'&&!r.hasAudio)){sfx.bad();buzz(200)}}
  if(r.step=='res'&&r.type=='who')sfx.pop();
 }
@@ -251,7 +252,7 @@ function lobby(me){
 }
 
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',verite:'#1ec8e8'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:r.type=='verite'?21:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
  <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p><div class="count" data-t>${Math.ceil(r.left/1000)}</div></div>`;
 }
 
@@ -270,17 +271,17 @@ function who(r,me){
 }
 
 function sel(r,me){
- const head=`<div class="hud"><span class="pill">Sur la sellette · ${r.n}/${r.of}</span>${r.step=='q'?ring('#ff4d6d'):''}</div>
+ const head=`<div class="hud"><span class="pill">${r.v?'Vrai ou pas ?':'Sur la sellette'} · ${r.n}/${r.of}</span>${r.step=='q'?ring('#ff4d6d'):''}</div>
  <div style="text-align:center"><div class="hero">${av(r.tcol)}</div><div class="ti" style="font-size:26px;color:${COLS[r.tcol%8]}">${r.isTarget?'C\'EST TOI !':esc(r.tname.toUpperCase())}</div></div>
  <div class="q">${esc(r.q)}</div>`;
  if(r.step=='q'){
-  app.innerHTML=head+`${r.isTarget?'<p class="soft" style="margin-top:-6px">Réponds en secret : les autres doivent deviner.</p>':''}
+  app.innerHTML=head+`${r.isTarget?'<p class="soft" style="margin-top:-6px">Réponds en secret : les autres doivent deviner.</p>':r.v?'<p class="soft" style="margin-top:-6px">Devine sa réponse : +400 si tu as vu juste !</p>':''}
   <div class="${r.choices.length>2?'g2':'g2'} ch">${r.choices.map((c,i)=>`<button class="b ${BTN[i]} ${r.mine===i?'mine':''} ${r.mine!=null&&r.mine!==i?'dim':''}" data-sel="${i}">${esc(c)}</button>`).join('')}</div>
   ${r.isTarget?`<button class="b K" style="margin-top:12px" data-joker>${r.mine===-1?'Joker joué !':'Joker : je ne réponds pas'}</button>`:''}
   <p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
  } else {
   const max=Math.max(1,...r.counts);
-  app.innerHTML=head+`<div class="big" style="color:var(--y)">${r.truth==null?'PAS DE RÉPONSE…':r.truth<0?'JOKER !':esc(r.choices[r.truth].toUpperCase())+' !'}</div>
+  app.innerHTML=head+`<div class="big" style="color:var(--y)">${r.truth==null?'PAS DE RÉPONSE…':r.truth<0?'JOKER !':esc(r.choices[r.truth].toUpperCase())+' !'}</div>${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:''}
   ${r.choices.map((c,i)=>`<div class="res"><span>${esc(c)}</span><div class="bar"><i style="width:${100*r.counts[i]/max}%;background:var(--${BTN[i].toLowerCase()})"></i></div><span>${r.counts[i]}</span></div>`).join('')}
   ${r.right.length?`<p class="soft" style="font-size:18px">Bien vu ${esc(r.right.join(', '))} !</p>`:r.truth>=0?'<p class="soft">Personne n\'avait deviné…</p>':''}`;
  }
@@ -427,7 +428,7 @@ function renderHost(){
   hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="random">MANCHE AU HASARD</button>
   <button class="b R" data-h="start" data-g="who">Qui de nous</button><button class="b C" data-h="start" data-g="quiz">Quiz</button>
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
-  <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
+  <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button><button class="b C wide" data-h="start" data-g="verite">Vrai ou pas ?</button>
   ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">La famille en questions</button>':''}
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
   <button class="b K wide sw" data-h="ose" style="${S.ose?'background:var(--r)':''}">Questions osées : ${S.ose?'activées':'désactivées'}</button>`;
