@@ -6,22 +6,7 @@
 const WHO = [
   "ronfle le plus fort ?",
 ];
-const WHO_OSE = [
-  "a eu le plus de plans d'un soir ?",
-  "a déjà embrassé quelqu'un sans connaître son prénom ?",
-  "a déjà été surpris en pleine action ?",
-  "a le plus d'ex ?",
-  "a déjà envoyé une photo coquine ?",
-  "a déjà fait l'amour dans un lieu public ?",
-  "a le plus de matchs sur les applis de rencontre ?",
-  "ment le plus sur son nombre de conquêtes ?",
-  "s'est déjà réveillé sans savoir où il était ?",
-  "a déjà vomi en soirée ?",
-  "a déjà eu le rencard le plus catastrophique ?",
-  "a déjà dragué quelqu'un de déjà pris ?",
-  "a la vie amoureuse la plus mouvementée ?",
-  "a déjà fini une soirée dans un endroit improbable ?",
-];
+const WHO_OSE = [];
 // « Sur la sellette » : une question sur une personne ({X}), qui répond en secret ; les autres devinent.
 const SEL = [
   ["Combien de fois {X} a raté son permis ?", ["Jamais", "1 fois", "2 fois", "3 fois ou plus"]],
@@ -481,7 +466,7 @@ export class Soiree {
       // 6 questions : 4 « Qui de nous » et 2 « Sur la sellette » (s'il y a au moins 3 joueurs)
       const nSel = on.length >= 3 ? 2 : 0, nWho = PER.who - nSel;
       const pool = (base, ose, kind) => {
-        const n = (k) => { if (ose && kind == "sel" && !SEL_OSE.length) ose = false; return this.pick(kind + (ose ? "-ose" : ""), k, (ose ? (kind == "who" ? WHO_OSE : SEL_OSE) : (kind == "who" ? WHO : SEL)).length).map((i) => ({ k: kind, i, ose })); };
+        const n = (k) => { if (ose && !(kind == "who" ? WHO_OSE : SEL_OSE).length) ose = false; return this.pick(kind + (ose ? "-ose" : ""), k, (ose ? (kind == "who" ? WHO_OSE : SEL_OSE) : (kind == "who" ? WHO : SEL)).length).map((i) => ({ k: kind, i, ose })); };
         if (!g.ose) return n(base);
         const half = Math.ceil(base / 2); return [...(ose = false, n(base - half)), ...(ose = true, n(half))];
       };
