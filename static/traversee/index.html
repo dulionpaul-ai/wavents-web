@@ -15,8 +15,8 @@
        secours, plus large, faisait déborder « Piracing » de son arc et le coupait sur les côtés). -->
   <link rel="preload" href="polices/jolly-lodger.woff2" as="font" type="font/woff2" crossorigin>
   <style>@font-face{font-family:Jolly Lodger;font-style:normal;font-weight:400;font-display:block;src:url(polices/jolly-lodger.woff2)format("woff2")}</style>
-  <script type="module" crossorigin src="./assets/index-Dd8ZrEDK.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-3uyGDRvH.css">
+  <script type="module" crossorigin src="./assets/index-DYIc8JUp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CmRLsjea.css">
 </head>
 <body>
   <canvas id="scene"></canvas>
@@ -99,6 +99,8 @@
     <!-- Instruments, tous de la même hauteur : marée à gauche, direction au milieu, vent, vitesse à droite. -->
     <div class="instruments">
       <div class="instruments-gauche">
+        <!-- Régate : ta place (grand chiffre) -->
+        <span class="place-regate" id="place-regate" hidden aria-live="polite"></span>
         <span class="pastille maree" id="info-maree" hidden>
           <span class="jauge-maree"><span id="niveau-maree"></span></span>
           <b class="sens-maree" id="sens-maree">↑</b> Marée
@@ -142,6 +144,25 @@
       <b class="coequipier-ami" id="coequipier-ami" hidden>ami</b>
       <!-- Coop : dernier message rapide de l'ami, dans une bulle au-dessus de son étiquette -->
       <span class="bulle-ami" id="bulle-ami" aria-hidden="true" hidden></span>
+    </button>
+
+    <!-- Régate : affaler ou hisser les voiles (en bas à gauche ; le toucher ne fait pas tourner) -->
+    <button class="bouton-voiles" id="bouton-voiles" type="button" hidden aria-pressed="false" aria-label="Voiles : affaler ou hisser">
+      <svg class="voile-hissee" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M15 3v21" stroke="#8a5226" stroke-width="2" stroke-linecap="round"/>
+        <path d="M15 3l5 1.6-5 1.6z" fill="#e85a3a"/>
+        <path d="M16.6 6.5c5.6 3.4 9 9.2 9.4 15H16.6z" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M13.4 8c-3.8 3-6.4 8.2-6.6 13.5h6.6z" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M4 24.5h24l-2.2 3.6c-.4.6-1 1-1.8 1H8c-.8 0-1.4-.4-1.8-1z" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.3" stroke-linejoin="round"/>
+      </svg>
+      <svg class="voile-affalee" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M15 3v21" stroke="#8a5226" stroke-width="2" stroke-linecap="round"/>
+        <path d="M15 3l5 1.6-5 1.6z" fill="#e85a3a"/>
+        <rect x="8" y="17.5" width="15" height="4.6" rx="2.3" fill="url(#bonbon-toile)" stroke="#c99f62" stroke-width="1.3"/>
+        <path d="M11.5 18v3.6M15 18v3.6M18.5 18v3.6" stroke="#c99f62" stroke-width="1.1"/>
+        <path d="M4 24.5h24l-2.2 3.6c-.4.6-1 1-1.8 1H8c-.8 0-1.4-.4-1.8-1z" fill="url(#bonbon-bois)" stroke="#8a5226" stroke-width="1.3" stroke-linejoin="round"/>
+      </svg>
+      <span class="mot-voiles">Voiles</span>
     </button>
 
     <button class="bouton-mon-bateau" id="bouton-mon-bateau" type="button" hidden>
@@ -274,6 +295,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 12.6l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/></svg>
       Défi du jour
     </button>
+    <button class="bouton-defi-recu bouton-regate" id="bouton-regate" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h12l-2.5 4L18 12H6"/><path d="M10 4v8M14 4v8M6 8h12" stroke-width="1.2"/></svg>
+      Régate
+    </button>
     <button class="bouton-defi-recu bouton-essai" id="bouton-essai" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
       Essai : course vivante
@@ -383,6 +408,24 @@
       </button>
       <button id="bouton-suivant" type="button">
         Suivant <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Régate : la place, puis le classement de tous les bateaux (il se remplit à mesure qu'ils arrivent) -->
+  <div class="ecran ecran-regate" id="ecran-regate" hidden>
+    <button class="bouton-roue" type="button" data-ouvrir-reglages aria-label="Réglages"></button>
+    <div class="fiche-niveau fiche-regate">
+      <h1 id="regate-titre">1er !</h1>
+      <p class="regate-mot" id="regate-mot"></p>
+      <ol class="jour-classement regate-classement" id="regate-classement"></ol>
+    </div>
+    <button class="bouton-retour retour-bas" type="button" data-retour-liste>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5v13.5"/></svg> Niveaux
+    </button>
+    <div class="boutons-fin">
+      <button id="regate-reessayer" class="reessayer" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg> Réessayer
       </button>
     </div>
   </div>
