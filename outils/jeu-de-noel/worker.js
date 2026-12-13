@@ -280,7 +280,7 @@ const PROCHE = [
   ["Combien de touches a un piano ?", 88, "touches"],
   ["Combien de départements compte la France, outre-mer compris ?", 101, ""],
 ];
-const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 10000, proche: 10000, fam: 9000 };
+const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 10000, proche: 10000, fam: 9000, multi: 13000 };
 
 function calc() {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -363,40 +363,19 @@ function famItems(births, n) {
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
     const c = pick4(yg[0].name, Y.map((x) => x.name)); out.push({ k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", ...c });
   }
-  // Coïncidences : même jour, même année
+  // Coïncidences : « Qui est né le 10 mars ? » (plusieurs réponses à cocher) et année la plus fréquente
   const co = [];
-  for (const p of shuffle(P)) {
-    const twins = P.filter((o) => o != p && o.d == p.d && o.m == p.m);
-    if (!twins.length) continue;
-    const good = twins[0].name, pool = P.filter((o) => !(o.d == p.d && o.m == p.m)).map((x) => x.name);
-    if (pool.length >= 3) { const c = pick4(good, [good, ...pool]); co.push({ k: "fam", q: `Qui est né le même jour que ${p.name} ?`, ...c }); break; }
-  }
-  for (const p of shuffle(Y)) {
-    const same = Y.filter((o) => o != p && o.y == p.y);
-    if (!same.length) continue;
-    const good = shuffle(same)[0].name, pool = Y.filter((o) => o.y != p.y).map((x) => x.name);
-    if (pool.length >= 3) { const c = pick4(good, [good, ...pool]); co.push({ k: "fam", q: `Qui est né la même année que ${p.name} ?`, ...c }); break; }
-  }
-  // Date partagée : « Qui est né le 10 mars ? » avec réponses à plusieurs noms
   const grp = {}; P.forEach((p) => ((grp[p.d + "/" + p.m] = grp[p.d + "/" + p.m] || []).push(p)));
   for (const g of shuffle(Object.values(grp).filter((g) => g.length >= 2))) {
-    const nm = g.map((x) => x.name), oth = shuffle(P.filter((o) => !g.includes(o)).map((x) => x.name));
-    if (oth.length < 4) continue;
-    const join = (a) => a.length == 2 ? a.join(" et ") : a.slice(0, -1).join(", ") + " et " + a[a.length - 1];
-    const good = join(nm);
-    const bad = [join([nm[0], oth[0]]), join([oth[1], nm[nm.length - 1]]), join([oth[2], oth[3]])];
-    const ch = shuffle([good, ...bad]); const p = g[0];
-    co.push({ k: "fam", q: `Qui est né le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]} ? (plusieurs personnes)`, choices: ch, ok: ch.indexOf(good) });
+    const oth = shuffle(P.filter((o) => !g.includes(o)).map((x) => x.name)).slice(0, Math.max(2, 6 - g.length));
+    const ch = shuffle([...g.map((x) => x.name), ...oth]); const p = g[0];
+    co.push({ k: "multi", q: `Qui est né le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]} ?`, choices: ch, oks: g.map((x) => ch.indexOf(x.name)).sort() });
     break;
   }
   const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
-  const yy = shuffle(Object.keys(cy).filter((y) => cy[y] >= 2))[0];
-  if (yy) co.push({ k: "proche", q: `Combien de membres de la famille sont nés en ${yy} ?`, ans: cy[yy], unit: "" });
   const tyy = uniqueMax(cy);
   if (tyy && cy[tyy] >= 2) { const c = pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]); co.push({ k: "fam", q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...c }); }
-  const keep = shuffle(co).slice(0, 2);
-  const rest = shuffle([...out, ...co.filter((x) => !keep.includes(x))]);
-  return shuffle([...keep, ...rest.slice(0, Math.max(0, n - keep.length))]);
+  return shuffle([...co, ...shuffle(out).slice(0, Math.max(0, n - co.length))]);
 }
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5 };
@@ -488,7 +467,8 @@ export class Soiree {
     }
     if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim && !r.audio)) {
       const v = m.v != null && isFinite(+m.v) ? +m.v : null;
-      r.answers[s.pid] = { c: +m.c, v, ms: Date.now() - r.start };
+      const mm = Array.isArray(m.m) ? [...new Set(m.m.map(Number))].filter((x) => x >= 0 && x < 8).sort() : null;
+      r.answers[s.pid] = { c: mm ? -1 : +m.c, mm, v, ms: Date.now() - r.start };
       this.checkDone(); return this.push();
     }
     if (m.t == "tap" && r && r.type == "reflexe" && r.step == "q" && !(s.pid in r.taps)) {
@@ -636,7 +616,8 @@ export class Soiree {
         const on = this.online();
         for (const [pid, pl] of Object.entries(g.players)) {
           const a = r.answers[pid];
-          if (a && a.c == ok) {
+          const it0 = r.type == "rafale" ? r.list[r.i] : null;
+          if (a && (it0 && it0.k == "multi" ? a.mm && a.mm.join() == it0.oks.join() : a.c == ok)) {
             pl.streak = (pl.streak || 0) + 1;
             const bonus = pl.streak >= 2 ? 100 * Math.min(pl.streak - 1, 3) : 0;
             const pts = Math.round((500 + 500 * Math.max(0, 1 - a.ms / D)) / 10) * 10 + bonus;
@@ -720,10 +701,11 @@ export class Soiree {
     }
     if (r.type == "rafale") {
       const it = r.list[r.i]; o.kind = it.k; o.q = it.q; o.choices = it.choices || null; o.unit = it.unit || "";
-      o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : a.c) : null;
+      o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : it.k == "multi" ? a.mm : a.c) : null;
       if (r.step == "res") {
         o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0;
         if (it.k == "proche") { o.ans = it.ans; o.prox = r.prox.map((x) => ({ name: g.players[x.pid]?.name || "?", col: g.players[x.pid]?.col || 0, v: x.v, pts: r.gains[x.pid] || 0 })); }
+        else if (it.k == "multi") o.oks = it.oks;
         else o.ok = it.ok;
       }
     }

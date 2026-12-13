@@ -316,7 +316,8 @@ function quiz(r,me){
  ${res?'':`<p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
 }
 
-const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille'};
+let MQ=null,MS=[];
+const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 function rafale(r,me){
  const res=r.step=='res',ans=r.mine!=null,me2=meP();
  const top=`<div class="hud"><span class="pill">${r.sub=='famille'?'La famille':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}${me2.streak>=2&&!res?`<span class="pill O">Série de ${me2.streak}</span>`:''}</div><div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`;
@@ -330,6 +331,19 @@ function rafale(r,me){
    app.innerHTML=top+`<div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q)}</div><div class="big" style="color:var(--y)">${fmt(r.ans)} ${esc(r.unit)}</div>
    ${r.gain?`<div class="pts" style="color:var(--g);font-size:48px">+${fmt(r.gain)}</div>`:''}
    <div class="panel">${r.prox.map((x,k)=>`<div class="rank">${av(x.col)}<span>${k+1}. ${esc(x.name)} : ${fmt(x.v)}</span><span class="sc">${x.pts?'+'+x.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a répondu…</p>'}</div>`;
+  }
+  return;
+ }
+ if(r.kind=='multi'){
+  if(!res){
+   if(MQ!==r.q+r.n){MQ=r.q+r.n;MS=[]}
+   const done=r.mine!=null,sel=done?r.mine:MS;
+   app.innerHTML=top+`<div class="q">${esc(r.q)}</div><p class="soft" style="margin:-4px 0 8px">Coche toutes les bonnes réponses, puis valide.</p>
+   <div class="g2 ch">${r.choices.map((c,i)=>`<button class="b ${sel.includes(i)?'Y mine':'K'} ${done&&!sel.includes(i)?'dim':''}" data-mul="${i}" ${done?'disabled':''} style="min-height:64px">${sel.includes(i)?'✔ ':''}${esc(c)}</button>`).join('')}</div>
+   ${done?`<p class="soft">Réponse envoyée ! ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<button class="b O" data-mulok ${sel.length?'':'disabled'} style="width:100%;margin-top:12px">VALIDER${sel.length?' ('+sel.length+')':''}</button><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
+  } else {
+   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
+   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.oks.map(i=>r.choices[i]).join(' et '))}</b></p></div><div class="panel">${ranking(3)}</div>`;
   }
   return;
  }
@@ -432,6 +446,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.vote){sfx.pop();send({t:'vote',target:b.dataset.vote});return}
  if(b.dataset.sel!=null){sfx.pop();send({t:'vote',c:+b.dataset.sel});return}
  if(b.hasAttribute('data-joker')){send({t:'vote',joker:1});return}
+ if(b.dataset.mul!=null&&!b.disabled){sfx.pop();const i=+b.dataset.mul;MS=MS.includes(i)?MS.filter(x=>x!=i):[...MS,i];render(S);return}
+ if(b.hasAttribute('data-mulok')&&!b.disabled&&MS.length){sfx.pop();send({t:'ans',m:MS});S.r.mine=MS.slice().sort();render(S);return}
  if(b.dataset.ans!=null&&!b.disabled){sfx.pop();send({t:'ans',c:+b.dataset.ans});S.r.mine=+b.dataset.ans;render(S);return}
  if(b.hasAttribute('data-play')){playAudio(S.r.audio);send({t:'next'});return}
  if(b.hasAttribute('data-confetti')){confetti(80);sfx.good();return}
