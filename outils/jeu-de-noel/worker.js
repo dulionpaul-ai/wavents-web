@@ -280,7 +280,7 @@ const PROCHE = [
   ["Combien de touches a un piano ?", 88, "touches"],
   ["Combien de départements compte la France, outre-mer compris ?", 101, ""],
 ];
-const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 10000, proche: 10000 };
+const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 10000, proche: 10000, fam: 9000 };
 
 function calc() {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -310,12 +310,67 @@ function reflexItem() {
   return { k: "reflex", go, feints: feints.sort((a, b) => a.at - b.at) };
 }
 
+// ---- La famille en questions : fabriquée avec les dates de naissance (g.births) ----
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const SIGNES = [["Capricorne", 1, 19], ["Verseau", 2, 18], ["Poissons", 3, 20], ["Bélier", 4, 19], ["Taureau", 5, 20], ["Gémeaux", 6, 20], ["Cancer", 7, 22], ["Lion", 8, 22], ["Vierge", 9, 22], ["Balance", 10, 22], ["Scorpion", 11, 21], ["Sagittaire", 12, 21], ["Capricorne", 12, 31]];
+const signe = (d, m) => SIGNES.find(([, mm, dd]) => m < mm || (m == mm && d <= dd))[0];
+const ageAt = (b) => { const ref = { d: 24, m: 12, y: 2026 }; return ref.y - b.y - (b.m > ref.m || (b.m == ref.m && b.d > ref.d) ? 1 : 0); };
+function parseBirth(txt) {
+  const m = String(txt).match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{4}))?/); if (!m) return null;
+  const d = +m[1], mo = +m[2], y = m[3] ? +m[3] : null; if (d < 1 || d > 31 || mo < 1 || mo > 12) return null;
+  return { d, m: mo, y };
+}
+function famItems(births, n) {
+  const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
+  if (P.length < 4) return [];
+  const Y = P.filter((p) => p.y);
+  const pick4 = (good, pool) => { const others = shuffle(pool.filter((x) => x != good)).slice(0, 3); const ch = shuffle([good, ...others]); return { choices: ch, ok: ch.indexOf(good) }; };
+  const uniqueMax = (cnt) => { const e = Object.entries(cnt).sort((a, b) => b[1] - a[1]); return e.length && (e.length == 1 || e[0][1] > e[1][1]) ? e[0][0] : null; };
+  const out = [];
+  // Qui est né le … ? (date que personne d'autre n'a)
+  for (const p of shuffle(P).slice(0, 3)) {
+    if (P.some((o) => o != p && o.d == p.d && o.m == p.m)) continue;
+    const c = pick4(p.name, P.map((x) => x.name)); out.push({ k: "fam", q: `Qui est né le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]} ?`, ...c });
+  }
+  // De quel signe est … ?
+  for (const p of shuffle(P).slice(0, 2)) { const c = pick4(p.sg, [...new Set(SIGNES.map((x) => x[0]))]); out.push({ k: "fam", q: `De quel signe astrologique est ${p.name} ?`, ...c }); }
+  // Signe le plus représenté
+  const cs = {}; P.forEach((p) => (cs[p.sg] = (cs[p.sg] || 0) + 1));
+  const top = uniqueMax(cs);
+  if (top) { const c = pick4(top, [...new Set(SIGNES.map((x) => x[0]))]); out.push({ k: "fam", q: "Quel est le signe le plus représenté dans la famille ?", ...c }); }
+  // Combien de … ?
+  const sgx = shuffle(Object.keys(cs))[0]; out.push({ k: "proche", q: `Combien de ${sgx} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
+  // Mois le plus fêté
+  const cm = {}; P.forEach((p) => (cm[MOIS[p.m - 1]] = (cm[MOIS[p.m - 1]] || 0) + 1));
+  const tm = uniqueMax(cm); if (tm) { const c = pick4(tm, MOIS); out.push({ k: "fam", q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...c }); }
+  // Anniversaire le plus près de Noël
+  const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, 11, 25); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
+  const near = P.slice().sort((a, b) => dist(a) - dist(b));
+  if (dist(near[0]) < dist(near[1])) { const c = pick4(near[0].name, P.map((x) => x.name)); out.push({ k: "fam", q: "Qui a son anniversaire le plus près de Noël ?", ...c }); }
+  if (Y.length >= 2) {
+    // Le plus âgé entre deux personnes (écart d'au moins un an)
+    for (let t = 0; t < 2; t++) {
+      const [a, b] = shuffle(Y); if (!a || !b || Math.abs(ageAt(a) - ageAt(b)) < 1) continue;
+      const ch = shuffle([a.name, b.name]); const old = ageAt(a) > ageAt(b) ? a.name : b.name;
+      out.push({ k: "fam", q: `Qui est le plus âgé : ${ch[0]} ou ${ch[1]} ?`, choices: ch, ok: ch.indexOf(old) });
+    }
+    const p = shuffle(Y)[0]; out.push({ k: "proche", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
+    const q = shuffle(Y)[0]; out.push({ k: "proche", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
+  }
+  if (Y.length >= 4) {
+    const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
+    const c = pick4(yg[0].name, Y.map((x) => x.name)); out.push({ k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", ...c });
+  }
+  return shuffle(out).slice(0, n);
+}
+
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5 };
 const DUR = { who: 20000, sel: 25000, quiz: 12000, music: 15000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 3000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
+const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 8;
 
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -329,7 +384,7 @@ export class Soiree {
     this.state = state; this.env = env; this.socks = new Map(); this.timer = null; this.strokes = [];
     state.blockConcurrencyWhile(async () => {
       const g = (await state.storage.get("g")) || {};
-      this.g = Object.assign({ players: {}, round: null, podium: false, used: {}, drawn: [], last: null, ose: false, targets: [], guests: [], kids: [] }, g);
+      this.g = Object.assign({ players: {}, round: null, podium: false, used: {}, drawn: [], last: null, ose: false, targets: [], guests: [], kids: [], births: {} }, g);
       this.g.round = null; // une manche interrompue (redémarrage) repart de l'accueil
     });
   }
@@ -378,6 +433,11 @@ export class Soiree {
       g.guests = clean(m.list); g.kids = clean(m.kids);
       this.save(); return this.push();
     }
+    if (m.t == "births" && s.anim && typeof m.txt == "string") {
+      const b = {};
+      for (const line of m.txt.split("\n").slice(0, 80)) { const i = line.indexOf(":"); if (i < 1) continue; const name = line.slice(0, i).trim().slice(0, 16); const d = parseBirth(line.slice(i + 1)); if (name && d) b[name] = d; }
+      g.births = b; this.save(); return this.push();
+    }
     const p = s.pid && g.players[s.pid]; if (!p) return;
     const r = g.round;
     if (m.t == "col") { p.col = Math.abs(parseInt(m.col)) % COLORS || 0; this.save(); return this.push(); }
@@ -425,6 +485,12 @@ export class Soiree {
       return this.bcast({ t: "ink", s: seg }, s);
     }
     if (!s.anim) return;
+    if (m.t == "start" && m.game == "famille") {
+      const it = famItems(g.births || {}, 8); if (!it.length) return;
+      this.clear(); g.podium = false; g.last = "famille";
+      g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: Date.now() + INTRO };
+      this.arm(INTRO); this.save(); return this.push();
+    }
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
       if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "draw" || this.online().size >= 2)))[0];
@@ -584,8 +650,9 @@ export class Soiree {
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
     const v = { t: "state", me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
+    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4; }
     const r = g.round; if (!r) return v;
-    const o = { type: r.type, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size, round: r.round };
+    const o = { type: r.type, sub: r.sub || null, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.step == "intro") { v.r = o; return v; }
     if (r.type == "who") {
       const it = r.list[r.i]; o.kind = it.k;

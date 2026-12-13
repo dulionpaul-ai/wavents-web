@@ -13,7 +13,7 @@ Look « jeu vidéo » validé par Paul le 13/12/2026 (maquette).
   (noindex, hors menu et hors sitemap).
 - Salle de jeu : Worker Cloudflare `jeu-de-noel` (compte de Paul), avec un
   Durable Object `Soiree` (classe SQLite, gratuit) : code dans `worker.js`,
-  adresse `wss://jeu-de-noel.dulionpaul.workers.dev/ws?salle=noel`.
+  adresse `wss://jeu-de-noel.dulionpaul.workers.dev/ws?salle=famille` (salle « noel » abandonnée le 14/12 : restée bloquée sur une ancienne version tant qu'un téléphone y était connecté).
 - Animateur : ouvrir la page avec `?anim=<clé>` ; la clé est le secret
   `HOST_KEY` du Worker (jamais dans ce dépôt). Le téléphone la retient.
 - Redéployer : PUT `accounts/<id>/workers/scripts/jeu-de-noel` (module
@@ -23,4 +23,6 @@ Look « jeu vidéo » validé par Paul le 13/12/2026 (maquette).
   dépôt), modifiable dans « Réglages de l'animateur » ; à l'arrivée, chacun
   touche son prénom. Tous les membres de la liste (même absents ou non
   joueurs, comme les enfants) apparaissent dans les votes « Qui de nous ».
+- Manche « La famille en questions » : fabriquée avec les dates de naissance
+  (réglages de l'animateur, stockées dans la salle, jamais dans ce dépôt).
 - Test sans gêner la vraie partie : `?salle=test` dans l'adresse.
