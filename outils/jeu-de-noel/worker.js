@@ -377,6 +377,18 @@ function famItems(births, n) {
     const good = shuffle(same)[0].name, pool = Y.filter((o) => o.y != p.y).map((x) => x.name);
     if (pool.length >= 3) { const c = pick4(good, [good, ...pool]); co.push({ k: "fam", q: `Qui est né la même année que ${p.name} ?`, ...c }); break; }
   }
+  // Date partagée : « Qui est né le 10 mars ? » avec réponses à plusieurs noms
+  const grp = {}; P.forEach((p) => ((grp[p.d + "/" + p.m] = grp[p.d + "/" + p.m] || []).push(p)));
+  for (const g of shuffle(Object.values(grp).filter((g) => g.length >= 2))) {
+    const nm = g.map((x) => x.name), oth = shuffle(P.filter((o) => !g.includes(o)).map((x) => x.name));
+    if (oth.length < 4) continue;
+    const join = (a) => a.length == 2 ? a.join(" et ") : a.slice(0, -1).join(", ") + " et " + a[a.length - 1];
+    const good = join(nm);
+    const bad = [join([nm[0], oth[0]]), join([oth[1], nm[nm.length - 1]]), join([oth[2], oth[3]])];
+    const ch = shuffle([good, ...bad]); const p = g[0];
+    co.push({ k: "fam", q: `Qui est né le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]} ? (plusieurs personnes)`, choices: ch, ok: ch.indexOf(good) });
+    break;
+  }
   const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
   const yy = shuffle(Object.keys(cy).filter((y) => cy[y] >= 2))[0];
   if (yy) co.push({ k: "proche", q: `Combien de membres de la famille sont nés en ${yy} ?`, ans: cy[yy], unit: "" });
