@@ -375,7 +375,7 @@ const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, refl
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
-const MIXN = { quiz: 2, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
+const MIXN = { quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
 const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 8;
