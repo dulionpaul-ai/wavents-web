@@ -507,23 +507,41 @@ function calc() {
 const FEINTS = ["jaune", "bleu", "texte", "touche"];
 const EMOS = ["⛄", "🦌", "🎁", "🎄", "⭐", "🍪", "🔔", "🧦"];
 const CALM = 2500; // début calme : rien ne se passe pendant 2,5 s
-function reflexItem(kind) {
-  const it = reflexItem0(kind);
+// Variantes du Réflexe : la cible change (Père Noël, cochon, cadeau…), la couleur à attendre aussi
+const CIBLES = [
+  ["🎅", "le Père Noël", ["⛄", "🦌", "🎁", "🎄", "⭐", "🍪", "🔔", "🧦"]],
+  ["🐷", "le cochon", ["🐶", "🐱", "🐮", "🐸", "🐔", "🐭", "🐰", "🐻"]],
+  ["🦌", "le renne", ["🐴", "🐮", "🐐", "🐑", "🐻", "🦊", "🐶", "🐗"]],
+  ["⛄", "le bonhomme de neige", ["❄️", "🧤", "🧣", "🎿", "🛷", "🧊", "🎅", "🌲"]],
+  ["🎁", "le cadeau", ["📦", "🎀", "🧸", "🎄", "🍪", "🔔", "🧦", "🛷"]],
+  ["⭐", "l'étoile", ["🌙", "☀️", "✨", "🌟", "❄️", "💫", "🔔", "🎄"]],
+];
+const COULS = [
+  { n: "VERT", go: "#1fbf5f", w: "#c81e3c", f: ["#ffc928", "#1e6ee8", "#ff8a2b"] },
+  { n: "BLEU", go: "#1e6ee8", w: "#c81e3c", f: ["#1fbf5f", "#9b6bff", "#ffc928"] },
+  { n: "JAUNE", go: "#ffc928", w: "#1b2a6b", f: ["#ff8a2b", "#1fbf5f", "#ff6fd8"] },
+  { n: "ROSE", go: "#ff6fd8", w: "#14532d", f: ["#ff4d6d", "#9b6bff", "#ff8a2b"] },
+];
+const CHRONOS = [[10, 5], [8, 4], [12, 6], [10, 3]];
+function reflexItem(kind, v) {
+  const it = reflexItem0(kind, v | 0);
   it.go += CALM; it.feints.forEach((f) => (f.at += CALM)); it.calm = CALM;
   return it;
 }
-function reflexItem0(kind) {
+function reflexItem0(kind, v) {
   if (kind == "noel") {
+    const [tg, tn, dec] = CIBLES[v % CIBLES.length];
     const go = 2500 + Math.floor(Math.random() * 4500), feints = [];
-    for (let at = 600 + Math.floor(Math.random() * 400); at < go - 500; at += 750 + Math.floor(Math.random() * 450)) feints.push({ at, k: "emo", e: EMOS[Math.floor(Math.random() * EMOS.length)] });
-    return { k: "noel", go, feints };
+    for (let at = 600 + Math.floor(Math.random() * 400); at < go - 500; at += 750 + Math.floor(Math.random() * 450)) feints.push({ at, k: "emo", e: dec[Math.floor(Math.random() * dec.length)] });
+    return { k: "noel", go, feints, tg, tn };
   }
-  if (kind == "chrono") return { k: "chrono", go: 10000, feints: [] };
+  if (kind == "chrono") { const [n, hide] = CHRONOS[v % CHRONOS.length]; return { k: "chrono", go: n * 1000, hide, feints: [] }; }
+  const cv = COULS[v % COULS.length];
   const go = 2200 + Math.floor(Math.random() * 4300);
   const n = Math.random() < 0.25 ? 0 : Math.random() < 0.6 ? 1 : 2;
-  const feints = [];
-  for (let i = 0; i < n; i++) feints.push({ at: 700 + Math.floor(Math.random() * Math.max(300, go - 1500)), k: FEINTS[Math.floor(Math.random() * FEINTS.length)] });
-  return { k: "vert", go, feints: feints.sort((a, b) => a.at - b.at) };
+  const feints = [], kinds = ["col", "col", "texte", "touche"];
+  for (let i = 0; i < n; i++) { const k = kinds[Math.floor(Math.random() * kinds.length)]; feints.push({ at: 700 + Math.floor(Math.random() * Math.max(300, go - 1500)), k, c: k == "col" ? cv.f[Math.floor(Math.random() * cv.f.length)] : null }); }
+  return { k: "vert", go, feints: feints.sort((a, b) => a.at - b.at), cv };
 }
 
 // ---- La famille en questions : fabriquée avec les dates de naissance (g.births) ----
@@ -909,7 +927,7 @@ export class Soiree {
       const pr = PROCHE[one("proche", PROCHE)]; it.push({ k: "proche", q: pr[0], ans: pr[1], unit: pr[2] });
       list = shuffle(it);
     }
-    if (type == "reflexe") { const ks = shuffle(["vert", "noel", "chrono"]); list = Array.from({ length: count || PER.reflexe }, (_, k) => reflexItem(ks[k % 3])); }
+    if (type == "reflexe") { const ks = shuffle(["vert", "noel", "chrono"]), off = [0, 0, 0].map(() => Math.floor(Math.random() * 12)); list = Array.from({ length: count || PER.reflexe }, (_, k) => reflexItem(ks[k % 3], off[k % 3] + Math.floor(k / 3))); }
     if (type == "music") list = this.pickMix("music", count || PER.music, MUSIC, (m) => m[3]);
     if (type == "draw") {
       if (on.length < 2) return;
@@ -1100,6 +1118,7 @@ export class Soiree {
     if (r.type == "reflexe") {
       const it = r.list[r.i]; o.done = Object.keys(r.taps).length; o.mine = r.taps[s.pid] || null;
       o.rk = it.k || "vert";
+      o.tg = it.tg || "🎅"; o.tn = it.tn || "le Père Noël"; o.cv = it.cv || COULS[0]; o.hide = it.hide || 5;
       if (r.step == "q") { o.go = it.go; o.feints = it.feints; o.calm = it.calm || 0; }
       else { o.gain = r.gains[s.pid] || 0; o.taps = Object.entries(r.taps).map(([pid, t]) => ({ name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, ms: t.ms || null, early: !!t.early, pts: r.gains[pid] || 0 })).sort((x, y) => (x.early - y.early) || (x.ms - y.ms)); }
     }

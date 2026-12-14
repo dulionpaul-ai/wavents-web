@@ -150,7 +150,7 @@ const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
 const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',visages:'Visages mélangés',verite:'Vrai ou pas ?',bonus:'Question bonus'};
-const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Feu vert, Père Noël ou chrono caché : lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',visages:'Deux visages de la famille ont été mélangés : coche les 2 personnes !',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
+const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Couleur, personnage ou chrono caché : ça change à chaque fois, lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',visages:'Deux visages de la famille ont été mélangés : coche les 2 personnes !',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -469,18 +469,20 @@ let RX={n:null,phase:'wait',timers:[],goAt:0,done:false};
 function rxClear(){RX.timers.forEach(t=>t&&t.iv?clearInterval(t.iv):clearTimeout(t));RX.timers=[];const e=document.getElementById('rx');if(e)e.remove()}
 function rxPaint(){
  let e=document.getElementById('rx');if(!e){e=document.createElement('div');e.id='rx';e.setAttribute('role','button');document.body.appendChild(e);e.addEventListener('pointerdown',rxTap)}
+ e.style.color='';
  if(RX.rk=='chrono'){
   if(RX.result){e.style.background='#0f4d2a';e.innerHTML=`<div class="w">${(RX.result.ms/1000).toFixed(2).replace('.',',')} s</div><p>d'écart avec le zéro. En attente des autres…</p>`;return}
   const el=performance.now()-RX.t0,left=(RX.go-el)/1000;e.style.background='#1b2a6b';
-  if(el<RX.calm){e.innerHTML=`<div class="w">PRÉPARE-TOI…</div><p>Un chrono va partir de 10. Touche quand il arrive à 0 !</p>`;return}
-  e.innerHTML=left>5?`<div class="w" style="font-size:clamp(90px,30vw,160px)">${Math.ceil(left)}</div><p>Touche quand le chrono arrive à 0 !</p>`:`<div class="w" style="font-size:clamp(90px,30vw,160px)">?</div><p>Le chrono est caché… touche à 0 !</p>`;return}
+  if(el<RX.calm){e.innerHTML=`<div class="w">PRÉPARE-TOI…</div><p>Un chrono va partir de ${Math.round(RX.go/1000-RX.calm/1000)}. Touche quand il arrive à 0 !</p>`;return}
+  e.innerHTML=left>RX.hide?`<div class="w" style="font-size:clamp(90px,30vw,160px)">${Math.ceil(left)}</div><p>Touche quand le chrono arrive à 0 !</p>`:`<div class="w" style="font-size:clamp(90px,30vw,160px)">?</div><p>Le chrono est caché… touche à 0 !</p>`;return}
  if(RX.rk=='noel'){
-  if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">RATÉ !</div><p>Ce n\'était pas le Père Noël. −150 points</p>':`<div class="w">${RX.result.ms} ms</div><p>En attente des autres…</p>`;return}
-  e.style.background='#14532d';if(RX.phase=='calm'){e.innerHTML=`<div class="w">PRÉPARE-TOI…</div><p>Touche seulement quand le Père Noël apparaît !</p>`;return}const big=x=>`<div style="font-size:clamp(110px,38vw,200px);line-height:1">${x}</div>`;
-  e.innerHTML=RX.phase=='go'?big('🎅'):RX.phase=='emo'?big(RX.e):`<div class="w">ATTENDS…</div><p>Touche seulement quand le Père Noël apparaît !</p>`;return}
- const P={calm:['#3a2a5a','PRÉPARE-TOI…','Touche dès que l\'écran devient vert.'],wait:['#c81e3c','ATTENDS…','Touche dès que l\'écran devient vert.'],jaune:['#ffc928','ATTENDS…',''],bleu:['#1e6ee8','ATTENDS…',''],texte:['#c81e3c','<span style="color:#38d97a">VERT !</span>',''],touche:['#c81e3c','TOUCHE !',''],go:['#1fbf5f','TOUCHE !','']};
+  if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">RATÉ !</div><p>Ce n\'était pas '+RX.tn+'. −150 points</p>':`<div class="w">${RX.result.ms} ms</div><p>En attente des autres…</p>`;return}
+  e.style.background='#14532d';if(RX.phase=='calm'){e.innerHTML=`<div class="w">PRÉPARE-TOI…</div><p>Touche seulement quand ${RX.tn} apparaît !</p><div style="font-size:90px;line-height:1.1">${RX.tg}</div>`;return}const big=x=>`<div style="font-size:clamp(110px,38vw,200px);line-height:1">${x}</div>`;
+  e.innerHTML=RX.phase=='go'?big(RX.tg):RX.phase=='emo'?big(RX.e):`<div class="w">ATTENDS…</div><p>Touche seulement quand ${RX.tn} apparaît !</p>`;return}
+ const cv=RX.cv,cn=cv.n.toLowerCase(),dark=c=>/^#(ffc928|ff6fd8|ffffff|7ee0ff|1fbf5f|ff8a2b)$/i.test(c||'');
+ const P={calm:['#3a2a5a','PRÉPARE-TOI…',`Touche dès que l'écran devient ${cn}.`],wait:[cv.w,'ATTENDS…',`Touche dès que l'écran devient ${cn}.`],col:[RX.fc||'#ffc928','ATTENDS…',''],texte:[cv.w,`<span style="color:${cv.go}">${cv.n} !</span>`,''],touche:[cv.w,'TOUCHE !',''],go:[cv.go,'TOUCHE !','']};
  if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">TROP TÔT !</div><p>−150 points</p>':`<div class="w">${RX.result.ms} ms</div><p>En attente des autres…</p>`;return}
- const [bg,w,t]=P[RX.phase];e.style.background=bg;e.innerHTML=`<div class="w">${w}</div>${t?`<p>${t}</p>`:''}`;
+ const [bg,w,t]=P[RX.phase]||P.wait;e.style.background=bg;e.style.color=dark(bg)?'#160f3d':'';e.innerHTML=`<div class="w">${w}</div>${t?`<p>${t}</p>`:''}`;
 }
 function rxTap(ev){
  ev.preventDefault();if(RX.result||!S||!S.r||S.r.type!='reflexe'||S.r.step!='q')return;
@@ -492,13 +494,13 @@ function rxTap(ev){
 }
 function reflexe(r,me){
  if(r.step=='q'){
-  if(RX.n!==r.n){rxClear();RX={n:r.n,rk:r.rk||'vert',go:r.go,calm:r.calm||0,phase:(r.calm||0)>0?'calm':'wait',timers:[],goAt:0,result:r.mine?(r.mine.early?{early:1}:{ms:r.mine.ms}):null};
+  if(RX.n!==r.n){rxClear();RX={n:r.n,rk:r.rk||'vert',go:r.go,tg:r.tg||'🎅',tn:r.tn||'le Père Noël',cv:r.cv||{n:'VERT',go:'#1fbf5f',w:'#c81e3c'},hide:r.hide||5,calm:r.calm||0,phase:(r.calm||0)>0?'calm':'wait',timers:[],goAt:0,result:r.mine?(r.mine.early?{early:1}:{ms:r.mine.ms}):null};
    const base=Math.max(0,(r.go+2500)-r.left); // temps déjà écoulé si on arrive en cours de route
    RX.t0=performance.now()-base;
    if(RX.phase=='calm')RX.timers.push(setTimeout(()=>{if(RX.phase=='calm'){RX.phase='wait';rxPaint()}},Math.max(0,RX.calm-base)));
    if(RX.rk=='chrono'){const iv=setInterval(()=>{if(RX.rk=='chrono'&&!RX.result)rxPaint()},100);RX.timers.push({iv})}
    else if(RX.rk=='noel'){for(const f of r.feints){if(f.at<base)continue;RX.timers.push(setTimeout(()=>{if(RX.phase!='go'){RX.phase='emo';RX.e=f.e;rxPaint();RX.timers.push(setTimeout(()=>{if(RX.phase=='emo'&&RX.e==f.e){RX.phase='wait';rxPaint()}},600))}},f.at-base))}}
-   else for(const f of r.feints){if(f.at<base)continue;RX.timers.push(setTimeout(()=>{if(RX.phase!='go'){RX.phase=f.k;rxPaint();RX.timers.push(setTimeout(()=>{if(RX.phase==f.k){RX.phase='wait';rxPaint()}},f.k=='texte'||f.k=='touche'?750:450))}},f.at-base))}
+   else for(const f of r.feints){if(f.at<base)continue;RX.timers.push(setTimeout(()=>{if(RX.phase!='go'){RX.phase=f.k;RX.fc=f.c;rxPaint();RX.timers.push(setTimeout(()=>{if(RX.phase==f.k){RX.phase='wait';rxPaint()}},f.k=='texte'||f.k=='touche'?750:500))}},f.at-base))}
    RX.timers.push(setTimeout(()=>{RX.phase='go';RX.goAt=performance.now();rxPaint()},Math.max(0,r.go-base)));
   }
   rxPaint();
