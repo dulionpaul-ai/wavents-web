@@ -382,7 +382,7 @@ function karaGraph(){if(KG)return KG;if(!AC||AC.state!='running')return null;try
 function karaMode(on){if(AC&&AC.state=='suspended')AC.resume();const k=on?karaGraph():KG;if(k){k.gk.gain.value=on?1.3:0;k.gn.gain.value=on?0:1}}let AUok=false,AUsrc=null,auT=null,OFF=null;const OFFS=[];
 const SIL='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 function auUnlock(){if(AUok)return;const keep=AUsrc;AU.muted=true;if(!keep)AU.src=SIL;const p=AU.play();if(p&&p.then)p.then(()=>{if(!keep){AU.pause()}AU.muted=false;AUok=true;if(S)render(S)}).catch(()=>{AU.muted=false})}
-document.addEventListener('click',auUnlock,true);document.addEventListener('touchend',auUnlock,{capture:true,passive:true});
+document.addEventListener('click',()=>{unlock();auUnlock()},true);document.addEventListener('touchend',()=>{unlock();auUnlock()},{capture:true,passive:true});
 window.AUdbg=()=>[AUsrc?AUsrc.slice(-12):null,AU.paused,+AU.currentTime.toFixed(2),OFF,S&&S.sonTous,S&&S.r&&S.r.kara,KG?KG.gk.gain.value:null,AC&&AC.state];
 function stopAudio(){clearTimeout(auT);if(AUsrc){try{AU.pause()}catch(e){}AUsrc=null}}
 function syncAudio(){
@@ -484,6 +484,7 @@ function rafale(r,me){
 
 let RX={n:null,phase:'wait',timers:[],goAt:0,done:false};
 function rxClear(){RX.timers.forEach(t=>t&&t.iv?clearInterval(t.iv):clearTimeout(t));RX.timers=[];const e=document.getElementById('rx');if(e)e.remove()}
+const sec=ms=>(ms/1000).toFixed(2).replace('.',',')+'\u00a0s';
 function rxPaint(){
  let e=document.getElementById('rx');if(!e){e=document.createElement('div');e.id='rx';e.setAttribute('role','button');document.body.appendChild(e);e.addEventListener('pointerdown',rxTap)}
  e.style.color='';
@@ -493,12 +494,12 @@ function rxPaint(){
   if(el<RX.calm){e.innerHTML=`<div class="w">PRÉPARE-TOI…</div><p>Un chrono va partir de ${Math.round(RX.go/1000-RX.calm/1000)}. Touche quand il arrive à 0 !</p>`;return}
   e.innerHTML=left>RX.hide?`<div class="w" style="font-size:clamp(90px,30vw,160px)">${Math.ceil(left)}</div><p>Touche quand le chrono arrive à 0 !</p>`:`<div class="w" style="font-size:clamp(90px,30vw,160px)">?</div><p>Le chrono est caché… touche à 0 !</p>`;return}
  if(RX.rk=='noel'){
-  if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">RATÉ !</div><p>Ce n\'était pas '+RX.tn+'. −150 points</p>':`<div class="w">${RX.result.ms} ms</div><p>En attente des autres…</p>`;return}
+  if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">RATÉ !</div><p>Ce n\'était pas '+RX.tn+'. −150 points</p>':`<div class="w">${sec(RX.result.ms)}</div><p>En attente des autres…</p>`;return}
   e.style.background='#14532d';if(RX.phase=='calm'){e.innerHTML=`<div class="w">PRÉPARE-TOI…</div><p>Touche seulement quand ${RX.tn} apparaît !</p><div style="font-size:90px;line-height:1.1">${RX.tg}</div>`;return}const big=x=>`<div style="font-size:clamp(110px,38vw,200px);line-height:1">${x}</div>`;
   e.innerHTML=RX.phase=='go'?big(RX.tg):RX.phase=='emo'?big(RX.e):`<div class="w">ATTENDS…</div><p>Touche seulement quand ${RX.tn} apparaît !</p>`;return}
  const cv=RX.cv,cn=cv.n.toLowerCase(),dark=c=>/^#(ffc928|ff6fd8|ffffff|7ee0ff|1fbf5f|ff8a2b)$/i.test(c||'');
  const P={calm:['#3a2a5a','PRÉPARE-TOI…',`Touche dès que l'écran devient ${cn}.`],wait:[cv.w,'ATTENDS…',`Touche dès que l'écran devient ${cn}.`],col:[RX.fc||'#ffc928','ATTENDS…',''],texte:[cv.w,`<span style="color:${cv.go}">${cv.n} !</span>`,''],touche:[cv.w,'TOUCHE !',''],go:[cv.go,'TOUCHE !','']};
- if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">TROP TÔT !</div><p>−150 points</p>':`<div class="w">${RX.result.ms} ms</div><p>En attente des autres…</p>`;return}
+ if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">TROP TÔT !</div><p>−150 points</p>':`<div class="w">${sec(RX.result.ms)}</div><p>En attente des autres…</p>`;return}
  const [bg,w,t]=P[RX.phase]||P.wait;e.style.background=bg;e.style.color=dark(bg)?'#160f3d':'';e.innerHTML=`<div class="w">${w}</div>${t?`<p>${t}</p>`:''}`;
 }
 function rxTap(ev){
@@ -527,7 +528,7 @@ function reflexe(r,me){
  rxClear();RX.n=null;
  app.innerHTML=`<div class="hud"><span class="pill">Réflexe · ${r.n}/${r.of}</span></div>
  ${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:r.mine&&r.mine.early?'<div class="ti" style="font-size:32px;color:var(--r);text-align:center">RATÉ ! −150</div>':''}
- <div class="panel">${r.taps.map((t,k)=>`<div class="rank ${t.name==meP().name?'me':''}">${av(t.col)}<span>${t.early?'':(k+1)+'. '}${esc(t.name)}</span><span class="sc">${t.early?'trop tôt':r.rk=='chrono'?(t.ms/1000).toFixed(2).replace('.',',')+' s d\'écart':t.ms+' ms'}${t.pts?' · +'+t.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a touché…</p>'}</div>`;
+ <div class="panel">${r.taps.map((t,k)=>`<div class="rank ${t.name==meP().name?'me':''}">${av(t.col)}<span>${t.early?'':(k+1)+'. '}${esc(t.name)}</span><span class="sc">${t.early?'trop tôt':r.rk=='chrono'?(t.ms/1000).toFixed(2).replace('.',',')+' s d\'écart':sec(t.ms)}${t.pts?' · +'+t.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a touché…</p>'}</div>`;
 }
 
 function draw(r,me,prev){
