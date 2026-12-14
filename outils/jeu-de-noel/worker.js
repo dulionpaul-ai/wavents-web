@@ -695,7 +695,7 @@ const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, refl
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
-const MIXN = { visages: 4, quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
+const MIXN = { quiest: 4, visages: 4, quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
 const GAMES = ["quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 80; // couleur (0-7) + 8 × figurine (0-9)
@@ -767,6 +767,25 @@ export class Soiree {
     }
     return out;
   }
+  // « Qui est-ce ? » : une photo de la famille qui se dévoile, ou des indices tirés des dates de naissance
+  qeItems(count) {
+    const g = this.g, P = (g.faces || {}).photos || {}, pn = Object.keys(P).sort((p, q) => p.localeCompare(q, "fr"));
+    const B = Object.entries(g.births || {}).filter(([, b]) => b && b.m && b.d), bn = B.map(([n]) => n).sort((p, q) => p.localeCompare(q, "fr"));
+    const nB = B.length >= 4 ? Math.floor(count / 2) : 0, nP = pn.length >= 4 ? count - nB : 0;
+    const take = (key, pool, n) => { let used = (g.used[key] = g.used[key] || []); let free = pool.filter((x) => !used.includes(x)); if (free.length < n) { used.length = 0; free = pool.slice(); } const out = shuffle(free).slice(0, n); used.push(...out); return out; };
+    const nrm = (s) => String(s).normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
+    const photoOf = (n) => { const k = pn.find((p) => nrm(p) == nrm(n)) || pn.find((p) => nrm(p).startsWith(nrm(n)) || nrm(n).startsWith(nrm(p))); return k ? P[k] : null; };
+    const ph = take("qeP", pn, nP).map((n) => ({ k: "qe", qe: "photo", q: "Qui est-ce ?", img: P[n], fx: 30 + Math.floor(Math.random() * 40), fy: 30 + Math.floor(Math.random() * 30), choices: pn, ok: pn.indexOf(n), who: n }));
+    const SAISON = (m) => (m == 12 || m <= 2 ? "en hiver" : m <= 5 ? "au printemps" : m <= 8 ? "en été" : "en automne");
+    const ind = take("qeB", bn, nB).map((n) => {
+      const b = g.births[n], letters = (n.match(/[A-Za-zÀ-ÿ]/g) || []).length, clues = [];
+      if (b.y) clues.push("Né·e dans les années " + (b.y < 2000 ? String(b.y).slice(2, 3) + "0" : b.y - (b.y % 10))); else clues.push("Né·e " + SAISON(b.m));
+      clues.push("Signe : " + signe(b.d, b.m), "Né·e en " + MOIS[b.m - 1], "Son prénom a " + letters + " lettres", "Son prénom commence par " + n.trim()[0].toUpperCase());
+      return { k: "qe", qe: "ind", q: "Qui est-ce ?", clues, choices: bn, ok: bn.indexOf(n), who: n, pimg: photoOf(n), date: b.d + (b.d == 1 ? "er" : "") + " " + MOIS[b.m - 1] + (b.y ? " " + b.y : "") };
+    });
+    const out = []; while (ph.length || ind.length) { if (ph.length) out.push(ph.shift()); if (ind.length) out.push(ind.shift()); }
+    return out;
+  }
   online() { const o = new Set(); for (const s of this.socks.values()) if (s.pid && this.g.players[s.pid]) o.add(s.pid); return o; }
   send(s, m) { try { s.ws.send(JSON.stringify(m)); } catch (e) { } }
   // Tirage qui mélange les publics : une question de chaque groupe à tour de rôle (sans répétition dans la soirée)
@@ -809,7 +828,7 @@ export class Soiree {
     if (m.t == "guests" && s.anim && Array.isArray(m.list)) {
       const seen = new Set();
       const clean = (L) => (Array.isArray(L) ? L : []).map((x) => String(x || "").trim().replace(/\s+/g, " ").slice(0, 16)).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 60);
-      g.guests = clean(m.list); g.kids = clean(m.kids);
+      g.guests = clean(m.list); g.kids = clean(m.kids); if (Array.isArray(m.absents)) g.absents = clean(m.absents); // absents : réponses possibles, mais pas dans la liste des joueurs
       this.save(); return this.push();
     }
     if (m.t == "births" && s.anim && typeof m.txt == "string") {
@@ -872,12 +891,13 @@ export class Soiree {
     }
     if (!s.anim) return;
     if (m.t == "start" && m.game == "mix") {
-      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []]);
+      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : [], ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : [])]);
       this.clear(); return this.nextInPlaylist();
     }
     if (m.t == "start") g.playlist = [];
     if (m.t == "start" && m.game == "famille") return this.startRound("famille");
     if (m.t == "start" && m.game == "visages") return this.startRound("visages");
+    if (m.t == "start" && m.game == "quiest") return this.startRound("quiest");
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
       if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "who" || (g.bonus || []).length) && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
@@ -908,6 +928,12 @@ export class Soiree {
 
   startRound(type, count) {
     const g = this.g; this.clear(); g.podium = false;
+    if (type == "quiest") {
+      const it = this.qeItems(count || 6); if (!it.length) return;
+      g.last = "quiest";
+      g.round = { type: "rafale", sub: "quiest", list: it, i: 0, step: "intro", ends: 0 };
+      this.save(); return this.push();
+    }
     if (type == "visages") {
       const it = this.visItems(count || 4); if (!it.length) return;
       g.last = "visages";
@@ -915,7 +941,7 @@ export class Soiree {
       this.save(); return this.push();
     }
     if (type == "famille") {
-      const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...Object.values(g.players).map((p) => p.name)]), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
+      const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...(g.absents || []), ...Object.values(g.players).map((p) => p.name)]), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
       g.last = "famille";
       g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: 0 };
       this.save(); return this.push();
@@ -962,7 +988,7 @@ export class Soiree {
     }
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
-    const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
+    const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
     if (r.type == "rafale") r.answers = {};
     if (r.type == "reflexe") r.taps = {};
@@ -1022,7 +1048,7 @@ export class Soiree {
         L.forEach(([pid], k) => { const pts = P[k] || 150; r.gains[pid] = pts; g.players[pid].score += pts; });
       } else if (r.type == "quiz" || r.type == "music" || r.type == "rafale") {
         const ok = r.type == "rafale" ? r.list[r.i].ok : r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.good);
-        const D = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : RT[r.list[r.i].k]) : DUR[r.type];
+        const D = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : DUR[r.type];
         r.gains = {}; r.bonus = {};
         const on = this.online();
         for (const [pid, pl] of Object.entries(g.players)) {
@@ -1035,7 +1061,7 @@ export class Soiree {
           } else if (a && (it0 && it0.k == "multi" ? a.mm && a.mm.join() == it0.oks.join() : a.c == ok)) {
             // Pas de bonus de série. La bonne réponse compte bien plus que la vitesse (600 + 200 max), pour que les plus lents aient leur chance
             const bonus = 0;
-            const pts = Math.round((600 + 200 * Math.max(0, 1 - a.ms / D)) / 10) * 10;
+            const pts = it0 && it0.qe ? Math.round((300 + 700 * Math.max(0, 1 - a.ms / D)) / 10) * 10 : Math.round((600 + 200 * Math.max(0, 1 - a.ms / D)) / 10) * 10; // Qui est-ce : trouver tôt rapporte beaucoup plus
             r.gains[pid] = pts; r.bonus[pid] = bonus; pl.score += pts;
           }
         }
@@ -1083,7 +1109,7 @@ export class Soiree {
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
     const v = { t: "state", now, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
-    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; }
+    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.x2next = (g.playlist || []).length == 1; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
@@ -1125,6 +1151,7 @@ export class Soiree {
     }
     if (r.type == "rafale") {
       const it = r.list[r.i]; o.kind = it.k; o.q = it.q; o.choices = it.choices || null; o.unit = it.unit || ""; if (it.vis) { o.vis = 1; o.img = it.img; if (r.step == "res") o.reveal = it.reveal; }
+      if (it.qe) { o.qe = it.qe; o.img = it.qe == "photo" ? it.img : null; o.fx = it.fx; o.fy = it.fy; o.clues = it.clues || null; if (r.step == "res") { o.who = it.who; o.whoImg = it.qe == "photo" ? it.img : it.pimg || null; o.date = it.date || null; } }
       if (r.step == "res") o.why = EXPL[it.q] || null;
       o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : it.k == "multi" ? a.mm : a.c) : null;
       if (r.step == "res") {

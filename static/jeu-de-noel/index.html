@@ -122,6 +122,8 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
 .kara{background:var(--r);color:#fff;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:8px 10px;margin:4px auto 8px;font-size:22px;max-width:420px;animation:kpulse 1s ease-in-out infinite}@keyframes kpulse{50%{transform:scale(1.05)}}
+.qeph{width:min(72vw,280px);aspect-ratio:1;margin:6px auto 10px;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #0006;background:#222}.qeph img{width:100%;height:100%;object-fit:cover;display:block;animation:qeun 16s linear both}@keyframes qeun{0%{transform:scale(4.5);filter:blur(24px)}50%{filter:blur(9px)}100%{transform:scale(1);filter:blur(0)}}
+.qecl{display:grid;gap:6px;margin:6px 0 12px}.qecl div{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;font-size:18px;font-weight:700;color:rgba(255,255,255,.35)}.qecl div.on{background:rgba(255,201,40,.16);color:#fff}
 .x2{background:var(--y);color:#3a2300;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:4px 10px;margin:6px auto 4px;font-size:16px;letter-spacing:.5px;max-width:420px}
 </style>
 </head>
@@ -151,8 +153,8 @@ if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
-const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',visages:'Visages mélangés',verite:'Vrai ou pas ?',bonus:'Question bonus'};
-const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Trouvez qui chante ! Et parfois, version sans paroles : trouvez le titre.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Couleur, personnage ou chrono caché : ça change à chaque fois, lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',visages:'Deux visages de la famille ont été mélangés : coche les 2 personnes !',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',visages:'Visages mélangés',quiest:'Qui est-ce ?',verite:'Vrai ou pas ?',bonus:'Question bonus'};
+const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Trouvez qui chante ! Et parfois, version sans paroles : trouvez le titre.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Couleur, personnage ou chrono caché : ça change à chaque fois, lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',visages:'Deux visages de la famille ont été mélangés : coche les 2 personnes !',quiest:'Une photo floue qui se dévoile, ou des indices un par un : trouve vite qui c\'est !',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -290,7 +292,7 @@ function render(prev){
  const me=meP();
  if(!me){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
- if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}endAt=Date.now()+r.left}else render.k=null;
+ if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}if(r._e==null)r._e=Date.now()+r.left;endAt=r._e}else render.k=null;
  syncAudio();
  drawEl.hidden=!(r&&r.type=='draw'&&r.step!='intro');
  if(!(r&&r.type=='reflexe'&&r.step=='q')){rxClear();RX.n=null}
@@ -341,8 +343,8 @@ function burstTxt(type){
  return out;
 }
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="64" fill="#ffc928"/>${burstTxt(r.type)}</svg>
- <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${/^(quiz|music|rafale|visages|famille)$/.test(r.type)?'<p class="speed">⚡ Plus tu réponds vite, plus ça rapporte !</p>':''}${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',quiest:'#ff6fd8',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="64" fill="#ffc928"/>${burstTxt(r.type)}</svg>
+ <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${/^(quiz|music|rafale|visages|famille|quiest)$/.test(r.type)?'<p class="speed">⚡ Plus tu réponds vite, plus ça rapporte !</p>':''}${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
 }
 
 function who(r,me){
@@ -431,11 +433,11 @@ function quiz(r,me){
  ${res?'':`<p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
 }
 
-let MQ=null,MS=[];
+let MQ=null,MS=[],QT=null;
 const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 function rafale(r,me){
  const res=r.step=='res',ans=r.mine!=null,me2=meP();
- const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
+ const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':r.sub=='quiest'?'Qui est-ce ?':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis||r.qe?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
  if(r.kind=='proche'){
   if(!res){
    const key='px'+r.n;
@@ -446,6 +448,20 @@ function rafale(r,me){
    app.innerHTML=top+`<div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q)}</div><div class="big" style="color:var(--y)">${fmt(r.ans)} ${esc(r.unit)}</div>
    ${r.gain?`<div class="pts" style="color:var(--g);font-size:48px">+${fmt(r.gain)}</div>`:''}
    <div class="panel">${r.prox.map((x,k)=>`<div class="rank">${av(x.col)}<span>${k+1}. ${esc(x.name)} : ${fmt(x.v)}</span><span class="sc">${x.pts?'+'+x.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a répondu…</p>'}</div>`;
+  }
+  return;
+ }
+ if(r.qe){ // Qui est-ce ? : photo qui se dévoile, ou indices un par un
+  clearTimeout(QT);
+  if(!res){
+   const el=Math.max(0,20-(endAt-Date.now())/1000),done=r.mine!=null;
+   let head;
+   if(r.qe=='photo')head=`<div class="qeph"><img src="${IMG(r.img)}" alt="Photo mystère" style="transform-origin:${r.fx}% ${r.fy}%;animation-delay:-${el.toFixed(2)}s"></div>`;
+   else{const n=Math.min(r.clues.length,1+Math.floor(el/4));head=`<div class="qecl">${r.clues.map((c,k)=>k<n?`<div class="on">${k+1}. ${esc(c)}</div>`:`<div>${k+1}. …</div>`).join('')}</div>`;if(n<r.clues.length)QT=setTimeout(()=>{if(S&&S.r===r)render(S)},Math.max(50,(n*4-el)*1000+30))}
+   app.innerHTML=top+head+(done?`<p class="soft">Réponse envoyée : <b>${esc(r.choices[r.mine])}</b>. ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<p class="soft" style="margin:0 0 8px">Touche le bon prénom (une seule réponse !)</p><div class="g3n">${r.choices.map((c,i)=>`<button class="b K" data-ans="${i}">${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`);
+  } else {
+   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:4px 0">${r.gain?`<div class="ti" style="font-size:28px;color:var(--g)">BRAVO !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:28px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
+   ${r.whoImg?`<img class="mix" style="width:min(50vw,200px)" src="${IMG(r.whoImg)}" alt="">`:''}<div class="big" style="font-size:30px;color:var(--y);margin:0">C'était ${esc(r.who)} !</div>${r.date?`<p class="soft" style="margin:4px 0 0">Né·e le ${esc(r.date)}</p>`:''}</div><div class="panel">${ranking(3,'q')}</div>`;
   }
   return;
  }
@@ -587,7 +603,7 @@ function renderHost(){
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
   ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille tout court</button>':''}
-  ${S.visN?'<button class="b G wide" data-h="start" data-g="visages">Visages mélangés</button>':''}
+  ${S.visN?'<button class="b G wide" data-h="start" data-g="visages">Visages mélangés</button>':''}${S.qeN?'<button class="b P wide" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
 `;
  }
