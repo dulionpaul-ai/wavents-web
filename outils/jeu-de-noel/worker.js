@@ -678,7 +678,7 @@ function famItems(births, perso, names, present) {
   const cs = {}; P.forEach((p) => (cs[p.sg] = (cs[p.sg] || 0) + 1));
   const top = uniqueMax(cs);
   if (top) add("signe_top", { k: "fam", why: `${cs[top]} personnes sont ${top}.`, q: "Quel est le signe le plus représenté dans la famille ?", ...pick4(top, [...new Set(SIGNES.map((x) => x[0]))]) });
-  const sgx = shuffle(Object.keys(cs))[0]; add("signe_nb", { k: "proche", why: P.filter((x) => x.sg == sgx).map((x) => x.name).join(", ") + ".", q: `Combien de ${sgx} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
+  const sgx = shuffle(Object.keys(cs))[0]; add("signe_nb", { k: "proche", why: P.filter((x) => x.sg == sgx).map((x) => x.name).join(", ") + ".", q: `Combien de ${/[sx]$/.test(sgx) ? sgx : sgx + "s"} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
   // Mois le plus fêté, anniversaire le plus près de Noël
   const cm = {}; P.forEach((p) => (cm[MOIS[p.m - 1]] = (cm[MOIS[p.m - 1]] || 0) + 1));
   const tm = uniqueMax(cm); if (tm) add("mois_top", { k: "fam", why: `${cm[tm]} anniversaires en ${tm}.`, q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...pick4(tm, MOIS) });
