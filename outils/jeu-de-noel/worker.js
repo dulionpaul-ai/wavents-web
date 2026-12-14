@@ -658,7 +658,14 @@ const STARS = [
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
 // Fêtes des prénoms (calendrier français), seulement les prénoms sûrs ; les surnoms sans saint sont ignorés
 const SAINTS = { astrid: [27, 11, "la Sainte-Astrid"], camille: [14, 7, "la Sainte-Camille"], charlotte: [17, 7, "la Sainte-Charlotte"], elisabeth: [17, 11, "la Sainte-Élisabeth"], margaux: [16, 11, "la Sainte-Margaux (Marguerite)"], mathilde: [14, 3, "la Sainte-Mathilde"], baptiste: [24, 6, "la Saint-Jean-Baptiste"], erwann: [19, 5, "la Saint-Yves (Erwann)"], james: [25, 7, "la Saint-Jacques (James)"], leon: [10, 11, "la Saint-Léon"], louis: [25, 8, "la Saint-Louis"], patrice: [17, 3, "la Saint-Patrice"], paul: [29, 6, "la Saint-Paul"], clem: [23, 11, "la Saint-Clément"], phil: [3, 5, "la Saint-Philippe"], mamie: [12, 12, "la Sainte-Chantal (Mamie)"], papy: [11, 12, "la Saint-Daniel (Papy)"], val: [28, 4, "la Sainte-Valérie (Val)"], guigui: [10, 1, "la Saint-Guillaume (Guigui)"], aloyse: [21, 6, "la Saint-Aloïs (Aloyse)"], adriane: [8, 9, "la Sainte-Adrienne (Adriane)"] };
-function famItems(births, perso, names, present) {
+// « Famille tout court » : toutes les questions commencent par « Dans la famille, … »
+function famQ(q) {
+  if (/^dans la famille/i.test(q)) return q;
+  q = q.replace(/^Qui dans la famille /, "Qui ").replace(/ dans la famille(?= ?\?)/, "").replace(/^Combien de (.+?) y a-t-il \?/, "Combien y a-t-il de $1 ?");
+  return "Dans la famille, " + (/^[A-ZÀ-Ý][a-zà-ÿ]/.test(q) && /^(Qui|Quel|Quelle|Combien|De|En|Selon|Est|Où|Comment|Pourquoi|Plus)\b/.test(q) ? q[0].toLowerCase() + q.slice(1) : q);
+}
+function famItems(...a) { return famItems0(...a).map((x) => ({ ...x, q: famQ(x.q) })); }
+function famItems0(births, perso, names, present) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
   const out0 = [];
   // Questions perso écrites par l'animateur (« Qui ronfle le plus fort ? = Clem « Caribou » »), 4 prénoms au choix
@@ -693,7 +700,7 @@ function famItems(births, perso, names, present) {
   const cs = {}; P.forEach((p) => (cs[p.sg] = (cs[p.sg] || 0) + 1));
   const top = uniqueMax(cs);
   if (top) add("signe_top", { k: "fam", why: `${cs[top]} personnes sont ${top}.`, q: "Quel est le signe le plus représenté dans la famille ?", ...pick4(top, [...new Set(SIGNES.map((x) => x[0]))]) });
-  const sgx = shuffle(Object.keys(cs))[0]; add("signe_nb", { k: "proche", why: P.filter((x) => x.sg == sgx).map((x) => x.name).join(", ") + ".", q: `Combien de ${/[sx]$/.test(sgx) ? sgx : sgx + "s"} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
+  const sgx = shuffle(Object.keys(cs))[0]; add("signe_nb", { k: "proche", why: P.filter((x) => x.sg == sgx).map((x) => x.name).join(", ") + ".", q: `Combien de ${/[sx]$/.test(sgx) ? sgx : /eau$/.test(sgx) ? sgx + "x" : sgx + "s"} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
   // Mois le plus fêté, anniversaire le plus près de Noël
   const cm = {}; P.forEach((p) => (cm[MOIS[p.m - 1]] = (cm[MOIS[p.m - 1]] || 0) + 1));
   const tm = uniqueMax(cm); if (tm) add("mois_top", { k: "fam", why: `${cm[tm]} anniversaires en ${tm}.`, q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...pick4(tm, MOIS) });
@@ -730,7 +737,7 @@ function famItems(births, perso, names, present) {
     }
     // « Qui est le plus âgé : X ou Y ? » retirée à la demande de Paul (14/12)
     const p = shuffle(Y)[0]; add("age", { k: "proche", why: nd(p) + ".", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
-    const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
+    const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né·e ${q.name} ?`, ans: q.y, unit: "" });
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
     // Plus difficile : 4 personnes d'âges voisins, jamais le bébé de la famille (trop évident)
     const i0 = yg.length >= 6 ? 1 + Math.floor(Math.random() * (yg.length - 5)) : 0, grp4 = yg.slice(i0, i0 + 4), ch4 = shuffle(grp4.map((x) => x.name));
