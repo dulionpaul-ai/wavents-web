@@ -91,14 +91,16 @@ button.av:active svg{transform:scale(.92)}
 .pal button{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
 .pal button.on{border-color:#fff;transform:scale(1.12)}
 .pal .tool{width:48px;border-radius:14px;padding:0;font-size:24px;background:rgba(255,255,255,.13);border:0}
-.feed{min-height:4.4em;font-size:16px;line-height:1.3;color:#fff;margin-top:6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}.feed>span{background:rgba(255,255,255,.12);border-radius:99px;padding:2px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.feed b{color:var(--g)}.feed em{color:var(--y);font-style:normal;font-weight:700}
+.feed3{min-height:3.9em;margin:4px 0 2px;text-align:center;font-size:16px;line-height:1.3}.feed3 div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.feed3 strong{font-weight:700}.feed3 b{color:var(--g)}.feed3 em{color:var(--y);font-style:normal;font-weight:700}
+
 form.g{display:flex;gap:8px;margin-top:8px}
 form.g .b{width:auto;flex:none;padding:0 18px}
 #host{position:fixed;left:0;right:0;bottom:0;background:#0d0930ee;border-top:2px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
 #host .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #host .b{font-size:17px;min-height:56px;padding:9px 8px}
 #host .wide{grid-column:1/-1}
+#host .hmain{font-size:21px;min-height:64px}
+#host .hsmall{display:flex;gap:8px;justify-content:center}#host .hsmall button{flex:1;background:none;border:1.5px solid var(--line);color:var(--soft);border-radius:12px;padding:7px 6px;font:700 14px Fredoka,sans-serif}
 #hgrip{display:block;margin:-6px auto 8px;background:none;border:0;color:var(--soft);font:700 14px Fredoka,sans-serif;padding:2px 30px;cursor:pointer}
 #hgrip i{display:block;width:54px;height:5px;border-radius:3px;background:var(--soft);margin:0 auto 3px;opacity:.7}
 #host.mini .in>*:not([data-h=next]){display:none}#host.mini .in{grid-template-columns:1fr}
@@ -154,7 +156,6 @@ body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70
   <canvas id="cv" width="600" height="600" aria-label="Dessin"></canvas>
   <div class="pal" id="pal" hidden></div>
   <form class="g" id="gform" style="margin-top:10px"><input id="guess" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Écris ta réponse ici" aria-label="Ta réponse"><button class="b Y">OK</button></form>
-  <div class="feed" id="feed" aria-live="polite"></div>
 </section>
 <div id="host" hidden><button type="button" id="hgrip" aria-label="Replier ou ouvrir les commandes"><i></i><span></span></button><div class="in" id="hostIn"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -646,20 +647,20 @@ function draw(r,me,prev){
  const mine=r.drawer==S.me,res=r.step=='res';
  const newTurn=!prev||!prev.r||prev.r.type!='draw'||prev.r.n!=r.n;
  const top=`<div class="hud"><span class="pill">Dessin · ${r.n}/${r.of}</span>${!res?ring('#38d97a'):''}</div>`;
+ const FL=`<div class="feed3">${(r.feed||[]).slice(-3).map(f=>`<div>${f.ok?`<b>${esc(f.n)} a trouvé !</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`<strong>${esc(f.n)}</strong> : ${esc(f.txt)}`}</div>`).join('')||'<div class="soft">Les réponses s\'afficheront ici</div>'}</div>`;
  if(res){
   app.innerHTML=top+`<p class="soft">Le mot était</p><div class="big" style="color:var(--y)">${esc(r.word.toUpperCase())}</div>
   <div class="panel">${r.finders.length?r.finders.map(f=>`<div class="rank">${av(f.col)}<span>${esc(f.name)}</span><span class="sc">+${f.pts}</span></div>`).join('')+`<div class="rank">${av(r.drawerCol)}<span>${esc(r.drawerName)} (dessin)</span><span class="sc">+${r.drawerPts}</span></div>`:'<p style="margin:0;text-align:center">Personne n\'a trouvé…</p>'}</div>`;
  } else if(mine){
   if(newTurn){buzz([200,100,200]);sfx.intro()}
-  app.innerHTML=top+`<div class="tome">✏️ À TOI DE DESSINER !</div><div style="text-align:center;font-size:17px;font-weight:700;line-height:1.2">Dessine ce mot avec ton doigt (pas de lettres) : <span style="font-family:'Lilita One';font-size:30px;color:var(--y)">${esc(r.word.toUpperCase())}</span></div><p class="soft" style="margin:0;text-align:center">${r.found} sur ${Math.max(0,r.total-1)} ont trouvé</p>`;
+  app.innerHTML=top+`<div class="tome">✏️ À TOI DE DESSINER !</div><div style="text-align:center;font-size:17px;font-weight:700;line-height:1.2">Dessine ce mot avec ton doigt (pas de lettres) : <span style="font-family:'Lilita One';font-size:30px;color:var(--y)">${esc(r.word.toUpperCase())}</span></div>${FL}`;
  } else {
-  app.innerHTML=top+`<p style="margin:0;font-weight:700">C'est <b style="color:var(--y)">${esc(r.drawerName)}</b> qui dessine : devine le mot !</p>
-  ${r.foundMe?`<div class="big" style="font-size:30px;color:var(--g)">TROUVÉ : ${esc(r.word.toUpperCase())}</div>`:`<div class="big" style="font-size:28px;letter-spacing:.14em">${esc(r.hint)}</div>`}`;
+  app.innerHTML=top+`${r.foundMe?`<p style="margin:0;font-weight:700;text-align:center;color:var(--g)">TROUVÉ : <b style="font-family:'Lilita One';font-size:22px">${esc(r.word.toUpperCase())}</b></p>`:`<p style="margin:0;font-weight:700;text-align:center">C'est <b style="color:var(--y)">${esc(r.drawerName)}</b> qui dessine : devine le mot !</p>`}${FL}`;
  }
  document.getElementById('pal').hidden=!(mine&&!res);
  requestAnimationFrame(()=>requestAnimationFrame(fitCv));
  document.getElementById('gform').hidden=mine||res||r.foundMe;
- document.getElementById('feed').innerHTML=(r.feed||[]).slice(-3).map(f=>`<span>${f.ok?`<b>${esc(f.n)} a trouvé ! +${f.pts||''}</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`${esc(f.n)} : « ${esc(f.txt)} »`}</span>`).join('')||'<span style="background:none;color:var(--soft)">Les réponses de tout le monde s\'affichent ici</span>';
+;
  if(prev&&prev.r&&prev.r.type=='draw'&&!prev.r.foundMe&&r.foundMe){sfx.good();confetti(40);buzz([40,60,40])}
  if(prev&&prev.r&&prev.r.feed&&r.feed&&r.feed.length&&prev.r.feed.length!=r.feed.length&&r.feed[r.feed.length-1].ok&&!r.foundMe)sfx.pop();
  if(newTurn)document.getElementById('guess').value='';
@@ -670,7 +671,7 @@ function fitCv(){
  if(drawEl.hidden)return;const cv=document.getElementById('cv');if(!cv)return;
  const W=drawEl.clientWidth-32,vh=window.visualViewport?visualViewport.height:innerHeight;
  const top=cv.getBoundingClientRect().top+scrollY;let below=14+(parseFloat(document.body.style.paddingBottom)||0);
- for(const id of ['pal','gform','feed']){const e=document.getElementById(id);if(e&&!e.hidden)below+=e.offsetHeight+10}
+ for(const id of ['pal','gform']){const e=document.getElementById(id);if(e&&!e.hidden)below+=e.offsetHeight+10}
  const w=Math.max(Math.min(W,vh-top-below),Math.min(W,240));cv.style.width=Math.floor(w)+'px';
 }
 addEventListener('resize',()=>fitCv());if(window.visualViewport)visualViewport.addEventListener('resize',()=>fitCv());
@@ -685,10 +686,15 @@ function renderHost(){
  if(!S.anim){host.hidden=true;document.body.style.paddingBottom='';return}
  host.hidden=false;const r=S.r;host.classList.toggle('mini',!!ls.get('jdn-mini'));document.querySelector('#hgrip span').textContent=ls.get('jdn-mini')?'▲ Ouvrir les commandes':'▼ Replier pour voir l\'écran';
  if(r){
-  const lab=r.step=='fintro'?'Voir les équipes':r.step=='fteams'?'QUESTION 1 !':r.step=='team'?'C\'EST PARTI !':r.step=='fbilan'?'Fin : le podium':r.finale&&r.step=='res'&&r.n>=r.of?'Voir le bilan':r.step=='pause'?(r.next=='finale'?'LA GRANDE FINALE !':'MANCHE SUIVANTE'):r.step=='intro'?'C\'EST PARTI !':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'QUESTION SUIVANTE':r.mixLeft?'Jeu suivant':'Fin de la partie');
-  const mix=r.mixLeft>0||r.type=='pause'||r.finale,fin=r.finale||r.next=='finale';
-  const extra=r.step=='fbilan'?'<button class="b G wide" data-h="tour">Nouveau tour (on garde les scores)</button>':`${fin?'':`<button class="b ${S.teamNext?'V':'K'} wide" data-h="teamq">${S.teamNext?'✔ La prochaine question sera en équipe (toucher : annuler)':'🤝 Question suivante en équipe'}</button>`}${!fin?'<button class="b R wide" data-h="finale">Étape finale</button>':''}`;
-  hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button>${extra}${mix?`${r.finale?'':`<button class="b C" data-h="skip">${r.type=='pause'?'Sauter ce jeu':'Passer au jeu suivant'}</button>`}<button class="b K wide" data-h="stopall">Terminer toute la partie</button>`:'<button class="b K" data-h="stop">Arrêter la manche</button>'}${r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:''}`;
+  const gn=GNAME[r.sub||r.type]||'',mixOn=r.mixLeft>0||r.type=='pause'||r.finale;
+  const lab=r.step=='fintro'?'▶ Voir les équipes':r.step=='fteams'?'▶ Question 1':r.step=='team'?'▶ C\'est parti !':r.step=='fbilan'?'🏆 Fin : le podium':r.finale&&r.step=='res'&&r.n>=r.of?'▶ Voir le bilan':r.step=='pause'?(r.next=='finale'?'▶ Lancer la GRANDE FINALE':'▶ Lancer : '+(GNAME[r.next]||'')):r.step=='intro'?'▶ Commencer : '+gn:r.step=='prep'?(r.audio?'▶ Passer sans le son':'▶ C\'est lancé !'):r.step=='q'?'▶ Voir la réponse':r.n<r.of?`▶ Question suivante (${r.n+1}/${r.of})`:mixOn?'▶ Fin de « '+gn+' » : classement':'▶ Fin de la manche';
+  const fin=r.finale||r.next=='finale';
+  hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
+   +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
+   +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)
+   +(mixOn&&!r.finale?`<button class="b K" data-h="skip">⏭ Sauter ${r.type=='pause'?'« '+esc(GNAME[r.next]||'')+' »':'ce jeu'}</button>`:'')
+   +(r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:'')
+   +`<div class="hsmall wide">${fin?'':'<button data-h="finale">🏁 Étape finale</button>'}<button data-h="${mixOn?'stopall':'stop'}">⏹ Tout arrêter</button></div>`;
  } else {
   hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">Un tour de chaque jeu, au hasard, puis la grande finale. Ou un seul jeu :</p>
   ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
@@ -728,7 +734,7 @@ document.addEventListener('click',e=>{
  else if(h=='teamq')send({t:'teamq'});
  else if(h=='finale'){if(confirm('Lancer la grande finale maintenant ?'))send({t:'finale'})}
  else if(h=='tour')send({t:'tour'});
- else if(h=='stopall'){if(confirm('Terminer toute la partie ? (les scores sont gardés)'))send({t:'stop'})}
+ else if(h=='stopall'||h=='stop'){if(!S.r||confirm('Tout arrêter et revenir au menu ? (les scores sont gardés)'))send({t:'stop'})}
  else if(h=='ose')send({t:'ose',on:!S.ose});
  else if(h=='saveq'){send({t:'bonus',txt:document.getElementById('qtxt').value});b.textContent='Questions enregistrées !'}
  else if(h=='saveb'){send({t:'births',txt:document.getElementById('btxt').value});b.textContent='Anniversaires enregistrés !'}
