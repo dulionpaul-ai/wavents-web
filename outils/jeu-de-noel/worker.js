@@ -685,7 +685,7 @@ const VER = [
 ];
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
-const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 22000, music: 20000, draw: 60000 };
+const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 19000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
@@ -879,6 +879,12 @@ export class Soiree {
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
+    if (m.t == "skip" && r) { // partie mixte : sauter le jeu en cours (ou le prochain, depuis la pause) sans arrêter la partie
+      this.clear(); if (r.type == "pause" && g.playlist) g.playlist.shift();
+      if (g.playlist && g.playlist.length) g.round = { type: "pause", list: [], i: 0, step: "pause", next: g.playlist[0], ends: 0 };
+      else { g.round = null; g.playlist = []; }
+      this.save(); return this.push();
+    }
     if (m.t == "ose") { g.ose = !!m.on; this.save(); return this.push(); }
     if (m.t == "stop") { this.clear(); g.round = null; g.playlist = []; g.podium = false; this.save(); return this.push(); }
     if (m.t == "podium") { this.clear(); g.round = null; g.podium = true; this.save(); return this.push(); }

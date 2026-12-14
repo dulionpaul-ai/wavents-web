@@ -85,11 +85,11 @@ button.av:active svg{transform:scale(.92)}
 .eq.stop i{animation:none;height:14px}
 @media(max-height:700px){.eq{height:40px;transform:scaleY(.5)}}@media(max-height:600px){.eq{height:28px;transform:scaleY(.35)}}
 #draw{max-width:560px;margin:0 auto;padding:0 16px 20px}
-#cv{display:block;width:min(100%,calc((100vh - var(--cvoff,300px)) * .75));width:min(100%,calc((100dvh - var(--cvoff,300px)) * .75));aspect-ratio:3/4;background:#fff;border-radius:18px;touch-action:none;margin:6px auto 0;box-shadow:inset 0 -5px 0 rgba(0,0,0,.1)}
-.pal{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:12px}
-.pal button{width:50px;height:50px;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
+#cv{display:block;width:min(100%,calc(100vh - 300px));aspect-ratio:1;background:#fff;border-radius:18px;touch-action:none;margin:6px auto 0;box-shadow:inset 0 -5px 0 rgba(0,0,0,.1)}
+.pal{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px}
+.pal button{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
 .pal button.on{border-color:#fff;transform:scale(1.12)}
-.pal .tool{width:auto;border-radius:14px;padding:0 16px;font-weight:700;font-size:17px;background:rgba(255,255,255,.13);border:0}
+.pal .tool{width:48px;border-radius:14px;padding:0;font-size:24px;background:rgba(255,255,255,.13);border:0}
 .feed{min-height:2.6em;font-size:16px;line-height:1.3;color:var(--soft);margin-top:6px;text-align:center}
 .feed b{color:var(--g)}.feed em{color:var(--y);font-style:normal;font-weight:700}
 form.g{display:flex;gap:8px;margin-top:8px}
@@ -130,7 +130,7 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 <div id="net" hidden>Connexion…</div>
 <main class="wrap" id="app"><h1>NOËL<br>EN FAMILLE</h1><p class="soft">Chargement…</p></main>
 <section id="draw" hidden>
-  <canvas id="cv" width="600" height="800" aria-label="Dessin"></canvas>
+  <canvas id="cv" width="600" height="600" aria-label="Dessin"></canvas>
   <div class="pal" id="pal" hidden></div>
   <form class="g" id="gform" style="margin-top:10px"><input id="guess" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Écris ta réponse ici" aria-label="Ta réponse"><button class="b Y">OK</button></form>
   <div class="feed" id="feed" aria-live="polite"></div>
@@ -521,13 +521,13 @@ function draw(r,me,prev){
   app.innerHTML=top+`<p class="soft">Le mot était</p><div class="big" style="color:var(--y)">${esc(r.word.toUpperCase())}</div>
   <div class="panel">${r.finders.length?r.finders.map(f=>`<div class="rank">${av(f.col)}<span>${esc(f.name)}</span><span class="sc">+${f.pts}</span></div>`).join('')+`<div class="rank">${av(r.drawerCol)}<span>${esc(r.drawerName)} (dessin)</span><span class="sc">+${r.drawerPts}</span></div>`:'<p style="margin:0;text-align:center">Personne n\'a trouvé…</p>'}</div>`;
  } else if(mine){
-  app.innerHTML=top+`<p class="soft" style="margin:0">À toi de dessiner :</p><div class="big" style="margin:2px 0;color:var(--y)">${esc(r.word.toUpperCase())}</div><p class="soft" style="margin:0">${r.found} sur ${Math.max(0,r.total-1)} ont trouvé</p>`;
+  app.innerHTML=top+`<div style="text-align:center;font-size:18px;font-weight:700;line-height:1.2">Dessine : <span style="font-family:'Lilita One';font-size:30px;color:var(--y)">${esc(r.word.toUpperCase())}</span></div><p class="soft" style="margin:0;text-align:center">${r.found} sur ${Math.max(0,r.total-1)} ont trouvé</p>`;
  } else {
   app.innerHTML=top+`<p class="soft" style="margin:0"><b>${esc(r.drawerName)}</b> dessine…</p>
   ${r.foundMe?`<div class="big" style="font-size:30px;color:var(--g)">TROUVÉ : ${esc(r.word.toUpperCase())}</div>`:`<div class="big" style="font-size:28px;letter-spacing:.14em">${esc(r.hint)}</div>`}`;
  }
  document.getElementById('pal').hidden=!(mine&&!res);
- drawEl.style.setProperty('--cvoff',(mine&&!res?455:res?340:322)+(S.anim?100:0)+'px');
+ requestAnimationFrame(()=>requestAnimationFrame(fitCv));
  document.getElementById('gform').hidden=mine||res||r.foundMe;
  document.getElementById('feed').innerHTML=(r.feed||[]).slice(-2).map(f=>f.ok?`<b>${esc(f.n)} a trouvé ! +${f.pts||''}</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`${esc(f.n)} : ${esc(f.txt)}`).join('<br>');
  if(prev&&prev.r&&prev.r.type=='draw'&&!prev.r.foundMe&&r.foundMe){sfx.good();confetti(40);buzz([40,60,40])}
@@ -535,6 +535,15 @@ function draw(r,me,prev){
  if(newTurn)document.getElementById('guess').value='';
 }
 
+// Taille du dessin calculée sur l'écran réel : le plus grand possible, la réponse (ou les couleurs) restant visibles dessous
+function fitCv(){
+ if(drawEl.hidden)return;const cv=document.getElementById('cv');if(!cv)return;
+ const W=drawEl.clientWidth-32,vh=window.visualViewport?visualViewport.height:innerHeight;
+ const top=cv.getBoundingClientRect().top+scrollY;let below=14+(parseFloat(document.body.style.paddingBottom)||0);
+ for(const id of ['pal','gform','feed']){const e=document.getElementById(id);if(e&&!e.hidden)below+=e.offsetHeight+10}
+ const w=Math.max(Math.min(W,vh-top-below),Math.min(W,240));cv.style.width=Math.floor(w)+'px';
+}
+addEventListener('resize',()=>fitCv());if(window.visualViewport)visualViewport.addEventListener('resize',()=>fitCv());
 function podium(){
  const L=sorted(),t=L.slice(0,3),cl=['Y','C','O'];
  app.innerHTML=`<h1>PODIUM</h1>${t.length?`<div class="pod">${[1,0,2].map(i=>t[i]?`<div class="${cl[i]}" style="height:${[100,72,52][i]}%">${av(t[i].col)}${esc(t[i].name)}<br>${fmt(t[i].score)}</div>`:'').join('')}</div>`:''}
@@ -547,7 +556,8 @@ function renderHost(){
  host.hidden=false;const r=S.r;
  if(r){
   const lab=r.step=='pause'?'MANCHE SUIVANTE':r.step=='intro'?'C\'EST PARTI !':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'QUESTION SUIVANTE':r.mixLeft?'Jeu suivant':'Fin de la partie');
-  hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>${r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:''}`;
+  const mix=r.mixLeft>0||r.type=='pause';
+  hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button>${mix?`<button class="b C" data-h="skip">${r.type=='pause'?'Sauter ce jeu':'Passer au jeu suivant'}</button><button class="b K wide" data-h="stopall">Terminer toute la partie</button>`:'<button class="b K" data-h="stop">Arrêter la manche</button>'}${r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:''}`;
  } else {
   hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">Environ 1 minute de chaque jeu, au hasard. Ou un seul jeu :</p>
   ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
@@ -558,7 +568,7 @@ function renderHost(){
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
 `;
  }
- requestAnimationFrame(()=>{document.body.style.paddingBottom=(host.offsetHeight+12)+'px'});
+ requestAnimationFrame(()=>{document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()});
 }
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
@@ -582,6 +592,8 @@ document.addEventListener('click',e=>{
  const h=b.dataset.h;if(!h)return;
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
+ else if(h=='skip')send({t:'skip'});
+ else if(h=='stopall'){if(confirm('Terminer toute la partie ? (les scores sont gardés)'))send({t:'stop'})}
  else if(h=='ose')send({t:'ose',on:!S.ose});
  else if(h=='saveq'){send({t:'bonus',txt:document.getElementById('qtxt').value});b.textContent='Questions enregistrées !'}
  else if(h=='saveb'){send({t:'births',txt:document.getElementById('btxt').value});b.textContent='Anniversaires enregistrés !'}
@@ -594,11 +606,11 @@ document.addEventListener('toggle',e=>{if(e.target.id=='adm')showAdmin=e.target.
 
 /* ---------- dessin ---------- */
 const cvEl=document.getElementById('cv'),ctx=cvEl.getContext('2d');
-const BG='#ffffff',INKS=['#160f3d','#ff4d6d','#1ec8e8','#38d97a','#ffc928','#ff8a2b','#9b6bff','#8b5a2b'];
+const BG='#ffffff',INKS=['#160f3d','#ff4d6d','#1ec8e8','#38d97a','#ffc928','#8b5a2b'];
 let strokes={},color=INKS[0],cur=null,buf=[];
 const SIZE=6,ERASE=26;
 const pal=document.getElementById('pal');
-pal.innerHTML=INKS.map((c,i)=>`<button type="button" data-c="${c}" style="background:${c}" class="${i?'':'on'}" aria-label="Couleur"></button>`).join('')+`<button type="button" class="tool" data-c="${BG}">Gomme</button><button type="button" class="tool" data-clr>Tout effacer</button>`;
+pal.innerHTML=INKS.map((c,i)=>`<button type="button" data-c="${c}" style="background:${c}" class="${i?'':'on'}" aria-label="Couleur"></button>`).join('')+`<button type="button" class="tool" data-c="${BG}" aria-label="Gomme" title="Gomme">🧽</button><button type="button" class="tool" data-clr aria-label="Tout effacer" title="Tout effacer">🗑️</button>`;
 pal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
  if(b.dataset.c){color=b.dataset.c;for(const x of pal.querySelectorAll('[data-c]'))x.classList.toggle('on',x==b)}
  else if(b.hasAttribute('data-clr')){strokes={};ctxClear();send({t:'clear'})}});
