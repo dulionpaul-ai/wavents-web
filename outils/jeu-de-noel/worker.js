@@ -629,7 +629,7 @@ const EVTS = [
 ];
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
 // Fêtes des prénoms (calendrier français), seulement les prénoms sûrs ; les surnoms sans saint sont ignorés
-const SAINTS = { astrid: [27, 11, "la Sainte-Astrid"], camille: [14, 7, "la Sainte-Camille"], charlotte: [17, 7, "la Sainte-Charlotte"], elisabeth: [17, 11, "la Sainte-Élisabeth"], margaux: [16, 11, "la Sainte-Margaux (Marguerite)"], mathilde: [14, 3, "la Sainte-Mathilde"], baptiste: [24, 6, "la Saint-Jean-Baptiste"], erwann: [19, 5, "la Saint-Yves (Erwann)"], james: [25, 7, "la Saint-Jacques (James)"], leon: [10, 11, "la Saint-Léon"], louis: [25, 8, "la Saint-Louis"], patrice: [17, 3, "la Saint-Patrice"], paul: [29, 6, "la Saint-Paul"], clem: [23, 11, "la Saint-Clément"], phil: [3, 5, "la Saint-Philippe"] };
+const SAINTS = { astrid: [27, 11, "la Sainte-Astrid"], camille: [14, 7, "la Sainte-Camille"], charlotte: [17, 7, "la Sainte-Charlotte"], elisabeth: [17, 11, "la Sainte-Élisabeth"], margaux: [16, 11, "la Sainte-Margaux (Marguerite)"], mathilde: [14, 3, "la Sainte-Mathilde"], baptiste: [24, 6, "la Saint-Jean-Baptiste"], erwann: [19, 5, "la Saint-Yves (Erwann)"], james: [25, 7, "la Saint-Jacques (James)"], leon: [10, 11, "la Saint-Léon"], louis: [25, 8, "la Saint-Louis"], patrice: [17, 3, "la Saint-Patrice"], paul: [29, 6, "la Saint-Paul"], clem: [23, 11, "la Saint-Clément"], phil: [3, 5, "la Saint-Philippe"], mamie: [12, 12, "la Sainte-Chantal (Mamie)"], papy: [11, 12, "la Saint-Daniel (Papy)"], val: [28, 4, "la Sainte-Valérie (Val)"] };
 function famItems(births, perso, names, present) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
   const out0 = [];
