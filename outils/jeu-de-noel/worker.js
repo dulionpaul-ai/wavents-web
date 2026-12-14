@@ -627,33 +627,17 @@ const EVTS = [
   [2026, 2, 6, "de l'ouverture des JO d'hiver de Milan-Cortina", "L'ouverture des JO de Milan-Cortina"],
   [2026, 7, 19, "de la finale de la Coupe du monde 2026", "La finale de la Coupe du monde 2026"],
 ];
-// Événements datés au jour près pour « Qui est né·e le même jour de l'année que … ? » (en plus de EVTS)
-const JOURS_EVT = [
-  [1594, 2, 27, "le sacre d'Henri IV", "Le sacre d'Henri IV"],
-  [1876, 3, 10, "le tout premier coup de téléphone (Graham Bell)", "Le premier coup de téléphone"],
-  [1827, 3, 26, "la mort de Beethoven", "La mort de Beethoven"],
-  [1974, 3, 29, "la découverte de l'armée de terre cuite en Chine", "La découverte de l'armée de terre cuite"],
-  [1973, 4, 8, "la mort de Picasso", "La mort de Picasso"],
-  [1979, 5, 4, "l'arrivée de Margaret Thatcher au pouvoir", "Margaret Thatcher Première ministre"],
-  [1896, 5, 26, "le couronnement du dernier tsar de Russie, Nicolas II", "Le couronnement de Nicolas II"],
-  [1776, 8, 2, "la signature de la déclaration d'indépendance des États-Unis", "La signature de la déclaration d'indépendance américaine"],
-  [1980, 5, 18, "l'éruption du mont Saint Helens", "L'éruption du mont Saint Helens"],
-  [1953, 5, 29, "la première ascension de l'Everest", "La première ascension de l'Everest"],
-  [1934, 6, 9, "la toute première apparition de Donald Duck", "La première apparition de Donald"],
-  [1910, 6, 11, "la naissance du commandant Cousteau", "La naissance de Cousteau"],
-  [1978, 6, 19, "la première BD de Garfield", "La première BD de Garfield"],
-  [1903, 7, 1, "le départ du tout premier Tour de France", "Le premier Tour de France"],
-  [1940, 7, 7, "la naissance de Ringo Starr, le batteur des Beatles", "La naissance de Ringo Starr"],
-  [1974, 8, 7, "la traversée sur un fil entre les tours jumelles de New York (Philippe Petit)", "Philippe Petit sur son fil"],
-  [1880, 8, 14, "la fin de la construction de la cathédrale de Cologne (632 ans de travaux)", "La fin du chantier de la cathédrale de Cologne"],
-  [1839, 8, 19, "l'annonce de l'invention de la photographie", "L'invention de la photographie"],
-  [1822, 9, 7, "l'indépendance du Brésil", "L'indépendance du Brésil"],
-  [2008, 9, 10, "la mise en route du grand accélérateur de particules du CERN", "Le démarrage du LHC"],
-  [1890, 9, 15, "la naissance d'Agatha Christie", "La naissance d'Agatha Christie"],
-  [1781, 10, 19, "la victoire de Yorktown (indépendance américaine)", "La victoire de Yorktown"],
-  [1982, 11, 30, "la sortie de l'album « Thriller » de Michael Jackson", "La sortie de « Thriller »"],
-  [1901, 12, 12, "le premier message radio à travers l'Atlantique (Marconi)", "Le premier message radio transatlantique"],
-  [1937, 12, 21, "la sortie de « Blanche-Neige et les sept nains »", "La sortie de « Blanche-Neige »"],
+// Célébrités pour « Qui dans la famille est né·e le même jour que … ? » (peu importe l'année)
+const STARS = [
+  [1932, 2, 27, "Elizabeth Taylor", 1], [1940, 3, 10, "Chuck Norris"], [1958, 3, 10, "Sharon Stone", 1], [1985, 3, 26, "Keira Knightley", 1],
+  [1957, 3, 29, "Christophe Lambert"], [1991, 3, 29, "N'Golo Kanté"], [1929, 4, 8, "Jacques Brel"], [1929, 5, 4, "Audrey Hepburn", 1],
+  [1920, 5, 18, "le pape Jean-Paul II"], [1964, 5, 26, "Lenny Kravitz"], [1917, 5, 29, "John F. Kennedy"], [1963, 6, 9, "Johnny Depp"],
+  [1981, 6, 9, "Natalie Portman", 1], [1910, 6, 11, "le commandant Cousteau"], [1972, 6, 19, "Jean Dujardin"], [1961, 7, 1, "Lady Di", 1],
+  [1940, 7, 7, "Ringo Starr, le batteur des Beatles"], [1955, 8, 2, "Muriel Robin", 1], [1975, 8, 7, "Charlize Theron", 1], [1966, 8, 14, "Halle Berry", 1],
+  [1963, 8, 14, "Emmanuelle Béart", 1], [1883, 8, 19, "Coco Chanel", 1], [1946, 8, 19, "Bill Clinton"], [1533, 9, 7, "la reine Élisabeth Ire d'Angleterre", 1],
+  [1933, 9, 10, "Karl Lagerfeld"], [1945, 9, 11, "Franz Beckenbauer, la légende du foot allemand"], [1940, 9, 11, "Brian De Palma"],
+  [1984, 9, 15, "le prince Harry"], [1890, 9, 15, "Agatha Christie", 1], [1862, 10, 19, "Auguste Lumière, l'un des inventeurs du cinéma"],
+  [1964, 10, 19, "Agnès Jaoui", 1], [1874, 11, 30, "Winston Churchill"], [1915, 12, 12, "Frank Sinatra"], [1948, 12, 21, "Samuel L. Jackson"], [1937, 12, 21, "Jane Fonda", 1],
 ];
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
 // Fêtes des prénoms (calendrier français), seulement les prénoms sûrs ; les surnoms sans saint sont ignorés
@@ -717,15 +701,14 @@ function famItems(births, perso, names, present) {
       const others = shuffle(near.slice(1, 7)).slice(0, 3).map((x) => x.name), ch = shuffle([p.name, ...others]);
       add("evt_" + e[0] + e[1], { k: "fam", why: `${e[4]} : ${le({ d: e[2], m: e[1] })} ${e[0]}. ${nd(p)}` + (g0 ? `, à ${Math.round(g0)} jour${Math.round(g0) > 1 ? "s" : ""} près.` : ", le jour même !"), q: `Qui dans la famille est né·e le plus près ${e[3]} ?`, choices: ch, ok: ch.indexOf(p.name) });
     }
-    // « Qui est né·e le même jour de l'année que … ? » (peu importe l'année)
-    const EVJ = [...JOURS_EVT, ...EVTS.map((e) => [e[0], e[1], e[2], e[3].replace(/^du /, "le ").replace(/^de la /, "la ").replace(/^de l'/, "l'").replace(/^des /, "les "), e[4]])];
+    // « Qui dans la famille est né·e le même jour que [célébrité] ? » (peu importe l'année)
     const seenJ = new Set();
-    for (const e of shuffle(EVJ)) {
+    for (const e of shuffle(STARS)) {
       const key = e[1] + "/" + e[2]; if (seenJ.has(key)) continue;
       const hit = P.filter((p) => p.m == e[1] && p.d == e[2]); if (!hit.length) continue; seenJ.add(key);
       const oth = shuffle(P.filter((p) => !hit.includes(p)).map((x) => x.name)).slice(0, hit.length > 1 ? Math.max(2, 6 - hit.length) : 3);
-      const ch = shuffle([...hit.map((x) => x.name), ...oth]), qq = `Qui dans la famille est né·e le même jour de l'année que ${e[3]} ?`;
-      const why = `${e[4]} : ${le({ d: e[2], m: e[1] })} ${e[0]}. ` + (hit.length > 1 ? hit.map((x) => x.name).join(" et ") + " sont né·es" : hit[0].name + " est né·e") + ` un ${e[2] == 1 ? "1er" : e[2]} ${MOIS[e[1] - 1]}.`;
+      const ch = shuffle([...hit.map((x) => x.name), ...oth]), nom = e[3].split(",")[0], qq = `Qui dans la famille est né·e le même jour ${/^[AEIOUÉÈ]/.test(e[3]) ? "qu'" : "que "}${e[3]} (peu importe l'année) ?`;
+      const why = `${nom[0].toUpperCase() + nom.slice(1)} est ${e[4] ? "née" : "né"} ${le({ d: e[2], m: e[1] })} ${e[0]}. ` + (hit.length > 1 ? hit.map((x) => x.name).join(" et ") + " sont né·es" : hit[0].name + " est né·e") + ` un ${e[2] == 1 ? "1er" : e[2]} ${MOIS[e[1] - 1]}.`;
       if (hit.length > 1) add("meme_" + key, { k: "multi", why, q: qq, choices: ch, oks: hit.map((x) => ch.indexOf(x.name)).sort() });
       else add("meme_" + key, { k: "fam", why, q: qq, choices: ch, ok: ch.indexOf(hit[0].name) });
     }
