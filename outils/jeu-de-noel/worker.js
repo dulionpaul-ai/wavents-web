@@ -572,6 +572,61 @@ const UNITS = [
   ["metres", 330, "qu'il y a de mètres de hauteur à la tour Eiffel"],
 ];
 const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// Grands événements (date exacte) pour « Qui est né·e le plus près de … ? »
+const EVTS = [
+  [1940, 6, 18, "de l'appel du 18 juin du général de Gaulle", "L'appel du 18 juin"],
+  [1944, 6, 6, "du Débarquement en Normandie", "Le Débarquement"],
+  [1944, 8, 25, "de la libération de Paris", "La libération de Paris"],
+  [1945, 5, 8, "de la fin de la guerre en Europe", "La fin de la guerre en Europe"],
+  [1953, 6, 2, "du couronnement d'Élisabeth II", "Le couronnement d'Élisabeth II"],
+  [1957, 10, 4, "du lancement de Spoutnik, le premier satellite", "Le lancement de Spoutnik"],
+  [1958, 10, 4, "de la naissance de la Ve République", "La Ve République"],
+  [1961, 4, 12, "du vol de Gagarine, premier homme dans l'espace", "Le vol de Gagarine"],
+  [1967, 12, 3, "de la première greffe du cœur", "La première greffe du cœur"],
+  [1968, 5, 13, "de la grande grève de Mai 68", "La grève générale de Mai 68"],
+  [1969, 3, 2, "du premier vol du Concorde", "Le premier vol du Concorde"],
+  [1969, 7, 21, "du premier pas sur la Lune", "Le premier pas sur la Lune"],
+  [1970, 11, 9, "de la mort du général de Gaulle", "La mort du général de Gaulle"],
+  [1971, 10, 1, "de l'ouverture de Disney World en Floride", "L'ouverture de Disney World"],
+  [1974, 4, 6, "de la victoire d'ABBA à l'Eurovision avec « Waterloo »", "La victoire d'ABBA à l'Eurovision"],
+  [1976, 1, 21, "du premier vol commercial du Concorde", "Le premier vol commercial du Concorde"],
+  [1977, 8, 16, "de la mort d'Elvis Presley", "La mort d'Elvis Presley"],
+  [1978, 7, 25, "de la naissance du premier bébé-éprouvette", "La naissance du premier bébé-éprouvette"],
+  [1981, 5, 10, "de l'élection de François Mitterrand", "L'élection de François Mitterrand"],
+  [1981, 9, 27, "de la mise en service du TGV", "Le premier TGV"],
+  [1982, 6, 21, "de la toute première fête de la musique", "La première fête de la musique"],
+  [1984, 1, 24, "de la sortie du premier ordinateur Macintosh", "Le premier Macintosh"],
+  [1989, 11, 9, "de la chute du mur de Berlin", "La chute du mur de Berlin"],
+  [1992, 2, 8, "de l'ouverture des JO d'hiver d'Albertville", "Les JO d'Albertville"],
+  [1992, 4, 12, "de l'ouverture d'Euro Disney", "L'ouverture d'Euro Disney"],
+  [1994, 5, 6, "de l'inauguration du tunnel sous la Manche", "Le tunnel sous la Manche"],
+  [1995, 11, 22, "de la sortie de « Toy Story », premier film tout en images de synthèse", "La sortie de « Toy Story »"],
+  [1996, 7, 5, "de la naissance de Dolly, la brebis clonée", "La naissance de Dolly"],
+  [1997, 6, 26, "de la sortie du premier « Harry Potter »", "Le premier « Harry Potter »"],
+  [1997, 8, 31, "de la mort de Lady Di", "La mort de Lady Di"],
+  [1998, 7, 12, "de la France championne du monde de foot (3-0 contre le Brésil)", "La France championne du monde"],
+  [1998, 9, 4, "de la création de Google", "La création de Google"],
+  [1999, 8, 11, "de la grande éclipse totale de Soleil en France", "L'éclipse totale de Soleil"],
+  [1999, 12, 26, "de la grande tempête de 1999", "La tempête de 1999"],
+  [2000, 1, 1, "du passage à l'an 2000", "Le passage à l'an 2000"],
+  [2001, 10, 23, "de la sortie du premier iPod", "Le premier iPod"],
+  [2002, 1, 1, "de l'arrivée de l'euro", "L'arrivée de l'euro"],
+  [2004, 2, 4, "de la création de Facebook", "La création de Facebook"],
+  [2007, 1, 9, "de la présentation du premier iPhone", "Le premier iPhone"],
+  [2008, 11, 4, "de l'élection de Barack Obama", "L'élection de Barack Obama"],
+  [2018, 7, 15, "de la deuxième étoile des Bleus en Russie", "La France championne du monde 2018"],
+  [2019, 4, 15, "de l'incendie de Notre-Dame de Paris", "L'incendie de Notre-Dame"],
+  [2020, 3, 17, "du premier confinement", "Le premier confinement"],
+  [2021, 4, 23, "du deuxième décollage de Thomas Pesquet vers l'espace", "Le décollage de Thomas Pesquet"],
+  [2022, 9, 8, "de la mort de la reine Élisabeth II", "La mort d'Élisabeth II"],
+  [2022, 12, 18, "de la finale de Coupe du monde Argentine-France", "La finale Argentine-France"],
+  [2023, 5, 6, "du couronnement de Charles III", "Le couronnement de Charles III"],
+  [2024, 7, 26, "de la cérémonie d'ouverture des JO de Paris", "L'ouverture des JO de Paris"],
+  [2024, 12, 7, "de la réouverture de Notre-Dame de Paris", "La réouverture de Notre-Dame"],
+  [2025, 5, 8, "de l'élection du pape Léon XIV", "L'élection du pape Léon XIV"],
+  [2026, 2, 6, "de l'ouverture des JO d'hiver de Milan-Cortina", "L'ouverture des JO de Milan-Cortina"],
+  [2026, 7, 19, "de la finale de la Coupe du monde 2026", "La finale de la Coupe du monde 2026"],
+];
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
 function famItems(births, perso, names) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
@@ -620,6 +675,16 @@ function famItems(births, perso, names) {
     if (dist(near[0]) < dist(near[1])) add("fete_" + fk, { k: "fam", why: nd(near[0]) + (dist(near[0]) ? ", à " + Math.round(dist(near[0])) + " jour" + (Math.round(dist(near[0])) > 1 ? "s" : "") + " près." : ", pile ce jour-là !"), q: `Qui dans la famille a son anniversaire le plus près ${ftxt} ?`, ...pick4(near[0].name, P.map((x) => x.name)) });
   }
   if (Y.length >= 4) {
+    // « Qui est né·e le plus près de [grand événement] ? » : pour chacun, l'événement le plus proche de sa naissance
+    const ts = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
+    for (const p of Y) {
+      const t0 = ts(p.y, p.m, p.d), e = EVTS.slice().sort((a, b) => Math.abs(ts(a[0], a[1], a[2]) - t0) - Math.abs(ts(b[0], b[1], b[2]) - t0))[0], te = ts(e[0], e[1], e[2]);
+      const near = Y.slice().sort((a, b) => Math.abs(ts(a.y, a.m, a.d) - te) - Math.abs(ts(b.y, b.m, b.d) - te));
+      const g0 = Math.abs(t0 - te), g1 = Math.abs(ts(near[1].y, near[1].m, near[1].d) - te);
+      if (near[0] != p || g0 > 400 || g1 - g0 < 20) continue;
+      const others = shuffle(near.slice(1, 7)).slice(0, 3).map((x) => x.name), ch = shuffle([p.name, ...others]);
+      add("evt_" + e[0] + e[1], { k: "fam", why: `${e[4]} : ${le({ d: e[2], m: e[1] })} ${e[0]}. ${nd(p)}` + (g0 ? `, à ${Math.round(g0)} jour${Math.round(g0) > 1 ? "s" : ""} près.` : ", le jour même !"), q: `Qui dans la famille est né·e le plus près ${e[3]} ?`, choices: ch, ok: ch.indexOf(p.name) });
+    }
     // « Qui est le plus âgé : X ou Y ? » retirée à la demande de Paul (14/12)
     const p = shuffle(Y)[0]; add("age", { k: "proche", why: nd(p) + ".", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
     const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
@@ -654,7 +719,7 @@ function famItems(births, perso, names) {
 }
 // Choisit n questions sans répéter un modèle déjà posé dans la soirée (tant qu'il en reste d'autres)
 function famPick(all, n, usedT, usedU) {
-  const grp = (t) => (t.startsWith("jours") ? "jours" : t.startsWith("fete") ? "fete" : t);
+  const grp = (t) => (t.startsWith("jours") ? "jours" : t.startsWith("fete") ? "fete" : t.startsWith("evt") ? "evt" : t);
   const pool = all.filter((x) => !x.u || !usedU.includes(x.u));
   let fresh = pool.filter((x) => !usedT.includes(x.t));
   if (!fresh.length) { usedT.length = 0; fresh = pool; }
