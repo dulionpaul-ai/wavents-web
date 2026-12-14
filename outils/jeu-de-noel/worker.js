@@ -1007,7 +1007,7 @@ export class Soiree {
     if (m.t == "teamq") { g.teamNext = !g.teamNext; this.save(); return this.push(); } // la prochaine question se joue en équipe
     if (m.t == "finale") { this.clear(); g.playlist = []; return this.startRound("finale"); } // étape finale, quand l'animateur veut
     if (m.t == "tour" && r && r.step == "fbilan") { this.clear(); g.mixLoop = false; g.playlist = this.tourList(); return this.nextInPlaylist(); } // nouveau tour après la finale
-    if (m.t == "teaminfo") { g.couples = (m.couples || []).filter((c) => Array.isArray(c) && c.length == 2).map((c) => c.map((x) => String(x).slice(0, 30))); g.filles = (m.filles || []).map((x) => String(x).slice(0, 30)); this.save(); return this.push(); }
+    if (m.t == "teaminfo") { g.couples = (m.couples || []).filter((c) => Array.isArray(c) && c.length == 2).map((c) => c.map((x) => String(x).slice(0, 30))); g.filles = (m.filles || []).map((x) => String(x).slice(0, 30)); g.garcons = (m.garcons || []).map((x) => String(x).slice(0, 30)); this.save(); return this.push(); }
     if (m.t == "skip" && r) { // partie mixte : sauter le jeu en cours (ou le prochain, depuis la pause) sans arrêter la partie
       this.clear(); if (r.type == "pause" && g.playlist) g.playlist.shift();
       this.refill();
@@ -1114,14 +1114,14 @@ export class Soiree {
     const bOf = (pid) => B[key(nm(pid))];
     const first = (pid) => String(nm(pid)).normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase();
     const modes = [];
-    const split = (label, a, b, test) => { const A = on.filter(test), Bb = on.filter((p) => !test(p)); if (A.length && Bb.length && Math.abs(A.length - Bb.length) <= 2) modes.push({ label, a, b, A, B: Bb }); };
+    const split = (label, a, b, test) => { const A = on.filter(test), Bb = on.filter((p) => !test(p)); if (A.length && Bb.length && Math.abs(A.length - Bb.length) <= Math.max(2, Math.round(on.length / 5))) modes.push({ label, a, b, A, B: Bb }); };
     if ((g.couples || []).length) { // couples séparés : chaque couple coupé en deux au hasard, les solos complètent
       const A = [], Bb = [], seen = new Set();
       for (const c of shuffle(g.couples)) { const ps = c.map((n) => on.find((p) => key(nm(p)) == key(n) && !seen.has(p))); if (ps[0] && ps[1]) { const [x, y] = Math.random() < 0.5 ? ps : [ps[1], ps[0]]; A.push(x); Bb.push(y); seen.add(x); seen.add(y); } }
       for (const p of shuffle(on.filter((p) => !seen.has(p)))) (A.length <= Bb.length ? A : Bb).push(p);
-      if (A.length && Bb.length) modes.push({ label: "Les couples sont séparés !", a: "Équipe rose", b: "Équipe bleue", A, B: Bb });
+      if (seen.size >= 4 && A.length && Bb.length) modes.push({ label: "Les couples sont séparés !", a: "Équipe rose", b: "Équipe bleue", A, B: Bb });
     }
-    if ((g.filles || []).length) { const F = new Set(g.filles.map(key)); split("Les filles contre les garçons !", "Les filles", "Les garçons", (p) => F.has(key(nm(p)))); }
+    if ((g.filles || []).length && (g.garcons || []).length) { const F = new Set(g.filles.map(key)), G = new Set(g.garcons.map(key)); if (on.every((p) => F.has(key(nm(p))) || G.has(key(nm(p))))) split("Les filles contre les garçons !", "Les filles", "Les garçons", (p) => F.has(key(nm(p)))); }
     const withB = on.filter((p) => bOf(p) && bOf(p).y);
     if (withB.length >= on.length - 1 && on.length >= 4) {
       const L = withB.slice().sort((p, q) => { const a = bOf(p), b = bOf(q); return b.y - a.y || b.m - a.m || b.d - a.d; }), J = new Set(L.slice(0, Math.ceil(L.length / 2)));
