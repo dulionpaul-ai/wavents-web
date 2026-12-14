@@ -616,14 +616,16 @@ function famItems(births, perso, names) {
   if (dist(near[0]) < dist(near[1])) add("noel", { k: "fam", q: "Qui dans la famille a son anniversaire le plus près de Noël ?", ...pick4(near[0].name, P.map((x) => x.name)) });
   if (Y.length >= 4) {
     for (let t = 0; t < 2; t++) {
-      const [a, b] = shuffle(Y); if (Math.abs(ageAt(a) - ageAt(b)) < 1) continue;
+      const [a, b] = shuffle(Y); const dA = Math.abs(ageAt(a) - ageAt(b)); if (dA < 1 || dA > 12) { t -= 0.5; continue; } // âges proches = plus dur
       const ch = shuffle([a.name, b.name]); const old = ageAt(a) > ageAt(b) ? a.name : b.name;
       add("plus_age", { k: "fam", q: `Qui est le plus âgé : ${ch[0]} ou ${ch[1]} ?`, choices: ch, ok: ch.indexOf(old) });
     }
     const p = shuffle(Y)[0]; add("age", { k: "proche", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
     const q = shuffle(Y)[0]; add("annee", { k: "proche", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
-    add("plus_jeune", { k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", ...pick4(yg[0].name, Y.map((x) => x.name)) });
+    // Plus difficile : 4 personnes d'âges voisins, jamais le bébé de la famille (trop évident)
+    const i0 = yg.length >= 6 ? 1 + Math.floor(Math.random() * (yg.length - 5)) : 0, grp4 = yg.slice(i0, i0 + 4), ch4 = shuffle(grp4.map((x) => x.name));
+    add("plus_jeune", { k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", choices: ch4, ok: ch4.indexOf(grp4[0].name) });
     const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
     const tyy = uniqueMax(cy);
     if (tyy && cy[tyy] >= 2) add("annee_top", { k: "fam", q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]) });
@@ -778,9 +780,13 @@ export class Soiree {
     const ph = take("qeP", pn, nP).map((n) => ({ k: "qe", qe: "photo", q: "Qui est-ce ?", img: P[n], fx: 30 + Math.floor(Math.random() * 40), fy: 30 + Math.floor(Math.random() * 30), choices: pn, ok: pn.indexOf(n), who: n }));
     const SAISON = (m) => (m == 12 || m <= 2 ? "en hiver" : m <= 5 ? "au printemps" : m <= 8 ? "en été" : "en automne");
     const ind = take("qeB", bn, nB).map((n) => {
-      const b = g.births[n], letters = (n.match(/[A-Za-zÀ-ÿ]/g) || []).length, clues = [];
-      if (b.y) clues.push("Né·e dans les années " + (b.y < 2000 ? String(b.y).slice(2, 3) + "0" : b.y - (b.y % 10))); else clues.push("Né·e " + SAISON(b.m));
-      clues.push("Signe : " + signe(b.d, b.m), "Né·e en " + MOIS[b.m - 1], "Son prénom a " + letters + " lettres", "Son prénom commence par " + n.trim()[0].toUpperCase());
+      const b = g.births[n], clues = [], JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+      if (b.y) clues.push("Né·e dans les années " + (b.y < 2000 ? String(b.y).slice(2, 3) + "0" : b.y - (b.y % 10)));
+      clues.push("Né·e " + SAISON(b.m));
+      if (b.y) clues.push("Né·e un " + JOURS[new Date(Date.UTC(b.y, b.m - 1, b.d)).getUTCDay()]);
+      clues.push("Signe : " + signe(b.d, b.m));
+      if (!b.y) clues.push("Né·e en " + MOIS[b.m - 1]);
+      clues.push("Né·e un " + b.d + (b.d == 1 ? "er" : "") + " du mois");
       return { k: "qe", qe: "ind", q: "Qui est-ce ?", clues, choices: bn, ok: bn.indexOf(n), who: n, pimg: photoOf(n), date: b.d + (b.d == 1 ? "er" : "") + " " + MOIS[b.m - 1] + (b.y ? " " + b.y : "") };
     });
     const out = []; while (ph.length || ind.length) { if (ph.length) out.push(ph.shift()); if (ind.length) out.push(ind.shift()); }
