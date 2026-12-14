@@ -372,7 +372,7 @@ const VER = [
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
 const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 16000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
-const INTRO = 3000; // annonce de la manche
+const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
 const MIXN = { quiz: 3, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
@@ -568,7 +568,11 @@ export class Soiree {
 
   async beginItem() {
     const g = this.g, r = g.round;
-    if (r.i >= r.list.length && g.playlist && g.playlist.length) return this.nextInPlaylist();
+    if (r.i >= r.list.length && g.playlist && g.playlist.length) {
+      // Pause entre deux jeux : on attend que l'animateur lance la manche suivante
+      this.clear(); g.round = { type: "pause", list: [], i: 0, step: "pause", next: g.playlist[0], ends: 0 };
+      this.save(); return this.push();
+    }
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
     const dur = r.type == "rafale" ? RT[r.list[r.i].k] : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
@@ -599,6 +603,7 @@ export class Soiree {
   advance() {
     const g = this.g, r = g.round; if (!r) return;
     this.clear();
+    if (r.type == "pause") return this.nextInPlaylist();
     if (r.step == "intro") return this.beginItem();
     if (r.step == "prep") { r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR.music; this.arm(DUR.music); this.save(); return this.push(); }
     if (r.step == "q") {
@@ -683,6 +688,7 @@ export class Soiree {
     if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
+    if (r.type == "pause") { o.next = r.next; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
     if (r.step == "intro") { v.r = o; return v; }
     if (r.type == "who") {
       const it = r.list[r.i]; o.kind = it.k;

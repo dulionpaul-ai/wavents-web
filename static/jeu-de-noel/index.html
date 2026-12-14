@@ -184,6 +184,10 @@ const ring=(col='#ffc928')=>`<svg class="ring" viewBox="0 0 64 64" aria-hidden="
 /* ---------- écrans ---------- */
 const meP=()=>S&&S.players.find(p=>p.pid==S.me);
 const sorted=()=>S.players.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+function pause(r){
+ app.innerHTML=`<h1 style="margin-top:8px">PAUSE</h1><p class="soft" style="font-size:19px">Prochain jeu : <b style="color:var(--y)">${esc(GNAME[r.next]||'')}</b><br>${S.anim?'Lance la suite quand tout le monde est prêt.':'On attend que l\'animateur lance la suite…'}</p>
+ <div class="panel"><h2>Classement</h2>${ranking(5)}</div><p class="soft">Encore ${r.mixLeft} jeu${r.mixLeft>1?'x':''} dans cette partie.</p>`;
+}
 function ranking(n){
  const L=sorted(),i=L.findIndex(p=>p.pid==S.me);
  const row=(p,k)=>{const was=prevRanks[p.pid],d=was!=null?was-k:0;return `<div class="rank ${p.pid==S.me?'me':''}">${av(p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(p.score)}</span></div>`};
@@ -222,7 +226,7 @@ function render(prev){
  if(S.podium){if(!prev||!prev.podium)setTimeout(()=>{confetti(120);sfx.intro()},100);return podium()}
  if(!r)return lobby(me);
  if(r.step=='intro')return intro(r.sub?{...r,type:r.sub}:r);
- ({who,quiz,music:quiz,draw,rafale,reflexe})[r.type](r,me,prev);
+ ({who,quiz,music:quiz,draw,rafale,reflexe,pause})[r.type](r,me,prev);
 }
 
 function fx(r,prev){
@@ -435,7 +439,7 @@ function renderHost(){
  if(!S.anim){host.hidden=true;document.body.style.paddingBottom='';return}
  host.hidden=false;const r=S.r;
  if(r){
-  const lab=r.step=='intro'?'Commencer tout de suite':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'Suivant':r.mixLeft?'Jeu suivant':'Fin de la partie');
+  const lab=r.step=='pause'?'MANCHE SUIVANTE':r.step=='intro'?'Commencer tout de suite':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'Suivant':r.mixLeft?'Jeu suivant':'Fin de la partie');
   hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>`;
  } else {
   hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">Environ 1 minute de chaque jeu, au hasard. Ou un seul jeu :</p>
