@@ -630,15 +630,15 @@ const EVTS = [
 // Célébrités pour « Qui dans la famille est né·e le même jour que … ? » (peu importe l'année)
 const STARS = [
   [1978, 2, 27, "Thomas Pesquet, l'astronaute"], [1972, 3, 10, "Ramzy, d'Éric et Ramzy"], [1985, 3, 26, "Keira Knightley, l'actrice de « Pirates des Caraïbes »", 1],
-  [1957, 3, 29, "Christophe Lambert"], [1967, 3, 29, "Passe-Partout, de Fort Boyard"], [1929, 4, 8, "Jacques Brel"], [1951, 5, 4, "Gérard Jugnot"],
-  [1960, 5, 18, "Yannick Noah"], [1964, 5, 26, "Lenny Kravitz"], [1917, 5, 29, "John F. Kennedy"], [1970, 6, 9, "Stéphane Plaza"], [1963, 6, 9, "Johnny Depp"],
-  [1910, 6, 11, "le commandant Cousteau"], [1992, 6, 11, "Julian Alaphilippe, le champion cycliste"], [1972, 6, 19, "Jean Dujardin"],
-  [1991, 7, 1, "Kev Adams"], [1985, 7, 1, "Léa Seydoux", 1], [1961, 7, 1, "Lady Di", 1], [1982, 7, 7, "Julien Doré"],
-  [1955, 8, 2, "Muriel Robin", 1], [1956, 8, 2, "Michèle Bernier", 1], [1975, 8, 7, "Charlize Theron", 1], [1966, 8, 14, "David Hallyday"],
+  [1957, 3, 29, "Christophe Lambert"], [1929, 4, 8, "Jacques Brel"], [1951, 5, 4, "Gérard Jugnot"],
+  [1960, 5, 18, "Yannick Noah"], [1964, 5, 26, "Lenny Kravitz"], [1917, 5, 29, "John F. Kennedy"], [1963, 6, 9, "Johnny Depp"],
+  [1910, 6, 11, "le commandant Cousteau"], [1972, 6, 19, "Jean Dujardin"],
+  [1961, 7, 1, "Lady Diana", 1], [1982, 7, 7, "Julien Doré"],
+  [1955, 8, 2, "Muriel Robin", 1], [1975, 8, 7, "Charlize Theron", 1], [1966, 8, 14, "David Hallyday"],
   [1963, 8, 14, "Emmanuelle Béart", 1], [1883, 8, 19, "Coco Chanel", 1], [1968, 9, 7, "Marcel Desailly, champion du monde 98"],
   [1933, 9, 10, "Karl Lagerfeld"], [1984, 9, 10, "Alban Ivanov"], [1979, 9, 11, "Éric Abidal, l'ancien défenseur des Bleus"], [1984, 9, 15, "le prince Harry"],
   [1977, 9, 15, "Tom Hardy"], [1956, 10, 19, "Thierry Beccaro, l'animateur de « Motus »"], [1968, 11, 30, "Laurent Jalabert, le champion cycliste"],
-  [1933, 12, 12, "Manu Dibango"], [1915, 12, 12, "Frank Sinatra"], [1971, 12, 21, "-M- (Matthieu Chedid)"],
+  [1915, 12, 12, "Frank Sinatra"], [1971, 12, 21, "-M- (Matthieu Chedid)"],
 ];
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
 // Fêtes des prénoms (calendrier français), seulement les prénoms sûrs ; les surnoms sans saint sont ignorés
