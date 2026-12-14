@@ -665,6 +665,8 @@ function famQ(q) {
   return "Dans la famille, " + (/^[A-ZÀ-Ý][a-zà-ÿ]/.test(q) && /^(Qui|Quel|Quelle|Combien|De|En|Selon|Est|Où|Comment|Pourquoi|Plus)\b/.test(q) ? q[0].toLowerCase() + q.slice(1) : q);
 }
 function famItems(...a) { return famItems0(...a).map((x) => ({ ...x, q: famQ(x.q) })); }
+// Dates à ne jamais demander dans « Qui est né le … ? » (choix de Paul)
+const SANS_DATE = ["10/3"];
 function famItems0(births, perso, names, present) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
   const out0 = [];
@@ -686,11 +688,12 @@ function famItems0(births, perso, names, present) {
   // Qui dans la famille est né le … ? (date unique)
   for (const p of shuffle(P).slice(0, 4)) {
     if (P.some((o) => o != p && o.d == p.d && o.m == p.m)) continue;
+    if (SANS_DATE.includes(p.d + "/" + p.m)) continue;
     add("ne_le", { k: "fam", q: `Qui dans la famille est né ${le(p)} ?`, ...pick4(p.name, P.map((x) => x.name)) });
   }
   // Date partagée : plusieurs réponses à cocher
   const grp = {}; P.forEach((p) => ((grp[p.d + "/" + p.m] = grp[p.d + "/" + p.m] || []).push(p)));
-  for (const g of shuffle(Object.values(grp).filter((g) => g.length >= 2))) {
+  for (const g of shuffle(Object.values(grp).filter((g) => g.length >= 2 && !SANS_DATE.includes(g[0].d + "/" + g[0].m)))) {
     const oth = shuffle(P.filter((o) => !g.includes(o)).map((x) => x.name)).slice(0, Math.max(2, 6 - g.length));
     const ch = shuffle([...g.map((x) => x.name), ...oth]);
     add("multi", { k: "multi", q: `Qui dans la famille est né ${le(g[0])} ?`, choices: ch, oks: g.map((x) => ch.indexOf(x.name)).sort() });
