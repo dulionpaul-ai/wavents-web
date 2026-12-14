@@ -939,7 +939,7 @@ export class Soiree {
     if (m.t == "son" && s.anim) { g.sonTous = !!m.all; this.save(); return this.push(); }
     if (m.t == "bonus" && s.anim && typeof m.txt == "string") {
       // Questions bonus : « Qui ronfle le plus fort ? = Prénom », la bonne réponse est fixée par l'animateur
-      g.bonus = m.txt.split("\n").slice(0, 40).map((l) => { const i = l.lastIndexOf("="); if (i < 1) return null; let q = l.slice(0, i).trim().slice(0, 140), parts = l.slice(i + 1).split("|").map((s) => s.trim().slice(0, 24)).filter(Boolean), a = parts[0], o = parts.slice(1, 4); if (!q || !a) return null; if (!o.length && !/^qui\b/i.test(q)) q = "Qui " + q; if (!q.endsWith("?")) q += " ?"; return { q: q[0].toUpperCase() + q.slice(1), a, o }; }).filter(Boolean);
+      g.bonus = m.txt.split("\n").slice(0, 40).map((l) => { const i = l.lastIndexOf("="); if (i < 1) return null; let q = l.slice(0, i).trim().slice(0, 140), parts = l.slice(i + 1).split("|").map((s) => s.trim().slice(0, 24)).filter(Boolean), a = parts[0], o = parts.slice(1, 4); if (!q || !a) return null; q = q.replace(/^Qui (?=.*\bqui\b)/i, ""); if (!o.length && !/\bqui\b/i.test(q)) q = "Qui " + q; if (!q.endsWith("?")) q += " ?"; return { q: q[0].toUpperCase() + q.slice(1), a, o }; }).filter(Boolean);
       this.save(); return this.push();
     }
     const p = s.pid && g.players[s.pid]; if (!p) return;
@@ -1007,6 +1007,7 @@ export class Soiree {
     if (m.t == "teamq") { g.teamNext = !g.teamNext; this.save(); return this.push(); } // la prochaine question se joue en équipe
     if (m.t == "finale") { this.clear(); g.playlist = []; return this.startRound("finale"); } // étape finale, quand l'animateur veut
     if (m.t == "tour" && r && r.step == "fbilan") { this.clear(); g.mixLoop = false; g.playlist = this.tourList(); return this.nextInPlaylist(); } // nouveau tour après la finale
+    if (m.t == "absents" && Array.isArray(m.list)) { g.absents = m.list.map((x) => String(x).trim().slice(0, 30)).filter(Boolean); this.save(); return this.push(); }
     if (m.t == "teaminfo") { g.couples = (m.couples || []).filter((c) => Array.isArray(c) && c.length == 2).map((c) => c.map((x) => String(x).slice(0, 30))); g.filles = (m.filles || []).map((x) => String(x).slice(0, 30)); g.garcons = (m.garcons || []).map((x) => String(x).slice(0, 30)); this.save(); return this.push(); }
     if (m.t == "skip" && r) { // partie mixte : sauter le jeu en cours (ou le prochain, depuis la pause) sans arrêter la partie
       this.clear(); if (r.type == "pause" && g.playlist) g.playlist.shift();
@@ -1300,7 +1301,7 @@ export class Soiree {
   cands() {
     const g = this.g, out = Object.entries(g.players).map(([pid, p]) => ({ id: pid, name: p.name, col: p.col || 0 }));
     const have = new Set(out.map((c) => c.name.toLowerCase()));
-    for (const n of [...g.guests, ...(g.kids || [])]) if (!have.has(n.toLowerCase())) { have.add(n.toLowerCase()); out.push({ id: "n:" + n, name: n, col: [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS, away: 1 }); }
+    for (const n of [...g.guests, ...(g.kids || []), ...(g.absents || [])]) if (!have.has(n.toLowerCase())) { have.add(n.toLowerCase()); out.push({ id: "n:" + n, name: n, col: [...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS, away: 1 }); }
     return out.sort((a, b) => a.name.localeCompare(b.name, "fr"));
   }
   animPids() { const a = new Set(); for (const s of this.socks.values()) if (s.anim && s.pid) a.add(s.pid); return a; }
@@ -1315,7 +1316,7 @@ export class Soiree {
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
     const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
-    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
+    if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
