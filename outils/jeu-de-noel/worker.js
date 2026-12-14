@@ -719,6 +719,11 @@ export class Soiree {
     }
     if (req.method != "PUT" || !this.env.HOST_KEY || req.headers.get("x-key") !== this.env.HOST_KEY) return new Response("refusé", { status: 403 });
     if (u.searchParams.get("reset") == "1") { await this.state.storage.delete([...f.morphs.map((x) => "img:" + x.id), ...Object.values(f.photos).map((x) => "img:" + x)]); g.faces = { morphs: [], photos: {} }; this.save(); return new Response("vidé"); }
+    if (u.searchParams.get("fav") == "1") { // mélanges préférés de Paul : ils sortent en premier
+      const L = JSON.parse(await req.text()).map((x) => x.slice().sort().join("|"));
+      for (const x of f.morphs) x.fav = L.includes([x.a, x.b].sort().join("|")) ? 1 : 0;
+      this.save(); return new Response(f.morphs.filter((x) => x.fav).length + " préférés");
+    }
     const buf = new Uint8Array(await req.arrayBuffer()); if (!id || buf.length > 120000) return new Response("image trop grosse", { status: 400 });
     await this.state.storage.put("img:" + id, buf);
     const a = u.searchParams.get("a"), b = u.searchParams.get("b"), n = u.searchParams.get("name");
@@ -730,7 +735,8 @@ export class Soiree {
     let used = (g.used.vis = g.used.vis || []); let free = f.morphs.filter((x) => !used.includes(x.id));
     if (free.length < count) { used.length = 0; free = f.morphs.slice(); }
     const out = [], seen = new Set();
-    for (const x of shuffle(free)) { // pas deux fois la même personne dans une manche
+    // les préférés d'abord (au hasard), les autres seulement quand les préférés sont tous sortis
+    for (const x of [...shuffle(free.filter((x) => x.fav)), ...shuffle(free.filter((x) => !x.fav))]) { // pas deux fois la même personne dans une manche
       if (out.length >= count) break; if (seen.has(x.a) || seen.has(x.b)) continue;
       seen.add(x.a); seen.add(x.b); used.push(x.id);
       const ch = names.slice().sort((p, q) => p.localeCompare(q, "fr")); // la liste de tout le monde, on en coche 2
