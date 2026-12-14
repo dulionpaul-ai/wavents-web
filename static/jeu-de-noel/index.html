@@ -127,7 +127,7 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
 .kara{background:var(--r);color:#fff;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:8px 10px;margin:4px auto 8px;font-size:22px;max-width:420px;animation:kpulse 1s ease-in-out infinite}@keyframes kpulse{50%{transform:scale(1.05)}}
-.qeph{width:min(72vw,280px);aspect-ratio:1;margin:6px auto 10px;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #0006;background:#222}.qeph img{width:100%;height:100%;object-fit:cover;display:block;animation:qeun 16s linear both}@keyframes qeun{0%{transform:scale(4.5);filter:blur(24px)}50%{filter:blur(9px)}100%{transform:scale(1);filter:blur(0)}}
+.qeph{width:min(72vw,280px);aspect-ratio:1;margin:6px auto 10px;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #0006;background:#222}.qeph canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.qeph img{width:100%;height:100%;object-fit:cover;display:block;animation:qeun 16s linear both}@keyframes qeun{0%{transform:scale(4.5);filter:blur(24px)}50%{filter:blur(9px)}100%{transform:scale(1);filter:blur(0)}}
 .qecl{display:grid;gap:6px;margin:6px 0 12px}.qecl div{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;font-size:18px;font-weight:700;color:rgba(255,255,255,.35)}.qecl div.on{background:rgba(255,201,40,.16);color:#fff}
 body.tA{background:#3a0d2c radial-gradient(120% 60% at 50% 0%,#a3246b,#3a0d2c 70%) no-repeat}
 body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70%) no-repeat}
@@ -526,6 +526,13 @@ function quiz(r,me){
 
 let MQ=null,MS=[],QT=null;
 const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
+// Qui est-ce ? en pixels : 10 étapes, une toutes les 2 secondes, en petits pas réguliers
+const QEL=[4,5,6,8,10,12,15,18,23,30],QIMG={};
+function qeDraw(src,n){const cv=document.getElementById('qecv');if(!cv)return;let im=QIMG[src];
+ if(!im){im=QIMG[src]=new Image();im.src=src}
+ const go=()=>{const c=document.getElementById('qecv');if(!c)return;const t=document.createElement('canvas');t.width=t.height=n;const tx=t.getContext('2d');tx.imageSmoothingEnabled=true;tx.drawImage(im,0,0,n,n);
+  const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,300,300);x.drawImage(t,0,0,300,300)};
+ if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go,{once:true})}
 function rafale(r,me){
  const res=r.step=='res',ans=r.mine!=null,me2=meP();
  const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':r.sub=='quiest'?'Qui est-ce ?':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis||r.qe?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
@@ -547,7 +554,7 @@ function rafale(r,me){
   if(!res){
    const el=Math.max(0,20-(endAt-Date.now())/1000),done=r.mine!=null;
    let head;
-   if(r.qe=='photo')head=`<div class="qeph"><img src="${IMG(r.img)}" alt="Photo mystère" style="transform-origin:${r.fx}% ${r.fy}%;animation-delay:-${el.toFixed(2)}s"></div>`;
+   if(r.qe=='photo'){const st=Math.min(QEL.length-1,Math.floor(el/2));head=`<div class="qeph"><canvas id="qecv" width="300" height="300" role="img" aria-label="Photo mystère"></canvas></div>`;setTimeout(()=>qeDraw(IMG(r.img),QEL[st]),0);if(st<QEL.length-1)QT=setTimeout(()=>{if(S&&S.r===r)render(S)},Math.max(50,((st+1)*2-el)*1000+30))}
    else{const n=Math.min(r.clues.length,1+Math.floor(el/4));head=`<div class="qecl">${r.clues.map((c,k)=>k<n?`<div class="on">${k+1}. ${esc(c)}</div>`:`<div>${k+1}. …</div>`).join('')}</div>`;if(n<r.clues.length)QT=setTimeout(()=>{if(S&&S.r===r)render(S)},Math.max(50,(n*4-el)*1000+30))}
    app.innerHTML=top+head+(done?`<p class="soft">Réponse envoyée : <b>${esc(r.choices[r.mine])}</b>. ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<p class="soft" style="margin:0 0 8px">Touche le bon prénom (une seule réponse !)</p><div class="g3n">${r.choices.map((c,i)=>`<button class="b K" data-ans="${i}">${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`);
   } else {
