@@ -199,7 +199,7 @@ const PROCHE = [
   ["Combien de touches a un piano ?", 88, "touches"],
   ["Combien de départements compte la France, outre-mer compris ?", 101, ""],
 ];
-const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 12000, proche: 10000, fam: 9000, multi: 13000 };
+const RT = { calc: 8000, vf: 7000, cult: 9000, enig: 15000, proche: 13000, fam: 12000, multi: 16000 };
 
 function calc() {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -370,7 +370,7 @@ const VER = [
 ];
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
-const DUR = { who: 20000, sel: 25000, ver: 15000, quiz: 12000, music: 15000, draw: 60000 };
+const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 16000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 3000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
