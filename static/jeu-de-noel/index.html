@@ -378,10 +378,11 @@ function sel(r,me){
 
 // Blind test : un seul lecteur, débloqué au premier toucher (iPhone), puis calé sur l'heure du serveur
 const AU=new Audio();AU.preload='auto';AU.crossOrigin='anonymous';
-// Karaoké : on soustrait la voie droite de la gauche (la voix, au centre, disparaît en grande partie) et on garde les basses
-let KG=null;
-function karaGraph(){if(KG)return KG;if(!AC||AC.state!='running')return null;try{const s=AC.createMediaElementSource(AU),sp=AC.createChannelSplitter(2);s.connect(sp);const side=AC.createGain(),inv=AC.createGain();inv.gain.value=-1;sp.connect(side,0);sp.connect(inv,1);inv.connect(side);const mid=AC.createGain();mid.gain.value=.5;sp.connect(mid,0);sp.connect(mid,1);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=160;mid.connect(lp);const gk=AC.createGain(),gn=AC.createGain();side.connect(gk);lp.connect(gk);s.connect(gn);gk.connect(AC.destination);gn.connect(AC.destination);gk.gain.value=0;KG={gk,gn}}catch(e){KG=null}return KG}
-function karaMode(on){if(AC&&AC.state=='suspended')AC.resume();const k=on?karaGraph():KG;if(k){k.gk.gain.value=on?1.3:0;k.gn.gain.value=on?0:1}}let AUok=false,AUsrc=null,auT=null,OFF=null;const OFFS=[];
+// Karaoké : les mots se comprennent entre 500 et 4 000 Hz. On garde les graves (basse, batterie, air de la mélodie)
+// et seulement les aigus des côtés (cymbales, guitares) : on reconnaît la chanson, mais plus les paroles.
+let KG=null,KF=false;
+function karaGraph(){if(KG)return KG;if(!AC)return null;if(AC.state!='running'){try{AC.resume()}catch(e){}return null}try{const s=AC.createMediaElementSource(AU),sp=AC.createChannelSplitter(2);s.connect(sp);const mid=AC.createGain();mid.gain.value=.5;sp.connect(mid,0);sp.connect(mid,1);const lp1=AC.createBiquadFilter(),lp2=AC.createBiquadFilter();lp1.type=lp2.type='lowpass';lp1.frequency.value=lp2.frequency.value=420;mid.connect(lp1);lp1.connect(lp2);const side=AC.createGain(),inv=AC.createGain();inv.gain.value=-1;sp.connect(side,0);sp.connect(inv,1);inv.connect(side);const hp1=AC.createBiquadFilter(),hp2=AC.createBiquadFilter();hp1.type=hp2.type='highpass';hp1.frequency.value=hp2.frequency.value=4500;side.connect(hp1);hp1.connect(hp2);const sg=AC.createGain();sg.gain.value=.7;hp2.connect(sg);const gk=AC.createGain(),gn=AC.createGain();lp2.connect(gk);sg.connect(gk);s.connect(gn);gk.connect(AC.destination);gn.connect(AC.destination);gk.gain.value=0;KG={gk,gn}}catch(e){KG=null}return KG}
+function karaMode(on){if(AC&&AC.state=='suspended')AC.resume();const k=on?karaGraph():KG;KF=on&&!k;if(k){k.gk.gain.value=on?1.2:0;k.gn.gain.value=on?0:1}}
 const SIL='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 function auUnlock(){if(AUok)return;const keep=AUsrc;AU.muted=true;if(!keep)AU.src=SIL;const p=AU.play();if(p&&p.then)p.then(()=>{if(!keep){AU.pause()}AU.muted=false;AUok=true;if(S)render(S)}).catch(()=>{AU.muted=false})}
 document.addEventListener('click',()=>{unlock();auUnlock()},true);document.addEventListener('touchend',()=>{unlock();auUnlock()},{capture:true,passive:true});
@@ -402,6 +403,7 @@ function syncAudio(){
 }
 
 const KARA='<div class="kara">🎤 ATTENTION, SANS PAROLES !</div>';
+const karaNote=()=>KF&&AUsrc?'<p class="soft" style="margin:-4px 0 6px;text-align:center">Touchez l\'écran pour activer l\'effet sans paroles</p>':'';
 function quiz(r,me){
  const mus=r.type=='music',lbl=mus?'Blind test':'Quiz';
  if(r.step=='prep'){
@@ -422,7 +424,7 @@ function quiz(r,me){
   <div class="panel">${ranking(5,'q')}</div>`;
   return;
  }
- app.innerHTML=top+`${mus&&r.kara&&!res?KARA:''}${mus?`<div class="eq ${res?'stop':''}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`:''}<div class="q">${esc(r.q)}</div>
+ app.innerHTML=top+`${mus&&r.kara&&!res?KARA+karaNote():''}${mus?`<div class="eq ${res?'stop':''}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`:''}<div class="q">${esc(r.q)}</div>
  ${S.anim&&mus&&r.play?`<p class="soft">En cours : <b>${esc(r.play)}</b></p>`:''}
  <div class="${r.choices.length==4&&!mus?'g2':'g1'} ch">${r.choices.map((c,i)=>{const t=Array.isArray(c)?`${esc(c[0])}<small>${esc(c[1])}</small>`:esc(c);return `<button class="b ${BTN[i]} ${r.mine===i?'mine':''} ${res&&i==r.ok?'ok':''} ${(res&&i!=r.ok)||(!res&&ans&&r.mine!==i)?'dim':''}" data-ans="${i}" ${locked?'disabled':''}>${t}</button>`}).join('')}</div>
  ${res?'':`<p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
