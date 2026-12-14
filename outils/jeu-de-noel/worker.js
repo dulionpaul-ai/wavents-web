@@ -794,6 +794,7 @@ export class Soiree {
       for (const line of m.txt.split("\n").slice(0, 80)) { const i = line.indexOf(":"); if (i < 1) continue; const name = line.slice(0, i).trim().slice(0, 16); const d = parseBirth(line.slice(i + 1)); if (name && d) b[name] = d; }
       g.births = b; this.save(); return this.push();
     }
+    if (m.t == "son" && s.anim) { g.sonTous = !!m.all; this.save(); return this.push(); }
     if (m.t == "bonus" && s.anim && typeof m.txt == "string") {
       // Questions bonus : « Qui ronfle le plus fort ? = Prénom », la bonne réponse est fixée par l'animateur
       g.bonus = m.txt.split("\n").slice(0, 40).map((l) => { const i = l.lastIndexOf("="); if (i < 1) return null; let q = l.slice(0, i).trim().slice(0, 140), a = l.slice(i + 1).trim().slice(0, 24); if (!q || !a) return null; if (!/^qui\b/i.test(q)) q = "Qui " + q; if (!q.endsWith("?")) q += " ?"; return { q: q[0].toUpperCase() + q.slice(1), a }; }).filter(Boolean);
@@ -815,7 +816,7 @@ export class Soiree {
     if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim && !r.audio)) {
       const v = m.v != null && isFinite(+m.v) ? +m.v : null;
       const mm = Array.isArray(m.m) ? [...new Set(m.m.map(Number))].filter((x) => x >= 0 && x < 60).sort() : null;
-      r.answers[s.pid] = { c: mm ? -1 : +m.c, mm, v, ms: Date.now() - r.start };
+      r.answers[s.pid] = { c: mm ? -1 : +m.c, mm, v, ms: Math.max(0, Date.now() - r.start) };
       this.checkDone(); return this.push();
     }
     if (m.t == "tap" && r && r.type == "reflexe" && r.step == "q" && !(s.pid in r.taps)) {
@@ -962,7 +963,7 @@ export class Soiree {
     this.clear();
     if (r.type == "pause") return this.nextInPlaylist();
     if (r.step == "intro") return this.beginItem();
-    if (r.step == "prep") { r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR.music; this.arm(DUR.music); this.save(); return this.push(); }
+    if (r.step == "prep") { const D0 = r.audio ? 1500 : 0; r.step = "q"; r.t0 = r.audio ? Date.now() + D0 : null; r.start = Date.now() + D0; r.ends = r.start + DUR.music; this.arm(DUR.music + D0); this.save(); return this.push(); }
     if (r.step == "q") {
       r.step = "res"; r.ends = Date.now() + RES[r.type];
       if (r.type == "who" && r.list[r.i].b != null) {
@@ -1047,7 +1048,7 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
-    const v = { t: "state", whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
+    const v = { t: "state", now, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
     if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
@@ -1079,6 +1080,8 @@ export class Soiree {
         const t = MUSIC[r.list[r.i]]; o.q = "Quelle est cette chanson ?"; o.choices = r.choices.map((i) => [MUSIC[i][0], MUSIC[i][1]]);
         o.ok = r.step == "res" ? r.choices.indexOf(r.list[r.i]) : null;
         o.hasAudio = !!r.audio;
+        o.t0 = r.t0 || null;
+        if (!s.anim && g.sonTous) o.audio = r.audio;
         if (s.anim) { o.audio = r.audio; if (!r.audio) { o.play = t[0] + " – " + t[1]; o.ok = r.choices.indexOf(r.list[r.i]); } }
       }
       if (r.answers) { o.done = Object.keys(r.answers).length; o.mine = r.answers[s.pid] ? r.answers[s.pid].c : null; }

@@ -203,6 +203,7 @@ function on(m){
  if(m.t=='state'){
   if(m.me){pid=m.me;ls.set('jdn-pid',pid);pendingName=null}
   else if(pid&&!pendingName){pid=null;ls.set('jdn-pid',null)}
+  if(m.now){OFFS.push(m.now-Date.now());if(OFFS.length>30)OFFS.shift();OFF=Math.max(...OFFS)}
   const prev=S;S=m;render(prev);
  } else if(m.t=='ink')inkSeg(m.s);
  else if(m.t=='ink-all'){strokes={};ctxClear();for(const s of m.strokes)inkSeg(s)}
@@ -288,7 +289,7 @@ function render(prev){
  if(!me){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}endAt=Date.now()+r.left}else render.k=null;
- if(!(r&&r.type=='music'&&(r.step=='q'||r.step=='res')))stopAudio();
+ syncAudio();
  drawEl.hidden=!(r&&r.type=='draw'&&r.step!='intro');
  if(!(r&&r.type=='reflexe'&&r.step=='q')){rxClear();RX.n=null}
  renderHost();
@@ -362,19 +363,35 @@ function sel(r,me){
  }
 }
 
-let audio=null,audioSrc=null;
-function stopAudio(){if(audio){try{audio.pause()}catch(e){}audio=null;audioSrc=null}}
-function playAudio(src){unlock();stopAudio();audio=new Audio(src);audioSrc=src;audio.play().catch(()=>{})}
+// Blind test : un seul lecteur, débloqué au premier toucher (iPhone), puis calé sur l'heure du serveur
+const AU=new Audio();AU.preload='auto';let AUok=false,AUsrc=null,auT=null,OFF=null;const OFFS=[];
+const SIL='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+function auUnlock(){if(AUok)return;const keep=AUsrc;AU.muted=true;if(!keep)AU.src=SIL;const p=AU.play();if(p&&p.then)p.then(()=>{if(!keep){AU.pause()}AU.muted=false;AUok=true;if(S)render(S)}).catch(()=>{AU.muted=false})}
+document.addEventListener('click',auUnlock,true);document.addEventListener('touchend',auUnlock,{capture:true,passive:true});
+window.AUdbg=()=>[AUsrc?AUsrc.slice(-12):null,AU.paused,+AU.currentTime.toFixed(2),OFF,S&&S.sonTous];
+function stopAudio(){clearTimeout(auT);if(AUsrc){try{AU.pause()}catch(e){}AUsrc=null}}
+function syncAudio(){
+ clearTimeout(auT);const r=S&&S.r;
+ if(!(r&&r.type=='music'&&(r.step=='prep'||r.step=='q'||r.step=='res')&&r.audio)){stopAudio();return}
+ if(AUsrc!==r.audio){AUsrc=r.audio;AU.muted=false;AU.src=r.audio;try{AU.load()}catch(e){}}
+ if(r.step=='prep'||!r.t0){if(!AU.paused)AU.pause();return}
+ const pos=(Date.now()+(OFF||0)-r.t0)/1000;
+ if(pos>=30){AU.pause();return}
+ if(pos<0){if(!AU.paused)AU.pause();try{if(AU.currentTime)AU.currentTime=0}catch(e){}auT=setTimeout(syncAudio,Math.min(-pos*1000,2000));return}
+ if(AU.paused){try{AU.currentTime=pos}catch(e){}AU.play().catch(()=>{})}
+ else if(Math.abs(AU.currentTime-pos)>.35){try{AU.currentTime=pos}catch(e){}}
+ auT=setTimeout(syncAudio,1000);
+}
 
 function quiz(r,me){
  const mus=r.type=='music',lbl=mus?'Blind test':'Quiz';
  if(r.step=='prep'){
   if(S.anim){
    app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.audio
-    ?`<div class="splash" style="min-height:50vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:19px;font-weight:600;margin:0">Posez votre téléphone au milieu de la table,<br>volume à fond, puis :</p><button class="b Y" data-play style="font-size:24px;padding:20px">LANCER L'EXTRAIT</button><p class="soft">Vous jouez aussi : vous ne voyez pas le titre.</p></div>`
+    ?`<div class="splash" style="min-height:50vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:19px;font-weight:600;margin:0">${S.sonTous?'Le son sortira de tous les téléphones.<br>Tout le monde monte le volume, puis :':'Posez votre téléphone au milieu de la table,<br>volume à fond, puis :'}</p><button class="b Y" data-play style="font-size:24px;padding:20px">LANCER L'EXTRAIT</button><p class="soft">Vous jouez aussi : vous ne voyez pas le titre.</p></div>`
     :r.hasAudio===false&&r.play?`<div class="panel" style="text-align:center"><p style="margin:0">L'extrait n'a pas pu être chargé. Lancez cette chanson vous-même :</p><div class="big" style="font-size:30px;color:var(--y)">${esc(r.play)}</div><p class="soft">Puis touchez « C'est lancé ! » en bas. Vous ne jouez pas cette question.</p></div>`
     :`<div class="splash" style="min-height:50vh"><p class="soft">Chargement de l'extrait…</p></div>`}`;
-  } else app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div><div class="splash" style="min-height:60vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">OUVREZ GRAND LES OREILLES…</div><p class="soft">La chanson va démarrer.</p></div>`;
+  } else app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div><div class="splash" style="min-height:60vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">OUVREZ GRAND LES OREILLES…</div>${S.sonTous?`<p style="font-size:19px;font-weight:600">Monte le volume : la chanson va sortir de ton téléphone !</p>${AUok?'<p class="soft">Son activé ✔</p>':'<button class="b Y" style="max-width:320px">ACTIVER LE SON</button>'}`:'<p class="soft">La chanson va démarrer.</p>'}</div>`;
   return;
  }
  const res=r.step=='res',ans=r.mine!=null,me2=meP(),locked=ans||res||(S.anim&&mus&&!r.hasAudio);
@@ -528,7 +545,7 @@ function renderHost(){
  host.hidden=false;const r=S.r;
  if(r){
   const lab=r.step=='pause'?'MANCHE SUIVANTE':r.step=='intro'?'C\'EST PARTI !':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'QUESTION SUIVANTE':r.mixLeft?'Jeu suivant':'Fin de la partie');
-  hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>`;
+  hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>${r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:''}`;
  } else {
   hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">Environ 1 minute de chaque jeu, au hasard. Ou un seul jeu :</p>
   ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
@@ -556,7 +573,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.mul!=null&&!b.disabled){sfx.pop();const i=+b.dataset.mul;MS=MS.includes(i)?MS.filter(x=>x!=i):[...MS,i];if(b.dataset.max&&MS.length>+b.dataset.max)MS=MS.slice(-b.dataset.max);render(S);return}
  if(b.hasAttribute('data-mulok')&&!b.disabled&&MS.length){sfx.pop();send({t:'ans',m:MS});S.r.mine=MS.slice().sort();render(S);return}
  if(b.dataset.ans!=null&&!b.disabled){sfx.pop();send({t:'ans',c:+b.dataset.ans});S.r.mine=+b.dataset.ans;render(S);return}
- if(b.hasAttribute('data-play')){playAudio(S.r.audio);send({t:'next'});return}
+ if(b.hasAttribute('data-play')){send({t:'next'});return}
+ if(b.dataset.son!=null){send({t:'son',all:b.dataset.son=='1'});return}
  if(b.hasAttribute('data-confetti')){confetti(80);sfx.good();return}
  if(b.dataset.kick){if(confirm('Retirer ce joueur ?'))send({t:'kick',pid:b.dataset.kick});return}
  const h=b.dataset.h;if(!h)return;
