@@ -612,9 +612,13 @@ function famItems(births, perso, names) {
   // Mois le plus fêté, anniversaire le plus près de Noël
   const cm = {}; P.forEach((p) => (cm[MOIS[p.m - 1]] = (cm[MOIS[p.m - 1]] || 0) + 1));
   const tm = uniqueMax(cm); if (tm) add("mois_top", { k: "fam", why: `${cm[tm]} anniversaires en ${tm}.`, q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...pick4(tm, MOIS) });
-  const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, 11, 25); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
-  const near = P.slice().sort((a, b) => dist(a) - dist(b));
-  if (dist(near[0]) < dist(near[1])) add("noel", { k: "fam", why: nd(near[0]) + ", à " + Math.round(dist(near[0])) + " jours de Noël.", q: "Qui dans la famille a son anniversaire le plus près de Noël ?", ...pick4(near[0].name, P.map((x) => x.name)) });
+  // « Qui est né le plus près de … ? » : Noël et d'autres fêtes (une seule par manche)
+  const FETES = [["noel", 25, 12, "de Noël"], ["valentin", 14, 2, "de la Saint-Valentin"], ["patrick", 17, 3, "de la Saint-Patrick"], ["poisson", 1, 4, "du 1er avril"], ["musique", 21, 6, "de la fête de la musique"], ["juillet", 14, 7, "du 14 juillet"], ["halloween", 31, 10, "d'Halloween"], ["nicolas", 6, 12, "de la Saint-Nicolas"], ["chandeleur", 2, 2, "de la Chandeleur"], ["epiphanie", 6, 1, "de l'Épiphanie (la galette)"], ["catherine", 25, 11, "de la Sainte-Catherine"], ["an", 1, 1, "du jour de l'An"]];
+  for (const [fk, fd, fm, ftxt] of FETES) {
+    const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, fm - 1, fd); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
+    const near = P.slice().sort((a, b) => dist(a) - dist(b));
+    if (dist(near[0]) < dist(near[1])) add("fete_" + fk, { k: "fam", why: nd(near[0]) + (dist(near[0]) ? ", à " + Math.round(dist(near[0])) + " jour" + (Math.round(dist(near[0])) > 1 ? "s" : "") + " près." : ", pile ce jour-là !"), q: `Qui dans la famille a son anniversaire le plus près ${ftxt} ?`, ...pick4(near[0].name, P.map((x) => x.name)) });
+  }
   if (Y.length >= 4) {
     // « Qui est le plus âgé : X ou Y ? » retirée à la demande de Paul (14/12)
     const p = shuffle(Y)[0]; add("age", { k: "proche", why: nd(p) + ".", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
@@ -650,7 +654,7 @@ function famItems(births, perso, names) {
 }
 // Choisit n questions sans répéter un modèle déjà posé dans la soirée (tant qu'il en reste d'autres)
 function famPick(all, n, usedT, usedU) {
-  const grp = (t) => (t.startsWith("jours") ? "jours" : t);
+  const grp = (t) => (t.startsWith("jours") ? "jours" : t.startsWith("fete") ? "fete" : t);
   const pool = all.filter((x) => !x.u || !usedU.includes(x.u));
   let fresh = pool.filter((x) => !usedT.includes(x.t));
   if (!fresh.length) { usedT.length = 0; fresh = pool; }
