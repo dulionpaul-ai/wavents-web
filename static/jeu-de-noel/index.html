@@ -139,6 +139,8 @@ body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70
 .strike{text-decoration:line-through;opacity:.7}
 .ch.mel{position:relative;height:360px;display:block}.ch.mel .b{position:absolute;left:30px;width:calc(100% - 60px);min-height:62px}
 .lt{display:inline-block}
+.tome{font-family:'Lilita One',sans-serif;text-align:center;font-size:30px;background:var(--y);color:#3a2300;border-radius:16px;padding:8px;margin:4px 0 6px;animation:tomeP 1s ease-in-out infinite alternate}
+@keyframes tomeP{from{transform:scale(1)}to{transform:scale(1.05)}}
 .x2{background:var(--y);color:#3a2300;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:4px 10px;margin:6px auto 4px;font-size:16px;letter-spacing:.5px;max-width:420px}
 </style>
 </head>
@@ -648,9 +650,10 @@ function draw(r,me,prev){
   app.innerHTML=top+`<p class="soft">Le mot était</p><div class="big" style="color:var(--y)">${esc(r.word.toUpperCase())}</div>
   <div class="panel">${r.finders.length?r.finders.map(f=>`<div class="rank">${av(f.col)}<span>${esc(f.name)}</span><span class="sc">+${f.pts}</span></div>`).join('')+`<div class="rank">${av(r.drawerCol)}<span>${esc(r.drawerName)} (dessin)</span><span class="sc">+${r.drawerPts}</span></div>`:'<p style="margin:0;text-align:center">Personne n\'a trouvé…</p>'}</div>`;
  } else if(mine){
-  app.innerHTML=top+`<div style="text-align:center;font-size:18px;font-weight:700;line-height:1.2">Dessine : <span style="font-family:'Lilita One';font-size:30px;color:var(--y)">${esc(r.word.toUpperCase())}</span></div><p class="soft" style="margin:0;text-align:center">${r.found} sur ${Math.max(0,r.total-1)} ont trouvé</p>`;
+  if(newTurn){buzz([200,100,200]);sfx.intro()}
+  app.innerHTML=top+`<div class="tome">✏️ À TOI DE DESSINER !</div><div style="text-align:center;font-size:17px;font-weight:700;line-height:1.2">Dessine ce mot avec ton doigt (pas de lettres) : <span style="font-family:'Lilita One';font-size:30px;color:var(--y)">${esc(r.word.toUpperCase())}</span></div><p class="soft" style="margin:0;text-align:center">${r.found} sur ${Math.max(0,r.total-1)} ont trouvé</p>`;
  } else {
-  app.innerHTML=top+`<p class="soft" style="margin:0"><b>${esc(r.drawerName)}</b> dessine…</p>
+  app.innerHTML=top+`<p style="margin:0;font-weight:700">C'est <b style="color:var(--y)">${esc(r.drawerName)}</b> qui dessine : devine le mot !</p>
   ${r.foundMe?`<div class="big" style="font-size:30px;color:var(--g)">TROUVÉ : ${esc(r.word.toUpperCase())}</div>`:`<div class="big" style="font-size:28px;letter-spacing:.14em">${esc(r.hint)}</div>`}`;
  }
  document.getElementById('pal').hidden=!(mine&&!res);

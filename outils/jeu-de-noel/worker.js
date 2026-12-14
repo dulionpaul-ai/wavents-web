@@ -1185,6 +1185,7 @@ export class Soiree {
       return;
     }
     if (r.type == "draw") {
+      { const on = this.online(); if (!on.has(r.list[r.i])) { const alt = shuffle([...on]).sort((x, y) => g.drawn.includes(x) - g.drawn.includes(y))[0]; if (alt) r.list[r.i] = alt; } } // dessinateur parti : quelqu'un de connecté le remplace
       r.drawer = r.list[r.i]; g.drawn.push(r.drawer);
       r.word = DRAW[this.pick("draw", 1, DRAW.length)[0]];
       r.found = {}; r.feed = []; r.drawerPts = 0; this.strokes = []; this.bcast({ t: "clear" });
