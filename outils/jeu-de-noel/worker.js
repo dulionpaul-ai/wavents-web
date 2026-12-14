@@ -497,7 +497,10 @@ const EXPL = {"La tomate est un fruit.": "Vrai : pour les botanistes, c'est un f
 const RT = { calc: 8000, vf: 7000, cult: 11000, enig: 20000, proche: 18000, fam: 12000, multi: 16000 };
 
 // Règle de points commune : bonne réponse = 500, plus 1 point par dixième de seconde restant sur le chrono
-const SPD = (D, ms) => 500 + Math.floor(Math.max(0, D - (ms || 0)) / 100);
+// Chaque catégorie vaut ~2 000 points sans le temps : la valeur d'une question dépend du nombre de questions de la catégorie
+const BASE = (r) => ({ quiz: 400, music: 1000, draw: 1000, who: 1000, reflexe: 670, rafale: 500, visages: 500, quiest: 670, famille: 670 })[r.sub || r.type] || 500;
+// bonne réponse = valeur de la question + 1 point par dixième de seconde restant (200 au plus)
+const SPD = (B, D, ms) => B + Math.min(200, Math.floor(Math.max(0, D - (ms || 0)) / 100));
 
 function calc() {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -982,7 +985,7 @@ export class Soiree {
       const txt = String(m.txt || "").trim().slice(0, 40); if (!txt) return;
       const a = norm(txt), b = norm(r.word);
       if (a == b || (b.length >= 5 && lev(a, b) <= 1)) {
-        const x = r.x2 ? 2 : 1, k = Object.keys(r.found).length, pts = (500 + Math.min(200, Math.floor(Math.max(0, r.ends - Date.now()) / 100))) * x;
+        const x = r.x2 ? 2 : 1, k = Object.keys(r.found).length, pts = SPD(BASE(r), r.ends - Date.now(), 0) * x;
         r.found[s.pid] = pts; p.score += pts;
         const d = g.players[r.drawer]; if (d) { d.score += 100 * x; r.drawerPts += 100 * x; }
         r.feed.push({ n: p.name, ok: 1, pts }); this.save(); this.checkDone();
@@ -1221,23 +1224,23 @@ export class Soiree {
       if (r.type == "who" && r.list[r.i].b != null) {
         r.gains = {}; const B = (g.bonus || [])[r.list[r.i].b]; r.answer = B ? B.a : "?";
         const by = Object.fromEntries(this.cands().map((x) => [x.id, x.name]));
-        for (const [pid, t] of Object.entries(r.votes)) { const nm = by[t] || (g.players[t] || {}).name || (String(t).startsWith("n:") ? t.slice(2) : ""); if (B && norm(nm) == norm(B.a) && g.players[pid]) { r.gains[pid] = 600; g.players[pid].score += 600; } }
+        for (const [pid, t] of Object.entries(r.votes)) { const nm = by[t] || (g.players[t] || {}).name || (String(t).startsWith("n:") ? t.slice(2) : ""); if (B && norm(nm) == norm(B.a) && g.players[pid]) { r.gains[pid] = BASE(r); g.players[pid].score += BASE(r); } }
       }
       if (r.type == "who" && r.list[r.i].v) {
         r.gains = {};
-        if (r.truth != null && r.truth >= 0) for (const [pid, c] of Object.entries(r.votes)) if (c == r.truth && g.players[pid]) { r.gains[pid] = 600; g.players[pid].score += 600; }
+        if (r.truth != null && r.truth >= 0) for (const [pid, c] of Object.entries(r.votes)) if (c == r.truth && g.players[pid]) { r.gains[pid] = BASE(r); g.players[pid].score += BASE(r); }
       }
       if (r.type == "rafale" && r.list[r.i].k == "proche") {
         const it = r.list[r.i]; r.gains = {}; r.bonus = {};
         const L = Object.entries(r.answers).filter(([pid, a]) => a.v != null && g.players[pid]).sort((x, y) => Math.abs(x[1].v - it.ans) - Math.abs(y[1].v - it.ans) || x[1].ms - y[1].ms);
-        const P = [600, 450, 300, 150]; // le plus proche : classement par précision
+        const b = BASE(r), P = [b, b * 0.75, b * 0.5, b * 0.25].map((x) => Math.round(x / 10) * 10); // le plus proche : classement par précision
         L.forEach(([pid, a], k) => { const pts = (P[k] || 0) + (a.v == it.ans ? 200 : 0); if (pts) { r.gains[pid] = pts; g.players[pid].score += pts; } });
         r.prox = L.slice(0, 5).map(([pid, a]) => ({ pid, v: a.v }));
       } else if (r.type == "reflexe") {
         r.gains = {};
         const L = Object.entries(r.taps).filter(([pid, t]) => !t.early && g.players[pid]).sort((x, y) => x[1].ms - y[1].ms);
         // règle générale : 500 + 1 point par dixième de seconde gagné (sur 3 secondes)
-        L.forEach(([pid, t]) => { const pts = SPD(3000, t.ms || 3000); r.gains[pid] = pts; g.players[pid].score += pts; });
+        L.forEach(([pid, t]) => { const pts = SPD(BASE(r), 3000, t.ms || 3000); r.gains[pid] = pts; g.players[pid].score += pts; });
       } else if (r.type == "quiz" || r.type == "music" || r.type == "rafale") {
         const ok = r.type == "rafale" ? r.list[r.i].ok : r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.good);
         const D = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : DUR[r.type];
@@ -1248,12 +1251,12 @@ export class Soiree {
           const it0 = r.type == "rafale" ? r.list[r.i] : null;
           if (it0 && it0.vis && a && a.mm) { // Visages mélangés : 2 bonnes personnes = plein tarif, 1 seule = 300
             const good = a.mm.filter((x) => it0.oks.includes(x)).length, bad = a.mm.length - good;
-            const pts = good == 2 && !bad ? SPD(D, a.ms) : good >= 1 && a.mm.length <= 2 ? 250 : 0;
+            const pts = good == 2 && !bad ? SPD(BASE(r), D, a.ms) : good >= 1 && a.mm.length <= 2 ? BASE(r) / 2 : 0;
             if (pts) { r.gains[pid] = pts; r.bonus[pid] = 0; pl.score += pts; }
           } else if (a && (it0 && it0.k == "multi" ? a.mm && a.mm.join() == it0.oks.join() : a.c == ok)) {
             // Pas de bonus de série. La bonne réponse compte bien plus que la vitesse (600 + 200 max), pour que les plus lents aient leur chance
             const bonus = 0;
-            const pts = SPD(D, a.ms); // règle générale : 500 + 1 point par dixième de seconde restant
+            const pts = SPD(BASE(r), D, a.ms); // règle générale : 500 + 1 point par dixième de seconde restant
             r.gains[pid] = pts; r.bonus[pid] = bonus; pl.score += pts;
           }
         }
