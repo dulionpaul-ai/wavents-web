@@ -58,6 +58,13 @@ button.av:active svg{transform:scale(.92)}
 .rank svg{width:30px;height:30px;flex:none}
 .rank .sc{margin-left:auto;font-variant-numeric:tabular-nums}
 .rank.me{background:var(--y);color:#3a2300}
+.rank{position:relative}.crown{position:absolute;left:4px;top:-15px;font-size:20px;animation:bob 1.2s ease-in-out infinite}
+.gain{position:absolute;right:10px;top:-11px;font:400 16px 'Lilita One';color:var(--g);background:#0d3b22;border-radius:10px;padding:0 8px;animation:gpop 2.2s ease-out forwards}
+.lead{font:400 22px 'Lilita One';color:var(--y);text-align:center;margin:4px 0 2px;animation:zoom .7s .9s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes gpop{0%{transform:translateY(8px) scale(.6);opacity:0}15%{transform:translateY(-3px) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-8deg)}}
+@keyframes zoom{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.crown,.gain,.lead{animation:none}}
 .up{color:var(--g);font-size:13px}.me .up{color:#0a6b33}.dn{color:var(--r);font-size:13px}
 .big{font-family:"Lilita One";text-align:center;font-size:clamp(36px,11vw,56px);line-height:1.05;margin:8px 0;overflow-wrap:anywhere}
 .pts{font-family:"Lilita One";font-size:64px;text-align:center;line-height:1;text-shadow:0 5px 0 rgba(0,0,0,.35)}
@@ -94,6 +101,10 @@ form.g .b{width:auto;flex:none;padding:0 18px}
 .cols{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0 16px}
 .cols button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
 .cols button.on{border-color:#fff;transform:scale(1.15)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:340px;margin:8px auto 4px}
+.figs button{background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:16px;padding:6px;min-height:44px}
+.figs button.on{border-color:var(--y);background:rgba(255,201,40,.15)}
+.figs svg{width:100%;aspect-ratio:1;display:block}
 details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700;padding:8px 0;text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chip{background:rgba(255,255,255,.13);border-radius:999px;padding:6px 14px;font-weight:700}
@@ -133,17 +144,29 @@ const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8
 const BTN=['R','C','G','O'];
 const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'La famille',verite:'Vrai ou pas ?',bonus:'Question bonus'};
 const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Feu vert, Père Noël ou chrono caché : lis bien la consigne !',famille:'Anniversaires, signes, âges… Connais-tu ta famille ?',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
-let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*8)),showQR=false,showAdmin=false,prevRanks={},lastFx='';
+let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*64)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const av=c=>`<svg viewBox="0 0 48 48" style="fill:${COLS[(c|0)%8]}" aria-hidden="true"><use href="#a"/></svg>`;
+const EY=(y=25,d=7,r=4.6,q=2.2)=>`<circle cx="${24-d}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${24+d}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${25-d}" cy="${y+1}" r="${q}" fill="#160f3d"/><circle cx="${25+d}" cy="${y+1}" r="${q}" fill="#160f3d"/>`;
+const SM=(y=33)=>`<path d="M18 ${y}q6 5 12 0" stroke="#160f3d" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+const FIGS=[
+ ["Bonnet",c=>`<circle cx="24" cy="27" r="19" fill="${c}"/>${EY()}${SM()}<path d="M9 15q15-17 30 0z" fill="#ff4d6d"/><path d="M8 15h32" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="10" r="4" fill="#fff"/>`],
+ ["Renne",c=>`<path d="M14 14 9 4M11 9 5 8M34 14l5-10M37 9l6-1" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="27" rx="16" ry="18" fill="${c}"/><ellipse cx="10" cy="20" rx="5" ry="3" fill="${c}"/><ellipse cx="38" cy="20" rx="5" ry="3" fill="${c}"/>${EY(23,6)}<circle cx="24" cy="34" r="5" fill="#e8102e"/><circle cx="22.5" cy="32.5" r="1.4" fill="#fff"/>`],
+ ["Bonhomme",c=>`<circle cx="24" cy="36" r="11" fill="#fff"/><circle cx="24" cy="19" r="11" fill="#fff"/><rect x="14" y="2" width="20" height="9" rx="2" fill="#160f3d"/><rect x="10" y="9" width="28" height="4" rx="2" fill="#160f3d"/><circle cx="20" cy="18" r="1.8" fill="#160f3d"/><circle cx="28" cy="18" r="1.8" fill="#160f3d"/><path d="M24 21l7 2-7 1z" fill="#ff8a2b"/><path d="M13 28q11 5 22 0v4q-11 5-22 0z" fill="${c}"/><rect x="29" y="30" width="5" height="10" rx="2" fill="${c}"/>`],
+ ["Lutin",c=>`<path d="M6 22l8-4v10zM42 22l-8-4v10z" fill="#ffd2b0"/><circle cx="24" cy="27" r="15" fill="#ffd2b0"/><path d="M9 18Q20-6 40 6l-4 4q-8-2-9 8z" fill="${c}"/><circle cx="40" cy="6" r="3.5" fill="#fff"/><path d="M9 18h20" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>${EY(26,6)}${SM(34)}<circle cx="15" cy="31" r="2.5" fill="#ff9aa8"/><circle cx="33" cy="31" r="2.5" fill="#ff9aa8"/>`],
+ ["Pingouin",c=>`<ellipse cx="24" cy="26" rx="17" ry="20" fill="${c}"/><ellipse cx="24" cy="30" rx="11" ry="14" fill="#fff"/>${EY(21,5)}<path d="M20 27h8l-4 5z" fill="#ff8a2b"/><path d="M7 26q-4 8 2 12M41 26q4 8-2 12" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/>`],
+ ["Chat",c=>`<path d="M8 22 10 4l11 9zM40 22 38 4l-11 9z" fill="${c}"/><circle cx="24" cy="27" r="17" fill="${c}"/>${EY(25,7)}<path d="M22 31h4l-2 2z" fill="#ff6fd8"/><path d="M24 33q-3 4-6 1M24 33q3 4 6 1M4 28l10 1M4 33l10-1M44 28l-10 1M44 33l-10-1" stroke="#160f3d" stroke-width="1.6" fill="none" stroke-linecap="round"/>`],
+ ["Monstre",c=>`<path d="M12 12 9 3l8 6M36 12l3-9-8 6" fill="${c}"/><rect x="6" y="8" width="36" height="36" rx="14" fill="${c}"/><circle cx="24" cy="22" r="9" fill="#fff"/><circle cx="25" cy="23" r="4.5" fill="#160f3d"/><path d="M14 34q10 7 20 0z" fill="#160f3d"/><path d="M18 35l2 3 2-3M26 35l2 3 2-3" fill="#fff"/>`],
+ ["Pain d'épices",c=>`<circle cx="24" cy="14" r="10" fill="#c9773a"/><path d="M10 24q14-6 28 0l-3 4-5-1v8l4 9h-6l-4-6-4 6h-6l4-9v-8l-5 1z" fill="#c9773a"/>${EY(13,4,2.6,1.3)}<path d="M20 17q4 3 8 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="24" cy="28" r="2" fill="${c}"/><circle cx="24" cy="34" r="2" fill="${c}"/><path d="M19 23q5 3 10 0" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+];
+const av=c=>{c=c|0;return `<svg viewBox="0 0 48 48" aria-hidden="true">${FIGS[(c>>3)%8][1](COLS[c%8])}</svg>`};
 const fmt=n=>Number(n).toLocaleString('fr-FR');
 
 /* ---------- sons ---------- */
 let AC=null;
 const unlock=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}};
 document.addEventListener('pointerdown',unlock,{passive:true});
-function tone(f,t0,d,type='square',v=.06){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}
+function tone(f,t0,d,type='square',v=.06){return;if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}
 const sfx={good(){tone(660,0,.12);tone(880,.1,.12);tone(1320,.2,.25)},bad(){tone(220,0,.25,'sawtooth',.05);tone(165,.2,.35,'sawtooth',.05)},tick(){tone(1000,0,.05,'square',.03)},intro(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.18))},pop(){tone(740,0,.08,'triangle',.08)}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function confetti(n=60){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=COLS[i%8];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=(1.8+Math.random()*1.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
@@ -186,19 +209,46 @@ const meP=()=>S&&S.players.find(p=>p.pid==S.me);
 const sorted=()=>S.players.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
 function pause(r){
  app.innerHTML=`<h1 style="margin-top:8px">PAUSE</h1><p class="soft" style="font-size:19px">Prochain jeu : <b style="color:var(--y)">${esc(GNAME[r.next]||'')}</b><br>${S.anim?'Lance la suite quand tout le monde est prêt.':'On attend que l\'animateur lance la suite…'}</p>
- <div class="panel"><h2>Classement</h2>${ranking(5)}</div><p class="soft">Encore ${r.mixLeft} jeu${r.mixLeft>1?'x':''} dans cette partie.</p>`;
+ <div class="panel"><h2>Classement</h2>${ranking(99,'round')}</div><p class="soft">Encore ${r.mixLeft} jeu${r.mixLeft>1?'x':''} dans cette partie.</p>`;
 }
-function ranking(n){
- const L=sorted(),i=L.findIndex(p=>p.pid==S.me);
- const row=(p,k)=>{const was=prevRanks[p.pid],d=was!=null?was-k:0;return `<div class="rank ${p.pid==S.me?'me':''}">${av(p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(p.score)}</span></div>`};
- return L.slice(0,n).map(row).join('')+(i>=n?row(L[i],i):'');
+// Classement : mode 'q' (depuis la dernière question) ou 'round' (depuis le début du jeu) = animé
+function ranking(n,mode){
+ const L=sorted(),i=L.findIndex(p=>p.pid==S.me),B=mode=='round'?roundSnap:mode=='q'?qSnap:null;
+ const row=(p,k)=>{const was=B&&B.r[p.pid]!=null?B.r[p.pid]:k,d=was-k,from=B&&B.s[p.pid]!=null?B.s[p.pid]:p.score;
+  return `<div class="rank ${p.pid==S.me?'me':''}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${av(p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B?from:p.score)}</span></div>`};
+ let lead='';if(B){const old=Object.entries(B.r).find(([,k])=>k==0);if(L[0]&&L[0].score>0&&old&&old[0]!=L[0].pid)lead=`<div class="lead">${esc(L[0].name)} prend la tête !</div>`}
+ if(B)requestAnimationFrame(animRanks);
+ return lead+L.slice(0,n).map(row).join('')+(i>=n?row(L[i],i):'');
 }
-const snapRanks=()=>{prevRanks={};sorted().forEach((p,k)=>prevRanks[p.pid]=k)};
+// Typographie française : la ponctuation haute ne part jamais seule à la ligne (espace insécable)
+const frTxt=t=>t.replace(/[ \u00a0]([?!:;»%])/g,'\u202f$1').replace(/«[ \u00a0]/g,'«\u202f');
+function frFix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))continue;const v=frTxt(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
+new MutationObserver(ms=>{for(const m of ms){if(m.type=='characterData')frFix(m.target.parentNode||m.target);else for(const x of m.addedNodes)if(x.nodeType==1||x.nodeType==3)frFix(x.nodeType==3?x.parentNode||x:x)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+frFix(document.body);
+let qSnap=null,roundSnap=null,animKey=null;
+const snap=()=>{const o={r:{},s:{}};sorted().forEach((p,k)=>{o.r[p.pid]=k;o.s[p.pid]=p.score});return o};
+const snapRanks=()=>{qSnap=snap()};
+function animRanks(){
+ if(animKey===render.k)return;animKey=render.k;
+ const rows=[...app.querySelectorAll('.rank[data-k]')];if(!rows.length)return;
+ const h=rows[0].offsetHeight+7,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ rows.forEach(el=>{const k=+el.dataset.k,was=+el.dataset.was,from=+el.dataset.from,to=+el.dataset.to,sc=el.querySelector('.sc');
+  if(to>from){el.insertAdjacentHTML('beforeend',`<span class="gain">+${fmt(to-from)}</span>`);
+   const t0=performance.now()+400;const tick=t=>{const x=Math.max(0,Math.min(1,(t-t0)/900));sc.textContent=fmt(Math.round(from+(to-from)*x));if(x<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+  else sc.textContent=fmt(to);
+  if(was!=k&&!still)el.animate([{transform:`translateY(${(was-k)*h}px)`},{transform:`translateY(${(was-k)*h}px)`,offset:.35},{transform:'none'}],{duration:1900,easing:'cubic-bezier(.3,1.25,.5,1)'});
+ });
+}
 
+function figPicker(attr){
+ const f=(myCol>>3)%8,c=myCol%8;
+ return `<div class="figs">${FIGS.map((x,i)=>`<button type="button" ${attr}="${i*8+c}" class="${i==f?'on':''}" aria-label="${x[0]}"><svg viewBox="0 0 48 48">${x[1](COLS[c])}</svg></button>`).join('')}</div>
+ <div class="cols">${COLS.map((x,i)=>`<button type="button" ${attr}="${f*8+i}" style="background:${x}" class="${i==c?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div>`;
+}
 function joinView(){
  app.innerHTML=`<h1 style="margin-top:4vh">NOËL<br>EN FAMILLE</h1>
  <div id="jav" style="margin:18px auto 0;width:110px">${av(myCol)}</div>
- <p class="soft">Choisis ta couleur</p><div class="cols">${COLS.map((c,i)=>`<button type="button" data-col="${i}" style="background:${c}" class="${i==myCol?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div>
+ <p class="soft">Choisis ta figurine et sa couleur</p><div id="fp">${figPicker('data-col')}</div>
  <div id="gl"></div>
  <form id="join" class="g1" hidden><input id="name" maxlength="16" autocomplete="given-name" placeholder="Ton prénom…" aria-label="Ton prénom" required><button class="b Y">JOUER</button></form>`;
  guestList();
@@ -231,7 +281,7 @@ function render(prev){
 
 function fx(r,prev){
  const k=r.type+r.n+r.step;if(k==lastFx)return;lastFx=k;
- if(r.step=='intro'){sfx.intro();buzz(80)}
+ if(r.step=='intro'){roundSnap=snap();sfx.intro();buzz(80)}
  if(r.step=='q'){snapRanks();buzz(40)}
  if(r.step=='res'&&r.type=='reflexe'){if(r.gain)confetti(30)}
  else if(r.step=='res'&&(r.v||r.answer!=null)&&r.gain){sfx.good();confetti(40);buzz([40,60,40])}
@@ -248,7 +298,7 @@ function lobby(me){
  <p class="soft">${on} joueur${on>1?'s':''} dans la salle</p>
  ${S.anim&&showQR?`<div class="qr">${qrSvg()}</div><p class="soft">${LINK.replace('https://','')}</p>`:''}
  ${any?`<div class="panel"><h2>Classement</h2>${ranking(5)}</div>`:''}
- ${!S.anim?`<details><summary>Changer ma couleur</summary><div class="cols">${COLS.map((c,i)=>`<button type="button" data-mycol="${i}" style="background:${c}" class="${i==me.col?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div></details>`:''}
+ ${!S.anim?`<details ${showFig?'open':''} id="figd"><summary>Changer ma figurine</summary>${(myCol=me.col|0,figPicker('data-mycol'))}</details>`:''}
  ${S.anim?`<details ${showAdmin?'open':''} id="adm"><summary>Réglages de l'animateur</summary><div class="panel"><p style="margin-top:0">Retirer un joueur (doublon, parti…) :</p><div class="chips">${S.players.map(p=>`<button class="chip" data-kick="${esc(p.pid)}">${esc(p.name)} ✕</button>`).join('')}</div>
  <p style="margin:16px 0 6px">La famille (un prénom par ligne). Chacun se choisit en arrivant, et tous apparaissent dans « Qui de nous » :</p><textarea id="gtxt" rows="12" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc((S.guests||[]).map(g=>g.n).join('\n'))}</textarea><button class="b Y" data-h="saveg" style="margin-top:8px">Enregistrer la liste</button>
  <p style="margin:16px 0 6px">Anniversaires (une ligne par personne, « Prénom : JJ/MM/AAAA », l'année est facultative) :</p><textarea id="btxt" rows="8" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc(S.births||'')}</textarea><button class="b Y" data-h="saveb" style="margin-top:8px">Enregistrer les anniversaires</button>
@@ -313,7 +363,7 @@ function quiz(r,me){
   const okTxt=Array.isArray(r.choices[r.ok])?r.choices[r.ok].join(' · '):r.choices[r.ok];
   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
   <p style="margin:0;font-weight:600">La réponse : <b style="color:var(--y)">${esc(okTxt)}</b></p></div>
-  <div class="panel">${ranking(5)}</div>`;
+  <div class="panel">${ranking(5,'q')}</div>`;
   return;
  }
  app.innerHTML=top+`${mus?`<div class="eq ${res?'stop':''}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`:''}<div class="q">${esc(r.q)}</div>
@@ -349,13 +399,13 @@ function rafale(r,me){
    ${done?`<p class="soft">Réponse envoyée ! ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<button class="b O" data-mulok ${sel.length?'':'disabled'} style="width:100%;margin-top:12px">VALIDER${sel.length?' ('+sel.length+')':''}</button><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
   } else {
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.oks.map(i=>r.choices[i]).join(' et '))}</b></p></div><div class="panel">${ranking(3)}</div>`;
+   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.oks.map(i=>r.choices[i]).join(' et '))}</b></p></div><div class="panel">${ranking(3,'q')}</div>`;
   }
   return;
  }
  if(res){
   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-  <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.choices[r.ok])}</b></p></div><div class="panel">${ranking(3)}</div>`;
+  <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.choices[r.ok])}</b></p></div><div class="panel">${ranking(3,'q')}</div>`;
   return;
  }
  const vf=r.kind=='vf';
@@ -459,8 +509,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.pick){unlock();pendingName=b.dataset.pick;ls.set('jdn-col',myCol);hello();for(const x of document.querySelectorAll('[data-pick]'))x.disabled=true;return}
  if(b.hasAttribute('data-notinlist')){guestList.typing=true;guestList();document.getElementById('name').focus();return}
  if(b.hasAttribute('data-backlist')){guestList.typing=false;guestList();return}
- if(b.dataset.col!=null){myCol=+b.dataset.col;ls.set('jdn-col',myCol);document.getElementById('jav').innerHTML=av(myCol);for(const x of document.querySelectorAll('[data-col]'))x.classList.toggle('on',x==b);return}
- if(b.dataset.mycol!=null){myCol=+b.dataset.mycol;ls.set('jdn-col',myCol);send({t:'col',col:myCol});return}
+ if(b.dataset.col!=null){myCol=+b.dataset.col;ls.set('jdn-col',myCol);document.getElementById('jav').innerHTML=av(myCol);const fp=document.getElementById('fp');if(fp)fp.innerHTML=figPicker('data-col');return}
+ if(b.dataset.mycol!=null){myCol=+b.dataset.mycol;ls.set('jdn-col',myCol);showFig=true;send({t:'col',col:myCol});return}
  if(b.dataset.vote){sfx.pop();send({t:'vote',target:b.dataset.vote});return}
  if(b.dataset.sel!=null){sfx.pop();send({t:'vote',c:+b.dataset.sel});return}
  if(b.hasAttribute('data-joker')){send({t:'vote',joker:1});return}

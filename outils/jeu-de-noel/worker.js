@@ -378,7 +378,7 @@ const PREP = 120000; // blind test : délai max avant que l'animateur lance l'ex
 const MIXN = { quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
 const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
-const COLORS = 8;
+const COLORS = 64; // couleur (0-7) + 8 × figurine (0-7)
 
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe")
