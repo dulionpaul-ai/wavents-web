@@ -230,7 +230,7 @@ const meP=()=>S&&S.players.find(p=>p.pid==S.me);
 const sorted=()=>S.players.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
 function pause(r){
  app.innerHTML=`<h1 style="margin-top:8px">PAUSE</h1><p class="soft" style="font-size:19px">${r.x2next?'Dernier jeu':'Prochain jeu'} : <b style="color:var(--y)">${esc(GNAME[r.next]||'')}</b>${r.x2next?'<br><b style="color:var(--y)">Points doublés : tout peut encore changer !</b>':''}<br>${S.anim?'Lance la suite quand tout le monde est prêt.':'On attend que l\'animateur lance la suite…'}</p>
- <div class="panel"><h2>Classement</h2>${ranking(99,'round')}</div><p class="soft">Encore ${r.mixLeft} jeu${r.mixLeft>1?'x':''} dans cette partie.</p>`;
+ <div class="panel"><h2>Classement</h2>${ranking(99,'round')}</div><p class="soft">${r.loop?'Les jeux s\'enchaînent jusqu\'à ce que l\'animateur dise stop.':`Encore ${r.mixLeft} jeu${r.mixLeft>1?'x':''} dans cette partie.`}</p>`;
 }
 // Classement : mode 'q' (depuis la dernière question) ou 'round' (depuis le début du jeu) = animé
 function ranking(n,mode){

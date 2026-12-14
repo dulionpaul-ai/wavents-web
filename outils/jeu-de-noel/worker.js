@@ -750,7 +750,7 @@ function famPick(all, n, usedT, usedU) {
   const grp = (t) => (t.startsWith("jours") ? "jours" : t.startsWith("fete") ? "fete" : t.startsWith("evt") ? "evt" : t.startsWith("meme") ? "meme" : t);
   const pool = all.filter((x) => !x.u || !usedU.includes(x.u));
   let fresh = pool.filter((x) => !usedT.includes(x.t));
-  if (!fresh.length) { usedT.length = 0; fresh = pool; }
+  if (!fresh.length) { usedT.length = 0; fresh = pool; famPick.wrapped = true; }
   const out = [], seen = new Set();
   for (const x of shuffle(fresh)) { if (out.length >= n) break; if (seen.has(grp(x.t))) continue; seen.add(grp(x.t)); out.push(x); }
   for (const x of shuffle(pool)) { if (out.length >= n) break; if (!out.includes(x) && !seen.has(grp(x.t))) { seen.add(grp(x.t)); out.push(x); } }
@@ -791,7 +791,7 @@ const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, refl
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
-const MIXN = { quiest: 4, visages: 4, quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
+const MIXN = { quiest: 3, visages: 4, quiz: 5, music: 2, draw: 2, rafale: 4, reflexe: 3, famille: 3, who: 2 };
 const GAMES = ["quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 80; // couleur (0-7) + 8 × figurine (0-9)
@@ -852,7 +852,7 @@ export class Soiree {
   visItems(count) {
     const g = this.g, f = g.faces || { morphs: [], photos: {} }, names = Object.keys(f.photos);
     let used = (g.used.vis = g.used.vis || []); let free = f.morphs.filter((x) => !used.includes(x.id));
-    if (free.length < count) { used.length = 0; free = f.morphs.slice(); }
+    if (free.length < count) { used.length = 0; free = f.morphs.slice(); this.wrapped = true; }
     const out = [], seen = new Set();
     // les préférés d'abord (au hasard), les autres seulement quand les préférés sont tous sortis
     for (const x of [...shuffle(free.filter((x) => x.fav)), ...shuffle(free.filter((x) => !x.fav))]) { // pas deux fois la même personne dans une manche
@@ -868,7 +868,7 @@ export class Soiree {
     const g = this.g, P = (g.faces || {}).photos || {}, pn = Object.keys(P).sort((p, q) => p.localeCompare(q, "fr"));
     const B = Object.entries(g.births || {}).filter(([, b]) => b && b.m && b.d), bn = B.map(([n]) => n).sort((p, q) => p.localeCompare(q, "fr"));
     const nB = B.length >= 4 ? Math.floor(count / 2) : 0, nP = pn.length >= 4 ? count - nB : 0;
-    const take = (key, pool, n) => { let used = (g.used[key] = g.used[key] || []); let free = pool.filter((x) => !used.includes(x)); if (free.length < n) { used.length = 0; free = pool.slice(); } const out = shuffle(free).slice(0, n); used.push(...out); return out; };
+    const take = (key, pool, n) => { let used = (g.used[key] = g.used[key] || []); let free = pool.filter((x) => !used.includes(x)); if (free.length < n) { used.length = 0; free = pool.slice(); this.wrapped = true; } const out = shuffle(free).slice(0, n); used.push(...out); return out; };
     const nrm = (s) => String(s).normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase();
     const photoOf = (n) => { const k = pn.find((p) => nrm(p) == nrm(n)) || pn.find((p) => nrm(p).startsWith(nrm(n)) || nrm(n).startsWith(nrm(p))); return k ? P[k] : null; };
     const ph = take("qeP", pn, nP).map((n) => ({ k: "qe", qe: "photo", q: "Qui est-ce ?", img: P[n], fx: 30 + Math.floor(Math.random() * 40), fy: 30 + Math.floor(Math.random() * 30), choices: pn, ok: pn.indexOf(n), who: n }));
@@ -905,7 +905,7 @@ export class Soiree {
   pick(kind, n, len) {
     const used = this.g.used[kind] || (this.g.used[kind] = []);
     let free = [...Array(len).keys()].filter((i) => !used.includes(i));
-    if (free.length < n) { this.g.used[kind] = []; free = [...Array(len).keys()]; }
+    if (free.length < n) { this.g.used[kind] = []; free = [...Array(len).keys()]; this.wrapped = true; }
     const out = shuffle(free).slice(0, n); this.g.used[kind].push(...out); return out;
   }
 
@@ -991,10 +991,10 @@ export class Soiree {
     }
     if (!s.anim) return;
     if (m.t == "start" && m.game == "mix") {
-      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : [], ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : [])]);
+      g.mixLoop = true; g.mixDone = []; g.playlist = []; this.refill();
       this.clear(); return this.nextInPlaylist();
     }
-    if (m.t == "start") g.playlist = [];
+    if (m.t == "start") { g.playlist = []; g.mixLoop = false; }
     if (m.t == "start" && m.game == "famille") return this.startRound("famille");
     if (m.t == "start" && m.game == "visages") return this.startRound("visages");
     if (m.t == "start" && m.game == "quiest") return this.startRound("quiest");
@@ -1006,12 +1006,13 @@ export class Soiree {
     if (m.t == "next" && r) return this.advance();
     if (m.t == "skip" && r) { // partie mixte : sauter le jeu en cours (ou le prochain, depuis la pause) sans arrêter la partie
       this.clear(); if (r.type == "pause" && g.playlist) g.playlist.shift();
+      this.refill();
       if (g.playlist && g.playlist.length) g.round = { type: "pause", list: [], i: 0, step: "pause", next: g.playlist[0], ends: 0 };
       else { g.round = null; g.playlist = []; }
       this.save(); return this.push();
     }
     if (m.t == "ose") { g.ose = !!m.on; this.save(); return this.push(); }
-    if (m.t == "stop") { this.clear(); g.round = null; g.playlist = []; g.podium = false; this.save(); return this.push(); }
+    if (m.t == "stop") { this.clear(); g.round = null; g.playlist = []; g.mixLoop = false; g.podium = false; this.save(); return this.push(); }
     if (m.t == "podium") { this.clear(); g.round = null; g.podium = true; this.save(); return this.push(); }
     if (m.t == "zero") { for (const q of Object.values(g.players)) { q.score = 0; q.streak = 0; } g.podium = false; this.save(); return this.push(); }
     if (m.t == "wipe") { this.clear(); g.players = {}; g.round = null; g.podium = false; g.drawn = []; g.targets = []; this.save(); return this.push(); }
@@ -1019,10 +1020,20 @@ export class Soiree {
   }
 
   // Partie mixte : environ 1 minute de chaque jeu, dans un ordre au hasard, enchaînés automatiquement
+  // Partie mixte en boucle : quand la liste est finie, on en tire une nouvelle, sans les jeux dont on a fait le tour
+  refill() {
+    const g = this.g; if (!g.mixLoop || (g.playlist || []).length) return;
+    const all = ["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...((g.bonus || []).length ? ["who"] : [])];
+    const ok = all.filter((t) => !(g.mixDone || []).includes(t));
+    // réflexe et rafale sont inépuisables : quand tous les autres jeux sont épuisés, c'est la fin
+    if (!ok.some((t) => t != "reflexe" && t != "rafale")) { g.mixLoop = false; g.playlist = []; return; }
+    let l = shuffle(ok); if (l.length > 1 && l[0] == g.mixLast) l.push(l.shift());
+    g.playlist = l;
+  }
   nextInPlaylist() {
-    const g = this.g; g.round = null;
-    while (!g.round && g.playlist && g.playlist.length) { const t = g.playlist.shift(); this.startRound(t, MIXN[t] || 2); }
-    if (g.round && !(g.playlist || []).length) { g.round.x2 = true; this.save(); this.push(); } // dernière manche de la partie mixte : points doublés
+    const g = this.g; g.round = null; this.refill();
+    while (!g.round && g.playlist && g.playlist.length) { const t = g.playlist.shift(); this.wrapped = false; famPick.wrapped = false; this.startRound(t, MIXN[t] || 2); g.mixLast = t; if (g.mixLoop && (this.wrapped || famPick.wrapped)) (g.mixDone = g.mixDone || []).push(t); if (!g.playlist.length) this.refill(); }
+    if (g.round && !g.mixLoop && !(g.playlist || []).length && g.mixDone) { g.round.x2 = true; this.save(); this.push(); } // dernière manche de la partie mixte : points doublés
     if (!g.round) { g.playlist = []; this.clear(); this.save(); this.push(); }
   }
 
@@ -1041,7 +1052,7 @@ export class Soiree {
       this.save(); return this.push();
     }
     if (type == "famille") {
-      const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...(g.absents || []), ...Object.values(g.players).map((p) => p.name)]), [...g.guests, ...(g.kids || []), ...Object.values(g.players).map((p) => p.name)], count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
+      const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...(g.absents || []), ...Object.values(g.players).map((p) => p.name)], [...g.guests, ...(g.kids || []), ...Object.values(g.players).map((p) => p.name)]), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
       g.last = "famille";
       g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: 0 };
       this.save(); return this.push();
@@ -1081,6 +1092,7 @@ export class Soiree {
 
   async beginItem() {
     const g = this.g, r = g.round;
+    if (r.i >= r.list.length) this.refill();
     if (r.i >= r.list.length && g.playlist && g.playlist.length) {
       // Pause entre deux jeux : on attend que l'animateur lance la manche suivante
       this.clear(); g.round = { type: "pause", list: [], i: 0, step: "pause", next: g.playlist[0], ends: 0 };
@@ -1211,8 +1223,8 @@ export class Soiree {
     const v = { t: "state", now, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
     if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
-    const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
-    if (r.type == "pause") { o.next = r.next; o.x2next = (g.playlist || []).length == 1; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
+    const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
+    if (r.type == "pause") { o.next = r.next; o.x2next = !g.mixLoop && (g.playlist || []).length == 1; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
     if (r.step == "intro") { v.r = o; return v; }
     if (r.type == "who") {
       const it = r.list[r.i]; o.kind = it.k;
