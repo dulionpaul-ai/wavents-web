@@ -261,9 +261,16 @@ const UNITS = [
 ];
 const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
-function famItems(births) {
+function famItems(births, perso, names) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
-  if (P.length < 4) return [];
+  const out0 = [];
+  // Questions perso écrites par l'animateur (« Qui ronfle le plus fort ? = Clem « Caribou » »), 4 prénoms au choix
+  const pool = [...new Set([...(names || []), ...P.map((p) => p.name)])];
+  (perso || []).forEach((x, i) => {
+    const others = shuffle(pool.filter((n) => norm(n) != norm(x.a))).slice(0, 3); if (others.length < 3) return;
+    const ch = shuffle([x.a, ...others]); out0.push({ t: "perso" + i, k: "fam", q: x.q, choices: ch, ok: ch.indexOf(x.a) });
+  });
+  if (P.length < 4) return out0;
   const Y = P.filter((p) => p.y);
   const pick4 = (good, pool) => { const others = shuffle(pool.filter((x) => x != good)).slice(0, 3); const ch = shuffle([good, ...others]); return { choices: ch, ok: ch.indexOf(good) }; };
   const uniqueMax = (cnt) => { const e = Object.entries(cnt).sort((a, b) => b[1] - a[1]); return e.length && (e.length == 1 || e[0][1] > e[1][1]) ? e[0][0] : null; };
@@ -327,7 +334,7 @@ function famItems(births) {
       }
     }
   }
-  return out;
+  return [...out0, ...out];
 }
 // Choisit n questions sans répéter un modèle déjà posé dans la soirée (tant qu'il en reste d'autres)
 function famPick(all, n, usedT, usedU) {
@@ -376,7 +383,7 @@ const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
 const MIXN = { quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
-const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
+const GAMES = ["quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 64; // couleur (0-7) + 8 × figurine (0-7)
 
@@ -499,7 +506,7 @@ export class Soiree {
     }
     if (!s.anim) return;
     if (m.t == "start" && m.game == "mix") {
-      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...((g.bonus || []).length ? ["who"] : []), ...(Object.keys(g.births || {}).length >= 4 ? ["famille"] : [])]);
+      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : [])]);
       this.clear(); return this.nextInPlaylist();
     }
     if (m.t == "start") g.playlist = [];
@@ -528,7 +535,7 @@ export class Soiree {
   startRound(type, count) {
     const g = this.g; this.clear(); g.podium = false;
     if (type == "famille") {
-      const it = famPick(famItems(g.births || {}), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
+      const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...Object.values(g.players).map((p) => p.name)]), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
       g.last = "famille";
       g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: Date.now() + INTRO };
       this.arm(INTRO); this.save(); return this.push();
@@ -685,8 +692,8 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
-    const v = { t: "state", whoOk: (g.bonus || []).length > 0, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
-    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4; }
+    const v = { t: "state", whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
+    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
