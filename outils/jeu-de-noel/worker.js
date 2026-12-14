@@ -965,7 +965,16 @@ export class Soiree {
     if (r.type == "quiz") r.answers = {};
     if (r.type == "music") {
       r.answers = {}; r.audio = null;
-      r.choices = shuffle([r.list[r.i], ...shuffle([...Array(MUSIC.length).keys()].filter((i) => i != r.list[r.i])).slice(0, 3)]);
+      // Le titre est souvent chanté dans l'extrait : on demande en général « Qui chante ? »,
+      // et de temps en temps (1 sur 4) on trouve le titre sur une version karaoké (voix retirée par le téléphone)
+      const ok = r.list[r.i], art = MUSIC[ok][1], era = MUSIC[ok][3];
+      r.kara = Math.random() < 0.25;
+      if (r.kara) r.choices = shuffle([ok, ...shuffle([...Array(MUSIC.length).keys()].filter((i) => i != ok)).slice(0, 3)]);
+      else {
+        const pool = shuffle([...Array(MUSIC.length).keys()].filter((i) => MUSIC[i][1] != art)).sort((a, b) => (MUSIC[b][3] == era) - (MUSIC[a][3] == era)), pick = [], seen = new Set([art]);
+        for (const i of pool) { if (pick.length == 3) break; if (!seen.has(MUSIC[i][1])) { seen.add(MUSIC[i][1]); pick.push(i); } }
+        r.choices = shuffle([ok, ...pick]);
+      }
       r.step = "prep"; r.ends = Date.now() + PREP; this.arm(PREP); this.save(); this.push();
       const at = r.i;
       try {
@@ -1101,7 +1110,10 @@ export class Soiree {
     if (r.type == "quiz" || r.type == "music") {
       if (r.type == "quiz") { const q = QUIZ[r.list[r.i]]; o.q = q[0]; o.choices = q[1]; o.ok = r.step == "res" ? q[2] : null; }
       else {
-        const t = MUSIC[r.list[r.i]]; o.q = "Quelle est cette chanson ?"; o.choices = r.choices.map((i) => [MUSIC[i][0], MUSIC[i][1]]);
+        const t = MUSIC[r.list[r.i]]; o.kara = !!r.kara;
+        if (r.kara) { o.q = "Quelle est cette chanson ?"; o.choices = r.choices.map((i) => [MUSIC[i][0], MUSIC[i][1]]); }
+        else { o.q = "Qui chante ?"; o.choices = r.choices.map((i) => MUSIC[i][1]); }
+        if (r.step == "res") o.songTxt = t[0] + " · " + t[1];
         o.ok = r.step == "res" ? r.choices.indexOf(r.list[r.i]) : null;
         o.hasAudio = !!r.audio;
         o.t0 = r.t0 || null;

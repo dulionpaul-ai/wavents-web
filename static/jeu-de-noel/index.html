@@ -120,6 +120,7 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
+.kara{background:var(--r);color:#fff;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:8px 10px;margin:4px auto 8px;font-size:22px;max-width:420px;animation:kpulse 1s ease-in-out infinite}@keyframes kpulse{50%{transform:scale(1.05)}}
 .x2{background:var(--y);color:#3a2300;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:4px 10px;margin:6px auto 4px;font-size:16px;letter-spacing:.5px;max-width:420px}
 </style>
 </head>
@@ -150,7 +151,7 @@ const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
 const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',visages:'Visages mélangés',verite:'Vrai ou pas ?',bonus:'Question bonus'};
-const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Couleur, personnage ou chrono caché : ça change à chaque fois, lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',visages:'Deux visages de la famille ont été mélangés : coche les 2 personnes !',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
+const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Trouvez qui chante ! Et parfois, version sans paroles : trouvez le titre.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Couleur, personnage ou chrono caché : ça change à chaque fois, lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',visages:'Deux visages de la famille ont été mélangés : coche les 2 personnes !',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -364,15 +365,20 @@ function sel(r,me){
 }
 
 // Blind test : un seul lecteur, débloqué au premier toucher (iPhone), puis calé sur l'heure du serveur
-const AU=new Audio();AU.preload='auto';let AUok=false,AUsrc=null,auT=null,OFF=null;const OFFS=[];
+const AU=new Audio();AU.preload='auto';AU.crossOrigin='anonymous';
+// Karaoké : on soustrait la voie droite de la gauche (la voix, au centre, disparaît en grande partie) et on garde les basses
+let KG=null;
+function karaGraph(){if(KG)return KG;if(!AC||AC.state!='running')return null;try{const s=AC.createMediaElementSource(AU),sp=AC.createChannelSplitter(2);s.connect(sp);const side=AC.createGain(),inv=AC.createGain();inv.gain.value=-1;sp.connect(side,0);sp.connect(inv,1);inv.connect(side);const mid=AC.createGain();mid.gain.value=.5;sp.connect(mid,0);sp.connect(mid,1);const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=160;mid.connect(lp);const gk=AC.createGain(),gn=AC.createGain();side.connect(gk);lp.connect(gk);s.connect(gn);gk.connect(AC.destination);gn.connect(AC.destination);gk.gain.value=0;KG={gk,gn}}catch(e){KG=null}return KG}
+function karaMode(on){if(AC&&AC.state=='suspended')AC.resume();const k=on?karaGraph():KG;if(k){k.gk.gain.value=on?1.3:0;k.gn.gain.value=on?0:1}}let AUok=false,AUsrc=null,auT=null,OFF=null;const OFFS=[];
 const SIL='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
 function auUnlock(){if(AUok)return;const keep=AUsrc;AU.muted=true;if(!keep)AU.src=SIL;const p=AU.play();if(p&&p.then)p.then(()=>{if(!keep){AU.pause()}AU.muted=false;AUok=true;if(S)render(S)}).catch(()=>{AU.muted=false})}
 document.addEventListener('click',auUnlock,true);document.addEventListener('touchend',auUnlock,{capture:true,passive:true});
-window.AUdbg=()=>[AUsrc?AUsrc.slice(-12):null,AU.paused,+AU.currentTime.toFixed(2),OFF,S&&S.sonTous];
+window.AUdbg=()=>[AUsrc?AUsrc.slice(-12):null,AU.paused,+AU.currentTime.toFixed(2),OFF,S&&S.sonTous,S&&S.r&&S.r.kara,KG?KG.gk.gain.value:null,AC&&AC.state];
 function stopAudio(){clearTimeout(auT);if(AUsrc){try{AU.pause()}catch(e){}AUsrc=null}}
 function syncAudio(){
  clearTimeout(auT);const r=S&&S.r;
  if(!(r&&r.type=='music'&&(r.step=='prep'||r.step=='q'||r.step=='res')&&r.audio)){stopAudio();return}
+ karaMode(!!r.kara);
  if(AUsrc!==r.audio){AUsrc=r.audio;AU.muted=false;AU.src=r.audio;try{AU.load()}catch(e){}}
  if(r.step=='prep'||!r.t0){if(!AU.paused)AU.pause();return}
  const pos=(Date.now()+(OFF||0)-r.t0)/1000;
@@ -383,15 +389,16 @@ function syncAudio(){
  auT=setTimeout(syncAudio,1000);
 }
 
+const KARA='<div class="kara">🎤 ATTENTION, SANS PAROLES !</div>';
 function quiz(r,me){
  const mus=r.type=='music',lbl=mus?'Blind test':'Quiz';
  if(r.step=='prep'){
   if(S.anim){
-   app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.audio
+   app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.kara?KARA:''}${r.audio
     ?`<div class="splash" style="min-height:50vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:19px;font-weight:600;margin:0">${S.sonTous?'Le son sortira de tous les téléphones.<br>Tout le monde monte le volume, puis :':'Posez votre téléphone au milieu de la table,<br>volume à fond, puis :'}</p><button class="b Y" data-play style="font-size:24px;padding:20px">LANCER L'EXTRAIT</button><p class="soft">Vous jouez aussi : vous ne voyez pas le titre.</p></div>`
     :r.hasAudio===false&&r.play?`<div class="panel" style="text-align:center"><p style="margin:0">L'extrait n'a pas pu être chargé. Lancez cette chanson vous-même :</p><div class="big" style="font-size:30px;color:var(--y)">${esc(r.play)}</div><p class="soft">Puis touchez « C'est lancé ! » en bas. Vous ne jouez pas cette question.</p></div>`
     :`<div class="splash" style="min-height:50vh"><p class="soft">Chargement de l'extrait…</p></div>`}`;
-  } else app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div><div class="splash" style="min-height:60vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">OUVREZ GRAND LES OREILLES…</div>${S.sonTous?`<p style="font-size:19px;font-weight:600">Monte le volume : la chanson va sortir de ton téléphone !</p>${AUok?'<p class="soft">Son activé ✔</p>':'<button class="b Y" style="max-width:320px">ACTIVER LE SON</button>'}`:'<p class="soft">La chanson va démarrer.</p>'}</div>`;
+  } else app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.kara?KARA:''}<div class="splash" style="min-height:60vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">OUVREZ GRAND LES OREILLES…</div>${S.sonTous?`<p style="font-size:19px;font-weight:600">Monte le volume : la chanson va sortir de ton téléphone !</p>${AUok?'<p class="soft">Son activé ✔</p>':'<button class="b Y" style="max-width:320px">ACTIVER LE SON</button>'}`:'<p class="soft">La chanson va démarrer.</p>'}</div>`;
   return;
  }
  const res=r.step=='res',ans=r.mine!=null,me2=meP(),locked=ans||res||(S.anim&&mus&&!r.hasAudio);
@@ -399,11 +406,11 @@ function quiz(r,me){
  if(res&&!(S.anim&&mus&&!r.hasAudio)){
   const okTxt=Array.isArray(r.choices[r.ok])?r.choices[r.ok].join(' · '):r.choices[r.ok];
   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-  <p style="margin:0;font-weight:600">La réponse : <b style="color:var(--y)">${esc(okTxt)}</b></p></div>
+  <p style="margin:0;font-weight:600">La réponse : <b style="color:var(--y)">${esc(r.songTxt||okTxt)}</b></p></div>
   <div class="panel">${ranking(5,'q')}</div>`;
   return;
  }
- app.innerHTML=top+`${mus?`<div class="eq ${res?'stop':''}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`:''}<div class="q">${esc(r.q)}</div>
+ app.innerHTML=top+`${mus&&r.kara&&!res?KARA:''}${mus?`<div class="eq ${res?'stop':''}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`:''}<div class="q">${esc(r.q)}</div>
  ${S.anim&&mus&&r.play?`<p class="soft">En cours : <b>${esc(r.play)}</b></p>`:''}
  <div class="${r.choices.length==4&&!mus?'g2':'g1'} ch">${r.choices.map((c,i)=>{const t=Array.isArray(c)?`${esc(c[0])}<small>${esc(c[1])}</small>`:esc(c);return `<button class="b ${BTN[i]} ${r.mine===i?'mine':''} ${res&&i==r.ok?'ok':''} ${(res&&i!=r.ok)||(!res&&ans&&r.mine!==i)?'dim':''}" data-ans="${i}" ${locked?'disabled':''}>${t}</button>`}).join('')}</div>
  ${res?'':`<p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
