@@ -163,7 +163,7 @@ const QUIZ = [ // [question, choix, bonne réponse, public : a = anciens, j = je
   ["Qui chante « Balance ton quoi » ?", ["Angèle", "Clara Luciani", "Louane", "Zaz"], 0, "j"],
   ["Qui chante « Alors on danse » ?", ["Stromae", "Maître Gims", "Orelsan", "Christophe Maé"], 0, "j"],
   ["Qui a allumé la vasque des Jeux olympiques de Paris 2024 ?", ["Zinédine Zidane", "Teddy Riner et Marie-José Pérec", "Tony Parker", "Léon Marchand"], 1, "j"],
-  ["Quel nageur français a gagné 4 médailles d'or aux JO de Paris 2024 ?", ["Florent Manaudou", "Léon Marchand", "Yannick Agnel", "Camille Lacourt"], 1, "t"],
+  ["Quel nageur français a gagné 4 médailles d'or aux JO de Paris 2024 ?", ["Florent Manaudou", "Léon Marchand", "Yannick Agnel", "Camille Lacourt"], 1, "j"],
   ["Quel monument parisien a rouvert en décembre 2024 après un incendie ?", ["Notre-Dame", "Le Sacré-Cœur", "Le Panthéon", "La Sainte-Chapelle"], 0, "j"],
   ["Quel chanteur était surnommé « le Fou chantant » ?", ["Charles Trenet", "Bourvil", "Fernandel", "Henri Salvador"], 0, "a"],
   ["Qui chantait « Non, je ne regrette rien » ?", ["Édith Piaf", "Dalida", "Barbara", "Juliette Gréco"], 0, "a"],
@@ -180,7 +180,141 @@ const QUIZ = [ // [question, choix, bonne réponse, public : a = anciens, j = je
   ["Dans « Le Monde de Nemo », quel poisson est Dory ?", ["Un poisson-clown", "Un chirurgien bleu", "Un mérou", "Un requin"], 1, "e"],
   ["Comment s'appelle le cow-boy de « Toy Story » ?", ["Buzz", "Woody", "Jessie", "Zig"], 1, "e"],
   ["Comment s'appelle la petite sirène de Disney ?", ["Ariel", "Aurore", "Belle", "Jasmine"], 0, "e"],
-  ["Quel Pokémon est jaune avec des joues rouges ?", ["Pikachu", "Salamèche", "Bulbizarre", "Évoli"], 0, "t"],
+  ["Quel Pokémon est jaune avec des joues rouges ?", ["Pikachu", "Salamèche", "Bulbizarre", "Évoli"], 0, "e"],
+  ["Qui chantait « Les Feuilles mortes » ?", ["Yves Montand", "Serge Reggiani", "Gilbert Bécaud", "Georges Brassens"], 0, "a"],
+  ["Qui chantait « Les Copains d'abord » ?", ["Jean Ferrat", "Georges Brassens", "Jacques Brel", "Gilbert Bécaud"], 1, "a"],
+  ["Qui chantait « La Montagne » ?", ["Serge Lama", "Charles Aznavour", "Michel Sardou", "Jean Ferrat"], 3, "a"],
+  ["Qui chantait « Le Sud » ?", ["Michel Fugain", "Michel Delpech", "Nino Ferrer", "Claude Nougaro"], 2, "a"],
+  ["Qui chantait « Femme libérée » ?", ["Cookie Dingler", "Gold", "Images", "Début de Soirée"], 0, "a"],
+  ["Avec « Poupée de cire, poupée de son », France Gall a gagné l'Eurovision 1965 pour quel pays ?", ["La France", "Le Luxembourg", "La Belgique", "La Suisse"], 1, "a"],
+  ["Qui présentait « Intervilles » avec Léon Zitrone ?", ["Pierre Tchernia", "Michel Drucker", "Jacques Martin", "Guy Lux"], 3, "a"],
+  ["Qui présentait l'émission littéraire « Apostrophes » ?", ["Jacques Chancel", "Frédéric Mitterrand", "Bernard Pivot", "Michel Drucker"], 2, "a"],
+  ["Quel présentateur a tenu le journal de 13 h de TF1 pendant 33 ans ?", ["Yves Mourousi", "Jean-Pierre Pernaut", "Patrick Poivre d'Arvor", "Bruno Masure"], 1, "a"],
+  ["Dans quel jeu télévisé trouvait-on l'épreuve « Le compte est bon » ?", ["La Roue de la fortune", "Le Juste Prix", "Questions pour un champion", "Des chiffres et des lettres"], 3, "a"],
+  ["Dans quelle émission pour enfants vivait Casimir ?", ["Le Club Dorothée", "L'Île aux enfants", "Récré A2", "Bonne nuit les petits"], 1, "a"],
+  ["Quel robot géant de dessin animé japonais passait dans « Récré A2 » à la fin des années 70 ?", ["Albator", "Capitaine Flam", "Goldorak", "Ulysse 31"], 2, "a"],
+  ["Dans « Les Tontons flingueurs », qui joue Fernand Naudin ?", ["Lino Ventura", "Francis Blanche", "Jean Gabin", "Bernard Blier"], 0, "a"],
+  ["Dans « Fantômas » (1964), qui joue le commissaire Juve ?", ["Fernandel", "Jean Marais", "Bourvil", "Louis de Funès"], 3, "a"],
+  ["Quel curé de cinéma, joué par Fernandel, parle avec le Christ ?", ["Le frère Tuck", "Don Camillo", "Le curé de Cucugnan", "Le père Brown"], 1, "a"],
+  ["Qui est « le Grand Blond avec une chaussure noire » ?", ["Gérard Depardieu", "Pierre Richard", "Jean-Paul Belmondo", "Coluche"], 1, "a"],
+  ["Dans le premier film « Les Bronzés », dans quel pays part la bande ?", ["La Grèce", "Le Maroc", "Le Sénégal", "La Côte d'Ivoire"], 3, "a"],
+  ["Quel paquebot français a fait son dernier voyage en 1974 ?", ["Le France", "Le Normandie", "Le Queen Mary", "Le Titanic"], 0, "a"],
+  ["Quel avion supersonique a volé de 1976 à 2003 ?", ["La Caravelle", "Le Concorde", "L'Airbus A380", "Le Mirage"], 1, "a"],
+  ["Quelle Renault était surnommée « la motte de beurre » ?", ["La Dauphine", "La 4L", "La R5", "La 4 CV"], 3, "a"],
+  ["Qui a été élu président de la République en 1969 ?", ["François Mitterrand", "Valéry Giscard d'Estaing", "Alain Poher", "Georges Pompidou"], 3, "a"],
+  ["Quel petit terminal relié au téléphone a précédé Internet en France ?", ["Le Minitel", "Le Walkman", "Le Bi-Bop", "Le Tamagotchi"], 0, "a"],
+  ["Quelle chaîne de télé est née en 1984, avec son fameux décodeur ?", ["La Cinq", "Canal+", "M6", "TF1"], 1, "a"],
+  ["Quel casse-tête coloré a fait fureur au début des années 80 ?", ["Le Tangram", "Le Rubik's Cube", "Le Mastermind", "Le Simon"], 1, "a"],
+  ["Quel jeu vidéo russe de 1984 consiste à empiler des pièces qui tombent ?", ["Pong", "Space Invaders", "Pac-Man", "Tetris"], 3, "a"],
+  ["En quelle année Astérix est-il apparu pour la première fois ?", ["1949", "1969", "1959", "1979"], 2, "a"],
+  ["Quel cycliste était surnommé « l'éternel second » ?", ["Jacques Anquetil", "Bernard Hinault", "Raymond Poulidor", "Laurent Fignon"], 2, "a"],
+  ["Quel Français a gagné 5 Tours de France entre 1978 et 1985 ?", ["Laurent Fignon", "Bernard Hinault", "Richard Virenque", "Raymond Poulidor"], 1, "a"],
+  ["De quel instrument jouait Jimi Hendrix ?", ["Le piano", "La batterie", "Le saxophone", "La guitare"], 3, "a"],
+  ["Quel youtubeur organise la course de voitures « GP Explorer » ?", ["Cyprien", "Inoxtag", "Squeezie", "Michou"], 2, "j"],
+  ["Quel youtubeur a gravi l'Everest dans le film « Kaizen » (2024) ?", ["Tibo InShape", "Squeezie", "Inoxtag", "McFly"], 2, "j"],
+  ["Quelle appli a pour logo un petit fantôme sur fond jaune ?", ["WhatsApp", "TikTok", "Snapchat", "Instagram"], 2, "j"],
+  ["Quel est le nom de l'assistant d'intelligence artificielle d'OpenAI ?", ["Siri", "Cortana", "ChatGPT", "Alexa"], 2, "j"],
+  ["Qui a sorti l'album « Civilisation » en 2021 ?", ["Orelsan", "Soprano", "Bigflo et Oli", "Nekfeu"], 0, "j"],
+  ["Dans quelle série une Américaine part-elle travailler à Paris ?", ["Call My Agent", "Lupin", "Gossip Girl", "Emily in Paris"], 3, "j"],
+  ["Dans « Friends », comment s'appelle le café où se retrouve la bande ?", ["Starbucks", "Central Perk", "MacLaren's", "Le Monk's"], 1, "j"],
+  ["Dans « Game of Thrones », quelle famille a un loup pour emblème ?", ["Les Targaryen", "Les Baratheon", "Les Lannister", "Les Stark"], 3, "j"],
+  ["Dans Harry Potter, quelle maison a un serpent pour emblème ?", ["Gryffondor", "Serpentard", "Serdaigle", "Poufsouffle"], 1, "j"],
+  ["Dans quel jeu vidéo 100 joueurs s'affrontent-ils sur une île en faisant des danses ?", ["Mario Kart", "Fortnite", "Roblox", "Minecraft"], 1, "j"],
+  ["Quel film a été le plus gros succès mondial de 2023 ?", ["Barbie", "Oppenheimer", "Top Gun : Maverick", "Avatar 2"], 0, "j"],
+  ["Qui a réalisé le film « Un p'tit truc en plus » (2024) ?", ["Dany Boon", "Jamel Debbouze", "Artus", "Kev Adams"], 2, "j"],
+  ["Quel footballeur français a rejoint le Real Madrid en 2024 ?", ["Ousmane Dembélé", "Antoine Griezmann", "Olivier Giroud", "Kylian Mbappé"], 3, "j"],
+  ["Qui a gagné le Ballon d'or 2025 ?", ["Kylian Mbappé", "Ousmane Dembélé", "Vinícius Júnior", "Lamine Yamal"], 1, "j"],
+  ["Quel club a gagné la Ligue des champions 2025 ?", ["Le PSG", "Manchester City", "L'Inter Milan", "Le Real Madrid"], 0, "j"],
+  ["Quel pays a gagné l'Euro 2024 de football ?", ["L'Italie", "L'Angleterre", "La France", "L'Espagne"], 3, "j"],
+  ["Quel pays a gagné la Coupe du monde de football 2022 ?", ["Le Maroc", "Le Brésil", "L'Argentine", "La France"], 2, "j"],
+  ["Quel tennisman espagnol a gagné Roland-Garros en 2024 et 2025 ?", ["Novak Djokovic", "Rafael Nadal", "Carlos Alcaraz", "Jannik Sinner"], 2, "j"],
+  ["Quel basketteur français géant joue aux San Antonio Spurs ?", ["Evan Fournier", "Victor Wembanyama", "Tony Parker", "Rudy Gobert"], 1, "j"],
+  ["Quel pays organise la Coupe du monde 2026 avec le Canada et le Mexique ?", ["Le Brésil", "Cuba", "Les États-Unis", "L'Argentine"], 2, "j"],
+  ["Où auront lieu les Jeux olympiques d'hiver de 2030 ?", ["Au Japon", "Dans les Alpes françaises", "En Suisse", "En Suède"], 1, "j"],
+  ["Chez les ados, que veut dire « avoir le seum » ?", ["Avoir sommeil", "Être amoureux", "Avoir faim", "Être dégoûté, en colère"], 3, "j"],
+  ["Chez les ados, qu'est-ce qu'un « crush » ?", ["Un béguin amoureux", "Un gros repas", "Un ennemi", "Un accident"], 0, "j"],
+  ["Que veut dire « MDR » dans un message ?", ["Mort de rire", "Mon dieu, rien", "Mes douces rêveries", "Merci du retour"], 0, "j"],
+  ["Comment s'appelle l'ami tigre de Winnie l'ourson ?", ["Porcinet", "Bourriquet", "Coco Lapin", "Tigrou"], 3, "e"],
+  ["Dans « Peppa Pig », quel animal est Peppa ?", ["Un mouton", "Un cochon", "Un lapin", "Un chien"], 1, "e"],
+  ["Comment s'appelle le chien de Tintin ?", ["Idéfix", "Milou", "Pluto", "Rantanplan"], 1, "e"],
+  ["Quelle couleur obtient-on en mélangeant le bleu et le jaune ?", ["Le marron", "Le violet", "Le vert", "L'orange"], 2, "e"],
+  ["Combien de pattes a une araignée ?", ["6", "12", "10", "8"], 3, "e"],
+  ["Quel est le plus grand animal du monde ?", ["La girafe", "Le requin blanc", "L'éléphant", "La baleine bleue"], 3, "e"],
+  ["Quel est l'animal le plus rapide sur terre ?", ["Le lion", "Le guépard", "L'autruche", "Le cheval"], 1, "e"],
+  ["Lequel de ces animaux est un mammifère ?", ["Le thon", "Le dauphin", "La pieuvre", "Le requin"], 1, "e"],
+  ["Dans « Cars », comment s'appelle la voiture de course rouge ?", ["Sally", "Martin", "Doc Hudson", "Flash McQueen"], 3, "e"],
+  ["Dans « Shrek », quel animal est le meilleur ami de Shrek ?", ["Un chat", "Un âne", "Un dragon", "Un cheval"], 1, "e"],
+  ["Quelle princesse perd sa pantoufle de verre ?", ["Blanche-Neige", "La Belle au bois dormant", "Raiponce", "Cendrillon"], 3, "e"],
+  ["Combien de nains vivent avec Blanche-Neige ?", ["5", "8", "6", "7"], 3, "e"],
+  ["Dans « Moi, moche et méchant », comment s'appelle le méchant qui adopte trois filles ?", ["Kevin", "Nefario", "Vector", "Gru"], 3, "e"],
+  ["Comment s'appelle le hérisson bleu des jeux vidéo ?", ["Sonic", "Tails", "Yoshi", "Knuckles"], 0, "e"],
+  ["Comment s'appelle le rat cuisinier de « Ratatouille » ?", ["Linguini", "Rémy", "Gusteau", "Émile"], 1, "e"],
+  ["Dans « Encanto », quel est le don de Luisa ?", ["Parler aux animaux", "Guérir avec la cuisine", "Changer d'apparence", "Une force incroyable"], 3, "e"],
+  ["Dans « Vice-Versa », quelle émotion est toute bleue ?", ["Tristesse", "Colère", "Joie", "Peur"], 0, "e"],
+  ["Dans « Lilo et Stitch », quel numéro d'expérience porte Stitch ?", ["404", "101", "007", "626"], 3, "e"],
+  ["Où habite Bob l'éponge ?", ["Le Pays imaginaire", "L'Atlantide", "Bikini Bottom", "Arendelle"], 2, "e"],
+  ["Combien de couleurs compte un arc-en-ciel ?", ["6", "9", "5", "7"], 3, "e"],
+  ["Quelle planète est surnommée « la planète rouge » ?", ["Saturne", "Jupiter", "Vénus", "Mars"], 3, "e"],
+  ["Quel animal est le symbole de la France ?", ["L'ours", "Le lion", "L'aigle", "Le coq"], 3, "e"],
+  ["Que trouve-t-on caché dans la galette des rois ?", ["Une fève", "Une pièce", "Une bague", "Une noisette"], 0, "e"],
+  ["Que veut dire « tomber dans les pommes » ?", ["Avoir de la chance", "S'évanouir", "Faire une chute", "Manger trop"], 1, "e"],
+  ["Combien de branches a un flocon de neige ?", ["5", "8", "6", "4"], 2, "e"],
+  ["Comment dit-on « Joyeux Noël » en espagnol ?", ["Frohe Weihnachten", "Bom Natal", "Feliz Navidad", "Buon Natale"], 2, "e"],
+  ["Avec quel fruit fait-on le guacamole ?", ["L'avocat", "Le citron vert", "La tomate", "La mangue"], 0, "e"],
+  ["Quel est le plus grand océan du monde ?", ["L'océan Indien", "L'Arctique", "L'Atlantique", "Le Pacifique"], 3, "t"],
+  ["Quelle est la capitale du Maroc ?", ["Fès", "Marrakech", "Rabat", "Casablanca"], 2, "t"],
+  ["Quelle est la capitale de la Nouvelle-Zélande ?", ["Christchurch", "Wellington", "Auckland", "Sydney"], 1, "t"],
+  ["Quelle est la capitale de l'Écosse ?", ["Dublin", "Glasgow", "Aberdeen", "Édimbourg"], 3, "t"],
+  ["Dans quel pays se trouve Tombouctou ?", ["Le Niger", "Le Maroc", "Le Sénégal", "Le Mali"], 3, "t"],
+  ["Quel pays a pour capitale Oslo ?", ["Le Danemark", "La Finlande", "La Norvège", "La Suède"], 2, "t"],
+  ["Quelle est la monnaie du Japon ?", ["Le dong", "Le won", "Le yen", "Le yuan"], 2, "t"],
+  ["Dans quelle chaîne de montagnes se trouve l'Everest ?", ["Les Rocheuses", "L'Atlas", "L'Himalaya", "Les Andes"], 2, "t"],
+  ["Quel fleuve rejoint la Saône à Lyon ?", ["La Seine", "Le Rhône", "La Loire", "La Garonne"], 1, "t"],
+  ["Quelle île est surnommée « l'île de Beauté » ?", ["La Réunion", "Belle-Île", "La Corse", "Porquerolles"], 2, "t"],
+  ["Dans quelle ville siège le Parlement européen ?", ["La Haye", "Strasbourg", "Genève", "Luxembourg"], 1, "t"],
+  ["Combien de régions compte la France métropolitaine ?", ["18", "22", "12", "13"], 3, "t"],
+  ["Quelle ville a le plus ancien marché de Noël de France ?", ["Lille", "Lyon", "Colmar", "Strasbourg"], 3, "t"],
+  ["Dans quel pays le Père Noël s'appelle-t-il « Babbo Natale » ?", ["L'Italie", "L'Espagne", "Le Portugal", "La Grèce"], 0, "t"],
+  ["Quel jour fête-t-on traditionnellement l'Épiphanie ?", ["Le 2 février", "Le 25 décembre", "Le 6 janvier", "Le 1er janvier"], 2, "t"],
+  ["Quel fromage met-on dans la tartiflette ?", ["Le reblochon", "La raclette", "Le comté", "Le beaufort"], 0, "t"],
+  ["De quelle ville vient la bouillabaisse ?", ["Sète", "Toulon", "Nice", "Marseille"], 3, "t"],
+  ["Le cassoulet est une spécialité de quelle région ?", ["Le Sud-Ouest", "La Bretagne", "La Normandie", "L'Alsace"], 0, "t"],
+  ["Quel conifère perd ses aiguilles en hiver ?", ["Le pin", "Le sapin", "Le mélèze", "L'épicéa"], 2, "t"],
+  ["Qui a peint « La Nuit étoilée » ?", ["Paul Cézanne", "Edgar Degas", "Claude Monet", "Vincent Van Gogh"], 3, "t"],
+  ["Qui a peint « Guernica » ?", ["Henri Matisse", "Salvador Dalí", "Joan Miró", "Pablo Picasso"], 3, "t"],
+  ["Qui a écrit « Germinal » ?", ["Émile Zola", "Victor Hugo", "Honoré de Balzac", "Gustave Flaubert"], 0, "t"],
+  ["Qui a écrit « Les Fleurs du mal » ?", ["Paul Verlaine", "Arthur Rimbaud", "Charles Baudelaire", "Victor Hugo"], 2, "t"],
+  ["Qui a écrit « L'Étranger » ?", ["Marcel Pagnol", "Jean-Paul Sartre", "Albert Camus", "André Gide"], 2, "t"],
+  ["Qui a créé le personnage d'Arsène Lupin ?", ["Jules Verne", "Alexandre Dumas", "Maurice Leblanc", "Gaston Leroux"], 2, "t"],
+  ["Qui a écrit « Le Comte de Monte-Cristo » ?", ["Victor Hugo", "Eugène Sue", "Jules Verne", "Alexandre Dumas"], 3, "t"],
+  ["Qui a composé « Les Quatre Saisons » ?", ["Haendel", "Bach", "Vivaldi", "Mozart"], 2, "t"],
+  ["Qui a composé le « Boléro » ?", ["Georges Bizet", "Maurice Ravel", "Erik Satie", "Claude Debussy"], 1, "t"],
+  ["Combien de symphonies Beethoven a-t-il composées ?", ["5", "9", "12", "41"], 1, "t"],
+  ["De quel instrument jouait Miles Davis ?", ["La contrebasse", "La trompette", "Le piano", "Le saxophone"], 1, "t"],
+  ["Quel organe produit l'insuline ?", ["L'estomac", "Le foie", "Les reins", "Le pancréas"], 3, "t"],
+  ["Quel est le plus grand organe du corps humain ?", ["Les poumons", "Le foie", "La peau", "L'intestin"], 2, "t"],
+  ["Combien de chromosomes possède un être humain ?", ["48", "23", "64", "46"], 3, "t"],
+  ["Quel métal est liquide à température ambiante ?", ["L'aluminium", "Le mercure", "Le plomb", "L'étain"], 1, "t"],
+  ["Quel gaz les plantes absorbent-elles pour vivre ?", ["L'azote", "L'hélium", "Le gaz carbonique", "L'oxygène"], 2, "t"],
+  ["Quelle reine a régné 70 ans sur le Royaume-Uni ?", ["Marie Stuart", "Victoria", "Élisabeth II", "Anne"], 2, "t"],
+  ["Quel roi a fait construire le château de Versailles ?", ["François Ier", "Louis XVI", "Louis XIV", "Louis XIII"], 2, "t"],
+  ["En quelle année a eu lieu la prise de la Bastille ?", ["1776", "1804", "1789", "1793"], 2, "t"],
+  ["Sur quelle île Napoléon est-il mort ?", ["La Corse", "Sainte-Hélène", "L'île d'Elbe", "Malte"], 1, "t"],
+  ["Quelle bataille Napoléon a-t-il perdue en 1815 ?", ["Trafalgar", "Iéna", "Waterloo", "Austerlitz"], 2, "t"],
+  ["Dans quelle ville Jeanne d'Arc a-t-elle été brûlée ?", ["Rouen", "Paris", "Orléans", "Reims"], 0, "t"],
+  ["Quel pharaon a un tombeau découvert presque intact en 1922 ?", ["Toutânkhamon", "Ramsès II", "Akhenaton", "Khéops"], 0, "t"],
+  ["Quel pays a offert la statue de la Liberté aux États-Unis ?", ["Le Royaume-Uni", "L'Espagne", "La France", "L'Italie"], 2, "t"],
+  ["Qui a dit « Je pense, donc je suis » ?", ["Rousseau", "Voltaire", "Pascal", "Descartes"], 3, "t"],
+  ["Combien de cartes compte un jeu de belote ?", ["54", "40", "52", "32"], 3, "t"],
+  ["Au tarot, combien y a-t-il d'atouts, sans compter l'Excuse ?", ["20", "14", "21", "22"], 2, "t"],
+  ["Que vaut le chiffre romain L ?", ["1 000", "100", "500", "50"], 3, "t"],
+  ["Combien de jours compte février une année bissextile ?", ["31", "30", "28", "29"], 3, "t"],
+  ["Combien de joueurs une équipe de basket a-t-elle sur le terrain ?", ["6", "5", "7", "11"], 1, "t"],
+  ["Dans quel sport utilise-t-on un volant ?", ["Le badminton", "Le tennis de table", "Le squash", "Le padel"], 0, "t"],
+  ["En Grand Chelem, combien de sets un homme doit-il gagner pour remporter un match ?", ["2", "4", "5", "3"], 3, "t"],
+  ["Quel animal est le logo de la marque Lacoste ?", ["Le serpent", "La tortue", "Le lézard", "Le crocodile"], 3, "t"],
+  ["Que veut dire « avoir le cafard » ?", ["Avoir faim", "Être triste", "Être sale", "Avoir peur"], 1, "t"],
+  ["Que veut dire « coûter les yeux de la tête » ?", ["Coûter très cher", "Être difficile à voir", "Faire mal", "Être fatigant"], 0, "t"],
 ];
 
 // Blind test : extrait Deezer de 30 s joué sur le téléphone de l'animateur. [titre, artiste, id Deezer]
@@ -372,7 +506,13 @@ function calc() {
 // ---- Réflexe : l'écran passe au vert ; feintes possibles avant ----
 const FEINTS = ["jaune", "bleu", "texte", "touche"];
 const EMOS = ["⛄", "🦌", "🎁", "🎄", "⭐", "🍪", "🔔", "🧦"];
+const CALM = 2500; // début calme : rien ne se passe pendant 2,5 s
 function reflexItem(kind) {
+  const it = reflexItem0(kind);
+  it.go += CALM; it.feints.forEach((f) => (f.at += CALM)); it.calm = CALM;
+  return it;
+}
+function reflexItem0(kind) {
   if (kind == "noel") {
     const go = 2500 + Math.floor(Math.random() * 4500), feints = [];
     for (let at = 600 + Math.floor(Math.random() * 400); at < go - 500; at += 750 + Math.floor(Math.random() * 450)) feints.push({ at, k: "emo", e: EMOS[Math.floor(Math.random() * EMOS.length)] });
@@ -797,8 +937,8 @@ export class Soiree {
       } else if (r.type == "reflexe") {
         r.gains = {};
         const L = Object.entries(r.taps).filter(([pid, t]) => !t.early && g.players[pid]).sort((x, y) => x[1].ms - y[1].ms);
-        const P = [500, 350, 250, 150];
-        L.forEach(([pid], k) => { const pts = P[k] || 100; r.gains[pid] = pts; g.players[pid].score += pts; });
+        const P = [400, 300, 250, 200]; // écarts réduits : tous ceux qui touchent à temps gagnent au moins 150
+        L.forEach(([pid], k) => { const pts = P[k] || 150; r.gains[pid] = pts; g.players[pid].score += pts; });
       } else if (r.type == "quiz" || r.type == "music" || r.type == "rafale") {
         const ok = r.type == "rafale" ? r.list[r.i].ok : r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.list[r.i]);
         const D = r.type == "rafale" ? RT[r.list[r.i].k] : DUR[r.type];
@@ -808,11 +948,11 @@ export class Soiree {
           const a = r.answers[pid];
           const it0 = r.type == "rafale" ? r.list[r.i] : null;
           if (a && (it0 && it0.k == "multi" ? a.mm && a.mm.join() == it0.oks.join() : a.c == ok)) {
-            pl.streak = (pl.streak || 0) + 1;
-            const bonus = pl.streak >= 2 ? 100 * Math.min(pl.streak - 1, 3) : 0;
-            const pts = Math.round((500 + 500 * Math.max(0, 1 - a.ms / D)) / 10) * 10 + bonus;
+            // Pas de bonus de série. La bonne réponse compte bien plus que la vitesse (600 + 200 max), pour que les plus lents aient leur chance
+            const bonus = 0;
+            const pts = Math.round((600 + 200 * Math.max(0, 1 - a.ms / D)) / 10) * 10;
             r.gains[pid] = pts; r.bonus[pid] = bonus; pl.score += pts;
-          } else if (a || on.has(pid)) pl.streak = 0;
+          }
         }
       }
       this.save(); return this.push(); // l'animateur passe à la question suivante
@@ -906,7 +1046,7 @@ export class Soiree {
     if (r.type == "reflexe") {
       const it = r.list[r.i]; o.done = Object.keys(r.taps).length; o.mine = r.taps[s.pid] || null;
       o.rk = it.k || "vert";
-      if (r.step == "q") { o.go = it.go; o.feints = it.feints; }
+      if (r.step == "q") { o.go = it.go; o.feints = it.feints; o.calm = it.calm || 0; }
       else { o.gain = r.gains[s.pid] || 0; o.taps = Object.entries(r.taps).map(([pid, t]) => ({ name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, ms: t.ms || null, early: !!t.early, pts: r.gains[pid] || 0 })).sort((x, y) => (x.early - y.early) || (x.ms - y.ms)); }
     }
     if (r.type == "draw") {
