@@ -588,6 +588,7 @@ function famItems(births, perso, names) {
   const pick4 = (good, pool) => { const others = shuffle(pool.filter((x) => x != good)).slice(0, 3); const ch = shuffle([good, ...others]); return { choices: ch, ok: ch.indexOf(good) }; };
   const uniqueMax = (cnt) => { const e = Object.entries(cnt).sort((a, b) => b[1] - a[1]); return e.length && (e.length == 1 || e[0][1] > e[1][1]) ? e[0][0] : null; };
   const le = (p) => `le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]}`;
+  const nd = (p) => `${p.name} est né·e ${le(p)}${p.y ? " " + p.y : ""}`; // pour les explications 💡
   const out = [];
   const add = (t, it) => out.push({ t, ...it });
   // Qui dans la famille est né le … ? (date unique)
@@ -603,40 +604,40 @@ function famItems(births, perso, names) {
     add("multi", { k: "multi", q: `Qui dans la famille est né ${le(g[0])} ?`, choices: ch, oks: g.map((x) => ch.indexOf(x.name)).sort() });
   }
   // Signes
-  for (const p of shuffle(P).slice(0, 2)) add("signe", { k: "fam", q: `De quel signe astrologique est ${p.name} ?`, ...pick4(p.sg, [...new Set(SIGNES.map((x) => x[0]))]) });
+  for (const p of shuffle(P).slice(0, 2)) add("signe", { k: "fam", why: nd(p) + ", donc " + p.sg + ".", q: `De quel signe astrologique est ${p.name} ?`, ...pick4(p.sg, [...new Set(SIGNES.map((x) => x[0]))]) });
   const cs = {}; P.forEach((p) => (cs[p.sg] = (cs[p.sg] || 0) + 1));
   const top = uniqueMax(cs);
-  if (top) add("signe_top", { k: "fam", q: "Quel est le signe le plus représenté dans la famille ?", ...pick4(top, [...new Set(SIGNES.map((x) => x[0]))]) });
-  const sgx = shuffle(Object.keys(cs))[0]; add("signe_nb", { k: "proche", q: `Combien de ${sgx} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
+  if (top) add("signe_top", { k: "fam", why: `${cs[top]} personnes sont ${top}.`, q: "Quel est le signe le plus représenté dans la famille ?", ...pick4(top, [...new Set(SIGNES.map((x) => x[0]))]) });
+  const sgx = shuffle(Object.keys(cs))[0]; add("signe_nb", { k: "proche", why: P.filter((x) => x.sg == sgx).map((x) => x.name).join(", ") + ".", q: `Combien de ${sgx} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
   // Mois le plus fêté, anniversaire le plus près de Noël
   const cm = {}; P.forEach((p) => (cm[MOIS[p.m - 1]] = (cm[MOIS[p.m - 1]] || 0) + 1));
-  const tm = uniqueMax(cm); if (tm) add("mois_top", { k: "fam", q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...pick4(tm, MOIS) });
+  const tm = uniqueMax(cm); if (tm) add("mois_top", { k: "fam", why: `${cm[tm]} anniversaires en ${tm}.`, q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...pick4(tm, MOIS) });
   const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, 11, 25); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
   const near = P.slice().sort((a, b) => dist(a) - dist(b));
-  if (dist(near[0]) < dist(near[1])) add("noel", { k: "fam", q: "Qui dans la famille a son anniversaire le plus près de Noël ?", ...pick4(near[0].name, P.map((x) => x.name)) });
+  if (dist(near[0]) < dist(near[1])) add("noel", { k: "fam", why: nd(near[0]) + ", à " + Math.round(dist(near[0])) + " jours de Noël.", q: "Qui dans la famille a son anniversaire le plus près de Noël ?", ...pick4(near[0].name, P.map((x) => x.name)) });
   if (Y.length >= 4) {
     for (let t = 0; t < 2; t++) {
       const [a, b] = shuffle(Y); const dA = Math.abs(ageAt(a) - ageAt(b)); if (dA < 1 || dA > 12) { t -= 0.5; continue; } // âges proches = plus dur
       const ch = shuffle([a.name, b.name]); const old = ageAt(a) > ageAt(b) ? a.name : b.name;
-      add("plus_age", { k: "fam", q: `Qui est le plus âgé : ${ch[0]} ou ${ch[1]} ?`, choices: ch, ok: ch.indexOf(old) });
+      add("plus_age", { k: "fam", why: nd(a) + " et " + nd(b) + ".", q: `Qui est le plus âgé : ${ch[0]} ou ${ch[1]} ?`, choices: ch, ok: ch.indexOf(old) });
     }
-    const p = shuffle(Y)[0]; add("age", { k: "proche", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
-    const q = shuffle(Y)[0]; add("annee", { k: "proche", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
+    const p = shuffle(Y)[0]; add("age", { k: "proche", why: nd(p) + ".", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
+    const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
     // Plus difficile : 4 personnes d'âges voisins, jamais le bébé de la famille (trop évident)
     const i0 = yg.length >= 6 ? 1 + Math.floor(Math.random() * (yg.length - 5)) : 0, grp4 = yg.slice(i0, i0 + 4), ch4 = shuffle(grp4.map((x) => x.name));
-    add("plus_jeune", { k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", choices: ch4, ok: ch4.indexOf(grp4[0].name) });
+    add("plus_jeune", { k: "fam", why: grp4.map(nd).join(" ; ") + ".", q: "Qui est le plus jeune parmi ces personnes ?", choices: ch4, ok: ch4.indexOf(grp4[0].name) });
     const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
     const tyy = uniqueMax(cy);
-    if (tyy && cy[tyy] >= 2) add("annee_top", { k: "fam", q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]) });
+    if (tyy && cy[tyy] >= 2) add("annee_top", { k: "fam", why: Y.filter((x) => x.y == tyy).map((x) => x.name).join(", ") + ` sont né·es en ${tyy}.`, q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]) });
     // Jours vécus, comptés à la date du jour (heure de Paris)
     const n0 = new Date(Date.now() + 3600e3), today = Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate());
     const days = (b) => Math.round((today - Date.UTC(b.y, b.m - 1, b.d)) / 864e5);
     const D = Y.map((p) => ({ p, n: days(p) })).filter((x) => x.n > 0);
     const z = shuffle(D)[0];
-    if (z) add("jours_qui", { k: "fam", q: `Qui dans la famille a ${fmtN(z.n)} jours aujourd'hui ?`, ...pick4(z.p.name, D.filter((x) => x == z || Math.abs(x.n - z.n) > 300).map((x) => x.p.name)) });
+    if (z) add("jours_qui", { k: "fam", why: nd(z.p) + " : " + fmtN(z.n) + " jours jusqu'à aujourd'hui.", q: `Qui dans la famille a ${fmtN(z.n)} jours aujourd'hui ?`, ...pick4(z.p.name, D.filter((x) => x == z || Math.abs(x.n - z.n) > 300).map((x) => x.p.name)) });
     const w = shuffle(D)[0];
-    if (w) add("jours_nb", { k: "proche", q: `Combien de jours a vécu ${w.p.name} à ce jour ?`, ans: w.n, unit: "jours" });
+    if (w) add("jours_nb", { k: "proche", why: nd(w.p) + ".", q: `Combien de jours a vécu ${w.p.name} à ce jour ?`, ans: w.n, unit: "jours" });
     for (const [u, val, txt] of shuffle(UNITS)) {
       for (const x of shuffle(D)) {
         const r = x.n / val; if (r < 0.9 || r > 40) continue;
@@ -644,7 +645,7 @@ function famItems(births, perso, names) {
         const bad = D.filter((o) => o != x && Math.abs(o.n - k * val) / (k * val) > 0.3).map((o) => o.p.name);
         if (bad.length < 3) continue;
         const ch = shuffle([x.p.name, ...shuffle(bad).slice(0, 3)]);
-        add("jours_lol", { u, k: "fam", q: `Qui dans la famille a vécu à peu près ${k == 1 ? "autant" : k + " fois autant"} de jours ${txt} ?`, choices: ch, ok: ch.indexOf(x.p.name) });
+        add("jours_lol", { u, k: "fam", why: `${x.p.name} a vécu ${fmtN(x.n)} jours, et ` + (k == 1 ? `il y en a ${fmtN(val)}.` : `${k} × ${fmtN(val)} = ${fmtN(k * val)}.`), q: `Qui dans la famille a vécu à peu près ${k == 1 ? "autant" : k + " fois autant"} de jours ${txt} ?`, choices: ch, ok: ch.indexOf(x.p.name) });
         break;
       }
     }
@@ -1158,7 +1159,7 @@ export class Soiree {
     if (r.type == "rafale") {
       const it = r.list[r.i]; o.kind = it.k; o.q = it.q; o.choices = it.choices || null; o.unit = it.unit || ""; if (it.vis) { o.vis = 1; o.img = it.img; if (r.step == "res") o.reveal = it.reveal; }
       if (it.qe) { o.qe = it.qe; o.img = it.qe == "photo" ? it.img : null; o.fx = it.fx; o.fy = it.fy; o.clues = it.clues || null; if (r.step == "res") { o.who = it.who; o.whoImg = it.qe == "photo" ? it.img : it.pimg || null; o.date = it.date || null; } }
-      if (r.step == "res") o.why = EXPL[it.q] || null;
+      if (r.step == "res") o.why = it.why || EXPL[it.q] || null;
       o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : it.k == "multi" ? a.mm : a.c) : null;
       if (r.step == "res") {
         o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0;
