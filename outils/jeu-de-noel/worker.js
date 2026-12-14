@@ -374,6 +374,8 @@ const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 16000, music: 20000, dra
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 3000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
+// Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
+const MIXN = { quiz: 3, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
 const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 8;
@@ -516,10 +518,10 @@ export class Soiree {
     if (m.t == "kick" && g.players[m.pid]) { delete g.players[m.pid]; this.save(); return this.push(); }
   }
 
-  // Partie mixte : 2 questions de chaque jeu, dans un ordre au hasard, enchaînées automatiquement
+  // Partie mixte : environ 1 minute de chaque jeu, dans un ordre au hasard, enchaînés automatiquement
   nextInPlaylist() {
     const g = this.g; g.round = null;
-    while (!g.round && g.playlist && g.playlist.length) this.startRound(g.playlist.shift(), 2);
+    while (!g.round && g.playlist && g.playlist.length) { const t = g.playlist.shift(); this.startRound(t, MIXN[t] || 2); }
     if (!g.round) { g.playlist = []; this.clear(); this.save(); this.push(); }
   }
 

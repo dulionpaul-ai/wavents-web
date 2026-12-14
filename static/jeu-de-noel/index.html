@@ -438,7 +438,7 @@ function renderHost(){
   const lab=r.step=='intro'?'Commencer tout de suite':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'Suivant':r.mixLeft?'Jeu suivant':'Fin de la partie');
   hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>`;
  } else {
-  hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">2 questions de chaque jeu, au hasard. Ou un seul jeu :</p>
+  hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">Environ 1 minute de chaque jeu, au hasard. Ou un seul jeu :</p>
   ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
