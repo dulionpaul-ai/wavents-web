@@ -686,7 +686,7 @@ function famItems(births, perso, names, present) {
   const FETES = [["noel", 25, 12, "de Noël"], ["valentin", 14, 2, "de la Saint-Valentin"], ["patrick", 17, 3, "de la Saint-Patrick"], ["poisson", 1, 4, "du 1er avril"], ["musique", 21, 6, "de la fête de la musique"], ["juillet", 14, 7, "du 14 juillet"], ["halloween", 31, 10, "d'Halloween"], ["nicolas", 6, 12, "de la Saint-Nicolas"], ["chandeleur", 2, 2, "de la Chandeleur"], ["epiphanie", 6, 1, "de l'Épiphanie (la galette)"], ["catherine", 25, 11, "de la Sainte-Catherine"], ["an", 1, 1, "du jour de l'An"]];
   const FX = FETES.slice(), seenS = new Set();
   for (const n of present || []) { const k = String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z]+/); const sx = k && SAINTS[k[0]]; if (sx && !seenS.has(k[0])) { seenS.add(k[0]); FX.push(["saint_" + k[0], sx[0], sx[1], "de " + sx[2], sx[2][0].toUpperCase() + sx[2].slice(1)]); } }
-  for (const [fk, fd, fm, ftxt, fnom] of FX) {
+  for (const [fk, fd, fm, ftxt, fnom] of []) { // fêtes et saints retirés à la demande de Paul (14/12) : on garde événements et célébrités
     const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, fm - 1, fd); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
     const near = P.slice().sort((a, b) => dist(a) - dist(b));
     if (dist(near[0]) < dist(near[1])) add("fete_" + fk, { k: "fam", why: (fnom ? `${fnom}, c'est ${le({ d: fd, m: fm })}. ` : "") + nd(near[0]) + (dist(near[0]) ? ", à " + Math.round(dist(near[0])) + " jour" + (Math.round(dist(near[0])) > 1 ? "s" : "") + " près." : ", pile ce jour-là !"), q: `Qui dans la famille a son anniversaire le plus près ${ftxt} ?`, ...pick4(near[0].name, P.map((x) => x.name)) });
