@@ -510,13 +510,13 @@ const FEINTS = ["jaune", "bleu", "texte", "touche"];
 const EMOS = ["⛄", "🦌", "🎁", "🎄", "⭐", "🍪", "🔔", "🧦"];
 const CALM = 2500; // début calme : rien ne se passe pendant 2,5 s
 // Variantes du Réflexe : la cible change (Père Noël, cochon, cadeau…), la couleur à attendre aussi
-const CIBLES = [
-  ["🎅", "le Père Noël", ["⛄", "🦌", "🎁", "🎄", "⭐", "🍪", "🔔", "🧦"]],
-  ["🐷", "le cochon", ["🐶", "🐱", "🐮", "🐸", "🐔", "🐭", "🐰", "🐻"]],
-  ["🦌", "le renne", ["🐴", "🐮", "🐐", "🐑", "🐻", "🦊", "🐶", "🐗"]],
-  ["⛄", "le bonhomme de neige", ["❄️", "🧤", "🧣", "🎿", "🛷", "🧊", "🎅", "🌲"]],
-  ["🎁", "le cadeau", ["📦", "🎀", "🧸", "🎄", "🍪", "🔔", "🧦", "🛷"]],
-  ["⭐", "l'étoile", ["🌙", "☀️", "✨", "🌟", "❄️", "💫", "🔔", "🎄"]],
+const CIBLES = [ // leurres qui ressemblent à la cible, pour piéger (mais jamais la même chose)
+  ["🎅", "le Père Noël", ["🤶", "🧙‍♂️", "👴", "🧔", "🧝", "👲", "🎄", "🍓"]],
+  ["🐷", "le cochon", ["🐮", "🐭", "🐹", "🐻", "🐨", "🐗", "🦛", "🐰"]],
+  ["🦌", "le renne", ["🐐", "🐏", "🐂", "🐴", "🦙", "🐫", "🦒", "🐃"]],
+  ["⛄", "le bonhomme de neige", ["🍦", "🍙", "🥚", "❄️", "🧊", "👻", "🌨️", "⚪"]],
+  ["🎁", "le cadeau", ["📦", "🛍️", "🎀", "💝", "🧧", "📮", "🗳️", "🍱"]],
+  ["⭐", "l'étoile", ["✴️", "🌼", "☀️", "🌻", "🏵️", "💫", "✨", "🔆"]],
 ];
 const COULS = [
   { n: "VERT", go: "#1fbf5f", w: "#c81e3c", f: ["#ffc928", "#1e6ee8", "#ff8a2b"] },
