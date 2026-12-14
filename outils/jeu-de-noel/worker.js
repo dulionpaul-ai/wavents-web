@@ -537,8 +537,8 @@ export class Soiree {
     if (type == "famille") {
       const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...Object.values(g.players).map((p) => p.name)]), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
       g.last = "famille";
-      g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: Date.now() + INTRO };
-      this.arm(INTRO); this.save(); return this.push();
+      g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: 0 };
+      this.save(); return this.push();
     }
     const on = [...this.online()];
     let list;
@@ -568,9 +568,9 @@ export class Soiree {
     if (count && list) list = list.slice(0, count);
     if (!list || !list.length) return;
     g.last = type;
-    if (type == "verite") { g.round = { type: "who", sub: "verite", list, i: 0, step: "intro", ends: Date.now() + INTRO }; this.arm(INTRO); this.save(); return this.push(); }
-    g.round = { type, list, i: 0, step: "intro", ends: Date.now() + INTRO };
-    this.arm(INTRO); this.save(); this.push();
+    if (type == "verite") { g.round = { type: "who", sub: "verite", list, i: 0, step: "intro", ends: 0 }; this.save(); return this.push(); }
+    g.round = { type, list, i: 0, step: "intro", ends: 0 };
+    this.save(); this.push();
   }
 
   async beginItem() {
@@ -651,7 +651,7 @@ export class Soiree {
           } else if (a || on.has(pid)) pl.streak = 0;
         }
       }
-      this.arm(RES[r.type]); this.save(); return this.push();
+      this.save(); return this.push(); // l'animateur passe à la question suivante
     }
     r.i++; r.step = "intro2"; return this.beginItem();
   }

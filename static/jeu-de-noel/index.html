@@ -308,7 +308,7 @@ function lobby(me){
 
 function intro(r){
  app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:r.type=='famille'?17:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
- <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p><div class="count" data-t>${Math.ceil(r.left/1000)}</div></div>`;
+ <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
 }
 
 function who(r,me){
@@ -489,7 +489,7 @@ function renderHost(){
  if(!S.anim){host.hidden=true;document.body.style.paddingBottom='';return}
  host.hidden=false;const r=S.r;
  if(r){
-  const lab=r.step=='pause'?'MANCHE SUIVANTE':r.step=='intro'?'Commencer tout de suite':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'Suivant':r.mixLeft?'Jeu suivant':'Fin de la partie');
+  const lab=r.step=='pause'?'MANCHE SUIVANTE':r.step=='intro'?'C\'EST PARTI !':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'QUESTION SUIVANTE':r.mixLeft?'Jeu suivant':'Fin de la partie');
   hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>`;
  } else {
   hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">Environ 1 minute de chaque jeu, au hasard. Ou un seul jeu :</p>
