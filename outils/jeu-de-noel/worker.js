@@ -991,7 +991,7 @@ export class Soiree {
     }
     if (!s.anim) return;
     if (m.t == "start" && m.game == "mix") {
-      g.mixLoop = true; g.mixDone = []; g.playlist = []; this.refill();
+      g.mixLoop = false; g.playlist = this.tourList();
       this.clear(); return this.nextInPlaylist();
     }
     if (m.t == "start") { g.playlist = []; g.mixLoop = false; }
@@ -1004,6 +1004,10 @@ export class Soiree {
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
+    if (m.t == "teamq") { g.teamNext = !g.teamNext; this.save(); return this.push(); } // la prochaine question se joue en équipe
+    if (m.t == "finale") { this.clear(); g.playlist = []; return this.startRound("finale"); } // étape finale, quand l'animateur veut
+    if (m.t == "tour" && r && r.step == "fbilan") { this.clear(); g.mixLoop = false; g.playlist = this.tourList(); return this.nextInPlaylist(); } // nouveau tour après la finale
+    if (m.t == "teaminfo") { g.couples = (m.couples || []).filter((c) => Array.isArray(c) && c.length == 2).map((c) => c.map((x) => String(x).slice(0, 30))); g.filles = (m.filles || []).map((x) => String(x).slice(0, 30)); this.save(); return this.push(); }
     if (m.t == "skip" && r) { // partie mixte : sauter le jeu en cours (ou le prochain, depuis la pause) sans arrêter la partie
       this.clear(); if (r.type == "pause" && g.playlist) g.playlist.shift();
       this.refill();
@@ -1030,15 +1034,27 @@ export class Soiree {
     let l = shuffle(ok); if (l.length > 1 && l[0] == g.mixLast) l.push(l.shift());
     g.playlist = l;
   }
+  // Un tour = chaque jeu disponible une fois, au hasard, puis la grande finale
+  tourList() {
+    const g = this.g;
+    const all = ["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...((g.bonus || []).length ? ["who"] : [])];
+    let l = shuffle(all); if (l.length > 1 && l[0] == g.mixLast) l.push(l.shift());
+    return [...l, "finale"];
+  }
   nextInPlaylist() {
     const g = this.g; g.round = null; this.refill();
     while (!g.round && g.playlist && g.playlist.length) { const t = g.playlist.shift(); this.wrapped = false; famPick.wrapped = false; this.startRound(t, MIXN[t] || 2); g.mixLast = t; if (g.mixLoop && (this.wrapped || famPick.wrapped)) (g.mixDone = g.mixDone || []).push(t); if (!g.playlist.length) this.refill(); }
-    if (g.round && !g.mixLoop && !(g.playlist || []).length && g.mixDone) { g.round.x2 = true; this.save(); this.push(); } // dernière manche de la partie mixte : points doublés
+
     if (!g.round) { g.playlist = []; this.clear(); this.save(); this.push(); }
   }
 
   startRound(type, count) {
     const g = this.g; this.clear(); g.podium = false;
+    if (type == "finale") { // haut du classement contre bas, 3 questions de quiz avec malus pour le haut
+      const list = this.pickMix("quiz", 3, QUIZ, (q) => q[3]);
+      g.round = { type: "quiz", finale: true, list, i: 0, step: "fintro", ends: 0, fsum: {} };
+      this.save(); return this.push();
+    }
     if (type == "quiest") {
       const it = this.qeItems(count || 6); if (!it.length) return;
       g.last = "quiest";
@@ -1090,8 +1106,46 @@ export class Soiree {
     this.save(); this.push();
   }
 
+  // Répartitions équilibrées pour les questions d'équipe ponctuelles
+  makeTeams() {
+    const g = this.g, on = [...this.online()].filter((p) => g.players[p]);
+    const nm = (pid) => g.players[pid].name, key = (x) => norm(String(x)), B = {};
+    for (const [n, b] of Object.entries(g.births || {})) B[key(n)] = b;
+    const bOf = (pid) => B[key(nm(pid))];
+    const first = (pid) => String(nm(pid)).normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase();
+    const modes = [];
+    const split = (label, a, b, test) => { const A = on.filter(test), Bb = on.filter((p) => !test(p)); if (A.length && Bb.length && Math.abs(A.length - Bb.length) <= 2) modes.push({ label, a, b, A, B: Bb }); };
+    if ((g.couples || []).length) { // couples séparés : chaque couple coupé en deux au hasard, les solos complètent
+      const A = [], Bb = [], seen = new Set();
+      for (const c of shuffle(g.couples)) { const ps = c.map((n) => on.find((p) => key(nm(p)) == key(n) && !seen.has(p))); if (ps[0] && ps[1]) { const [x, y] = Math.random() < 0.5 ? ps : [ps[1], ps[0]]; A.push(x); Bb.push(y); seen.add(x); seen.add(y); } }
+      for (const p of shuffle(on.filter((p) => !seen.has(p)))) (A.length <= Bb.length ? A : Bb).push(p);
+      if (A.length && Bb.length) modes.push({ label: "Les couples sont séparés !", a: "Équipe rose", b: "Équipe bleue", A, B: Bb });
+    }
+    if ((g.filles || []).length) { const F = new Set(g.filles.map(key)); split("Les filles contre les garçons !", "Les filles", "Les garçons", (p) => F.has(key(nm(p)))); }
+    const withB = on.filter((p) => bOf(p) && bOf(p).y);
+    if (withB.length >= on.length - 1 && on.length >= 4) {
+      const L = withB.slice().sort((p, q) => { const a = bOf(p), b = bOf(q); return b.y - a.y || b.m - a.m || b.d - a.d; }), J = new Set(L.slice(0, Math.ceil(L.length / 2)));
+      split("Les jeunes contre les moins jeunes !", "Les jeunes", "Les moins jeunes", (p) => J.has(p));
+    }
+    if (on.every((p) => bOf(p))) {
+      split("Jour de naissance pair contre impair !", "Jours pairs", "Jours impairs", (p) => bOf(p).d % 2 == 0);
+      split("Nés du 1er au 15 contre du 16 au 31 !", "Du 1er au 15", "Du 16 au 31", (p) => bOf(p).d <= 15);
+    }
+    split("Prénoms de A à K contre de L à Z !", "De A à K", "De L à Z", (p) => first(p) && first(p)[0] <= "K");
+    split("Prénom en voyelle contre en consonne (dernière lettre) !", "Finit par une voyelle", "Finit par une consonne", (p) => /[AEIOUY]$/.test(first(p)));
+    { const S = shuffle(on), A = S.slice(0, Math.ceil(S.length / 2)); modes.push({ label: "Équipes tirées au sort !", a: "Équipe rose", b: "Équipe bleue", A, B: S.filter((p) => !A.includes(p)) }); }
+    const t = shuffle(modes.filter((m) => m.label != g.lastTeam))[0] || modes[0]; g.lastTeam = t.label;
+    return t;
+  }
+  // Finale : la moitié haute du classement (rose, avec malus) contre la moitié basse (bleue)
+  finaleTeams() {
+    const g = this.g, on = [...this.online()].filter((p) => g.players[p]).sort((a, b) => g.players[b].score - g.players[a].score);
+    const k = Math.ceil(on.length / 2);
+    return { label: "Le haut du classement contre le bas !", a: "Le haut du classement", b: "Le bas du classement", A: on.slice(0, k), B: on.slice(k) };
+  }
   async beginItem() {
     const g = this.g, r = g.round;
+    if (r.finale && r.i >= r.list.length) return this.finaleBilan();
     if (r.i >= r.list.length) this.refill();
     if (r.i >= r.list.length && g.playlist && g.playlist.length) {
       // Pause entre deux jeux : on attend que l'animateur lance la manche suivante
@@ -1099,6 +1153,13 @@ export class Soiree {
       this.save(); return this.push();
     }
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
+    if (!r.finale) {
+      if (!r.teamShown) r.team = null;
+      if (g.teamNext && !r.teamShown && ["quiz", "music", "rafale", "reflexe"].includes(r.type)) {
+        r.team = this.makeTeams(); r.teamShown = true; g.teamNext = false; r.step = "team"; r.ends = 0;
+        this.clear(); this.save(); return this.push();
+      }
+    }
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
     const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
@@ -1134,7 +1195,10 @@ export class Soiree {
     const g = this.g, r = g.round; if (!r) return;
     this.clear();
     if (r.type == "pause") return this.nextInPlaylist();
-    if (r.step == "intro") return this.beginItem();
+    if (r.step == "intro" || r.step == "team") return this.beginItem();
+    if (r.step == "fintro") { r.team = this.finaleTeams(); r.step = "fteams"; this.save(); return this.push(); }
+    if (r.step == "fteams") return this.beginItem();
+    if (r.step == "fbilan") { g.round = null; g.playlist = []; g.podium = true; this.save(); return this.push(); }
     if (r.step == "prep") { const D0 = r.audio ? 1500 : 0; r.step = "q"; r.t0 = r.audio ? Date.now() + D0 : null; r.start = Date.now() + D0; r.ends = r.start + DUR.music; this.arm(DUR.music + D0); this.save(); return this.push(); }
     if (r.step == "q") {
       r.step = "res"; r.ends = Date.now() + RES[r.type];
@@ -1178,10 +1242,38 @@ export class Soiree {
           }
         }
       }
+      if (r.team && r.gains && !r.finale) this.teamScore(r);
+      if (r.finale && r.gains) for (const [pid, v] of Object.entries(r.gains)) r.fsum[pid] = (r.fsum[pid] || 0) + v;
       if (r.x2 && r.gains) for (const [pid, v] of Object.entries(r.gains)) if (v > 0 && g.players[pid]) { g.players[pid].score += v; r.gains[pid] = 2 * v; } // points doublés
       this.save(); return this.push(); // l'animateur passe à la question suivante
     }
-    r.i++; r.step = "intro2"; return this.beginItem();
+    r.i++; r.teamShown = false; r.step = "intro2"; return this.beginItem();
+  }
+  // Question d'équipe : la meilleure moyenne gagne, chaque gagnant empoche la moyenne de son équipe, les perdants 0
+  teamScore(r) {
+    const g = this.g, t = r.team, avg = (L) => (L.length ? L.reduce((x, p) => x + (r.gains[p] || 0), 0) / L.length : 0);
+    const a = avg(t.A), b = avg(t.B), win = a > b ? "A" : b > a ? "B" : "AB";
+    r.lost = {};
+    for (const [side, L, m] of [["A", t.A, a], ["B", t.B, b]]) for (const pid of L) {
+      const pl = g.players[pid]; if (!pl) continue; const old = r.gains[pid] || 0;
+      const nw = win.includes(side) ? Math.round(m / 10) * 10 : 0;
+      if (!win.includes(side) && old) r.lost[pid] = old;
+      pl.score += nw - old; r.gains[pid] = nw;
+    }
+    r.teamRes = { a: Math.round(a), b: Math.round(b), win };
+  }
+  // Bilan de la finale : l'équipe à la meilleure moyenne voit ses points doublés (chacun reçoit 2 × la moyenne de l'équipe)
+  finaleBilan() {
+    const g = this.g, r = g.round, t = r.team || this.finaleTeams(), avg = (L) => (L.length ? L.reduce((x, p) => x + (r.fsum[p] || 0), 0) / L.length : 0);
+    const a = avg(t.A), b = avg(t.B), win = a > b ? "A" : b > a ? "B" : "AB";
+    r.fgain = {};
+    for (const [side, L, m] of [["A", t.A, a], ["B", t.B, b]]) for (const pid of L) {
+      const pl = g.players[pid]; if (!pl) continue; const own = r.fsum[pid] || 0;
+      if (win.includes(side)) { const fin = Math.round((2 * m) / 10) * 10; pl.score += fin - own; r.fgain[pid] = { own, fin }; }
+      else r.fgain[pid] = { own, fin: own };
+    }
+    r.teamRes = { a: Math.round(a), b: Math.round(b), win }; r.step = "fbilan"; r.ends = 0;
+    this.clear(); this.save(); return this.push();
   }
 
   checkDone() {
@@ -1220,12 +1312,20 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
-    const v = { t: "state", now, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
+    const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
     if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
-    if (r.type == "pause") { o.next = r.next; o.x2next = !g.mixLoop && (g.playlist || []).length == 1; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
-    if (r.step == "intro") { v.r = o; return v; }
+    if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
+    if (r.team) {
+      const T = r.team, nm = (L) => L.map((p) => (g.players[p] || {}).name).filter(Boolean);
+      o.team = { label: T.label, a: T.a, b: T.b, A: nm(T.A), B: nm(T.B), mine: T.A.includes(s.pid) ? "A" : T.B.includes(s.pid) ? "B" : null };
+      if (r.teamRes && (r.step == "res" || r.step == "fbilan")) { o.teamRes = r.teamRes; o.lost = (r.lost || {})[s.pid] || 0; }
+    }
+    o.finale = !!r.finale;
+    if (r.finale && r.step == "q" && o.team && o.team.mine == "A") o.malus = ["mel", "mir", "let"][r.i] || null;
+    if (r.step == "fbilan") { o.fgain = (r.fgain || {})[s.pid] || null; o.fsum = r.fsum; }
+    if (["intro", "team", "fintro", "fteams", "fbilan"].includes(r.step)) { v.r = o; return v; }
     if (r.type == "who") {
       const it = r.list[r.i]; o.kind = it.k;
       if (it.k == "who") {
