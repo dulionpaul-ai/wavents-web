@@ -1027,7 +1027,7 @@ export class Soiree {
   // Partie mixte en boucle : quand la liste est finie, on en tire une nouvelle, sans les jeux dont on a fait le tour
   refill() {
     const g = this.g; if (!g.mixLoop || (g.playlist || []).length) return;
-    const all = ["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...((g.bonus || []).length ? ["who"] : [])];
+    const all = ["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...((g.bonus || []).some((x) => !(x.o || []).length) ? ["who"] : [])];
     const ok = all.filter((t) => !(g.mixDone || []).includes(t));
     // réflexe et rafale sont inépuisables : quand tous les autres jeux sont épuisés, c'est la fin
     if (!ok.some((t) => t != "reflexe" && t != "rafale")) { g.mixLoop = false; g.playlist = []; return; }
@@ -1037,7 +1037,7 @@ export class Soiree {
   // Un tour = chaque jeu disponible une fois, au hasard, puis la grande finale
   tourList() {
     const g = this.g;
-    const all = ["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...((g.bonus || []).length ? ["who"] : [])];
+    const all = ["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...((g.bonus || []).some((x) => !(x.o || []).length) ? ["who"] : [])];
     let l = shuffle(all); if (l.length > 1 && l[0] == g.mixLast) l.push(l.shift());
     return [...l, "finale"];
   }
@@ -1077,8 +1077,9 @@ export class Soiree {
     let list;
     if (type == "who") {
       // Qui de nous : questions écrites par l'animateur, avec la bonne réponse (g.bonus)
-      const B = g.bonus || []; if (!B.length) return;
-      list = this.pick("bonus", Math.min(count || PER.who, B.length), B.length).map((i) => ({ k: "who", b: i }));
+      // seulement les questions dont la réponse est une personne (celles à choix « A | B | C » vont dans Famille tout court)
+      const B = (g.bonus || []).map((x, i) => (x.o || []).length ? -1 : i).filter((i) => i >= 0); if (!B.length) return;
+      list = this.pick("bonus", Math.min(count || PER.who, B.length), B.length).map((i) => ({ k: "who", b: B[i] }));
     }
     if (type == "quiz") list = this.pickMix("quiz", count || PER.quiz, QUIZ, (q) => q[3]);
     if (type == "rafale") {
