@@ -483,7 +483,7 @@ const PROCHE = [
   ["Combien de touches a un piano ?", 88, "touches"],
   ["Combien de départements compte la France, outre-mer compris ?", 101, ""],
 ];
-const RT = { calc: 8000, vf: 7000, cult: 9000, enig: 15000, proche: 13000, fam: 12000, multi: 16000 };
+const RT = { calc: 8000, vf: 7000, cult: 11000, enig: 20000, proche: 18000, fam: 12000, multi: 16000 };
 
 function calc() {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -667,7 +667,7 @@ const VER = [
 ];
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
-const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 15000, music: 20000, draw: 60000 };
+const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 22000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
@@ -932,7 +932,7 @@ export class Soiree {
     }
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
-    const dur = r.type == "rafale" ? (r.list[r.i].vis ? 20000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
+    const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
     if (r.type == "rafale") r.answers = {};
     if (r.type == "reflexe") r.taps = {};
@@ -987,7 +987,7 @@ export class Soiree {
         L.forEach(([pid], k) => { const pts = P[k] || 150; r.gains[pid] = pts; g.players[pid].score += pts; });
       } else if (r.type == "quiz" || r.type == "music" || r.type == "rafale") {
         const ok = r.type == "rafale" ? r.list[r.i].ok : r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.list[r.i]);
-        const D = r.type == "rafale" ? (r.list[r.i].vis ? 20000 : RT[r.list[r.i].k]) : DUR[r.type];
+        const D = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : RT[r.list[r.i].k]) : DUR[r.type];
         r.gains = {}; r.bonus = {};
         const on = this.online();
         for (const [pid, pl] of Object.entries(g.players)) {

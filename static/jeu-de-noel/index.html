@@ -62,9 +62,10 @@ button.av:active svg{transform:scale(.92)}
 .rank .sc{margin-left:auto;font-variant-numeric:tabular-nums}
 .rank.me{background:var(--y);color:#3a2300}
 .rank{position:relative}.crown{position:absolute;left:4px;top:-15px;font-size:20px;animation:bob 1.2s ease-in-out infinite}
-.gain{position:absolute;right:10px;top:-11px;font:400 16px 'Lilita One';color:var(--g);background:#0d3b22;border-radius:10px;padding:0 8px;animation:gpop 2.2s ease-out forwards}
+.gain{position:absolute;right:10px;top:-11px;font:400 16px 'Lilita One';color:var(--g);background:#0d3b22;border-radius:10px;padding:0 8px;animation:gpop 5s ease-out both}
 .lead{font:400 22px 'Lilita One';color:var(--y);text-align:center;margin:4px 0 2px;animation:zoom .7s .9s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes gpop{0%{transform:translateY(8px) scale(.6);opacity:0}15%{transform:translateY(-3px) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@keyframes gpop{0%{transform:translateY(8px) scale(.6);opacity:0}7%{transform:translateY(-3px) scale(1.25);opacity:1}12%{transform:none}88%{opacity:1;transform:none}100%{transform:translateY(-14px);opacity:0}}
+.speed{font-weight:700;color:var(--y);font-size:17px;text-align:center;margin:10px 0 0}
 @keyframes bob{50%{transform:translateY(-3px) rotate(-8deg)}}
 @keyframes zoom{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.crown,.gain,.lead{animation:none}}
@@ -82,13 +83,14 @@ button.av:active svg{transform:scale(.92)}
 .eq i:nth-child(2n){background:var(--r);animation-duration:.6s}.eq i:nth-child(3n){background:var(--c);animation-duration:.9s}
 @keyframes eq{from{height:14px}to{height:74px}}
 .eq.stop i{animation:none;height:14px}
+@media(max-height:700px){.eq{height:40px;transform:scaleY(.5)}}@media(max-height:600px){.eq{height:28px;transform:scaleY(.35)}}
 #draw{max-width:560px;margin:0 auto;padding:0 16px 20px}
-#cv{display:block;width:min(100%,calc(56vh * .75));aspect-ratio:3/4;background:#fff;border-radius:18px;touch-action:none;margin:6px auto 0;box-shadow:inset 0 -5px 0 rgba(0,0,0,.1)}
+#cv{display:block;width:min(100%,calc((100vh - var(--cvoff,300px)) * .75));width:min(100%,calc((100dvh - var(--cvoff,300px)) * .75));aspect-ratio:3/4;background:#fff;border-radius:18px;touch-action:none;margin:6px auto 0;box-shadow:inset 0 -5px 0 rgba(0,0,0,.1)}
 .pal{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:12px}
 .pal button{width:50px;height:50px;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
 .pal button.on{border-color:#fff;transform:scale(1.12)}
 .pal .tool{width:auto;border-radius:14px;padding:0 16px;font-weight:700;font-size:17px;background:rgba(255,255,255,.13);border:0}
-.feed{min-height:3em;font-size:16px;color:var(--soft);margin-top:10px}
+.feed{min-height:2.6em;font-size:16px;line-height:1.3;color:var(--soft);margin-top:6px;text-align:center}
 .feed b{color:var(--g)}.feed em{color:var(--y);font-style:normal;font-weight:700}
 form.g{display:flex;gap:8px;margin-top:8px}
 form.g .b{width:auto;flex:none;padding:0 18px}
@@ -130,8 +132,8 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 <section id="draw" hidden>
   <canvas id="cv" width="600" height="800" aria-label="Dessin"></canvas>
   <div class="pal" id="pal" hidden></div>
+  <form class="g" id="gform" style="margin-top:10px"><input id="guess" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Écris ta réponse ici" aria-label="Ta réponse"><button class="b Y">OK</button></form>
   <div class="feed" id="feed" aria-live="polite"></div>
-  <form class="g" id="gform"><input id="guess" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Ta réponse…" aria-label="Ta réponse"><button class="b Y">OK</button></form>
 </section>
 <div id="host" hidden><div class="in" id="hostIn"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -232,7 +234,8 @@ function ranking(n,mode){
   return `<div class="rank ${p.pid==S.me?'me':''}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${av(p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B?from:p.score)}</span></div>`};
  let lead='';if(B){const old=Object.entries(B.r).find(([,k])=>k==0);if(L[0]&&L[0].score>0&&old&&old[0]!=L[0].pid)lead=`<div class="lead">${esc(L[0].name)} prend la tête !</div>`}
  if(B)requestAnimationFrame(animRanks);
- return lead+L.slice(0,n).map(row).join('')+(i>=n?row(L[i],i):'');
+ const sp=mode=='q'&&S.r&&/^(quiz|music|rafale)$/.test(S.r.type)?'<p class="speed" style="margin:0 0 6px">⚡ Plus tu réponds vite, plus ça rapporte !</p>':'';
+ return sp+lead+L.slice(0,n).map(row).join('')+(i>=n?row(L[i],i):'');
 }
 // Typographie française : la ponctuation haute ne part jamais seule à la ligne (espace insécable)
 const frTxt=t=>t.replace(/[ \u00a0]([?!:;»%])/g,'\u202f$1').replace(/«[ \u00a0]/g,'«\u202f');
@@ -246,11 +249,13 @@ function animRanks(){
  if(animKey===render.k)return;animKey=render.k;
  const rows=[...app.querySelectorAll('.rank[data-k]')];if(!rows.length)return;
  const h=rows[0].offsetHeight+7,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // Lent exprès : les « +points » apparaissent un par un, les scores montent, puis le classement bouge
+ let j=0;const gap=450,first=700,nG=rows.filter(el=>+el.dataset.to>+el.dataset.from).length,moveAt=first+nG*gap+1500;
  rows.forEach(el=>{const k=+el.dataset.k,was=+el.dataset.was,from=+el.dataset.from,to=+el.dataset.to,sc=el.querySelector('.sc');
-  if(to>from){el.insertAdjacentHTML('beforeend',`<span class="gain">+${fmt(to-from)}</span>`);
-   const t0=performance.now()+400;const tick=t=>{const x=Math.max(0,Math.min(1,(t-t0)/900));sc.textContent=fmt(Math.round(from+(to-from)*x));if(x<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+  if(to>from){const d=first+(j++)*gap;el.insertAdjacentHTML('beforeend',`<span class="gain" style="animation-delay:${d}ms">+${fmt(to-from)}</span>`);
+   const t0=performance.now()+d+200;const tick=t=>{const x=Math.max(0,Math.min(1,(t-t0)/1400));sc.textContent=fmt(Math.round(from+(to-from)*x));if(x<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
   else sc.textContent=fmt(to);
-  if(was!=k&&!still)el.animate([{transform:`translateY(${(was-k)*h}px)`},{transform:`translateY(${(was-k)*h}px)`,offset:.35},{transform:'none'}],{duration:1900,easing:'cubic-bezier(.3,1.25,.5,1)'});
+  if(was!=k&&!still){const tot=moveAt+1500;el.animate([{transform:`translateY(${(was-k)*h}px)`},{transform:`translateY(${(was-k)*h}px)`,offset:moveAt/tot},{transform:'none'}],{duration:tot,easing:'cubic-bezier(.3,1.15,.5,1)'})}
  });
 }
 
@@ -323,7 +328,7 @@ function lobby(me){
 
 function intro(r){
  app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:(r.type=='famille'||r.type=='visages')?17:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
- <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
+ <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${/^(quiz|music|rafale|visages|famille)$/.test(r.type)?'<p class="speed">⚡ Plus tu réponds vite, plus ça rapporte !</p>':''}${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
 }
 
 function who(r,me){
@@ -503,8 +508,9 @@ function draw(r,me,prev){
   ${r.foundMe?`<div class="big" style="font-size:30px;color:var(--g)">TROUVÉ : ${esc(r.word.toUpperCase())}</div>`:`<div class="big" style="font-size:28px;letter-spacing:.14em">${esc(r.hint)}</div>`}`;
  }
  document.getElementById('pal').hidden=!(mine&&!res);
+ drawEl.style.setProperty('--cvoff',(mine&&!res?455:res?340:322)+(S.anim?100:0)+'px');
  document.getElementById('gform').hidden=mine||res||r.foundMe;
- document.getElementById('feed').innerHTML=(r.feed||[]).slice(-4).map(f=>f.ok?`<b>${esc(f.n)} a trouvé ! +${f.pts||''}</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`${esc(f.n)} : ${esc(f.txt)}`).join('<br>');
+ document.getElementById('feed').innerHTML=(r.feed||[]).slice(-2).map(f=>f.ok?`<b>${esc(f.n)} a trouvé ! +${f.pts||''}</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`${esc(f.n)} : ${esc(f.txt)}`).join('<br>');
  if(prev&&prev.r&&prev.r.type=='draw'&&!prev.r.foundMe&&r.foundMe){sfx.good();confetti(40);buzz([40,60,40])}
  if(prev&&prev.r&&prev.r.feed&&r.feed&&r.feed.length&&prev.r.feed.length!=r.feed.length&&r.feed[r.feed.length-1].ok&&!r.foundMe)sfx.pop();
  if(newTurn)document.getElementById('guess').value='';
