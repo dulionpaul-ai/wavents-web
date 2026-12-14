@@ -586,7 +586,7 @@ function rafale(r,me){
   return;
  }
  const vf=r.kind=='vf';
- app.innerHTML=top+`<div class="q" style="${r.kind=='calc'?'font-size:clamp(34px,10vw,48px)':''}">${esc(r.q)}</div>
+ app.innerHTML=top+`<div class="q" style="${r.kind=='calc'?'font-size:clamp(28px,8vw,38px)':''}">${esc(r.q)}</div>
  <div class="${vf?'g2':'g2'} ch">${r.choices.map((c,i)=>`<button class="b ${vf?(i?'R':'G'):BTN[i]} ${r.mine===i?'mine':''} ${ans&&r.mine!==i?'dim':''}" data-ans="${i}" ${ans?'disabled':''} ${vf?'style="min-height:120px;font-size:28px"':''}>${esc(c)}</button>`).join('')}</div>
  <p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
 }
