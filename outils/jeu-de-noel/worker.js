@@ -672,7 +672,7 @@ const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, refl
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
-const MIXN = { quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
+const MIXN = { visages: 3, quiz: 5, music: 2, draw: 1, rafale: 4, reflexe: 4, famille: 4, who: 2 };
 const GAMES = ["quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 64; // couleur (0-7) + 8 × figurine (0-7)
@@ -694,6 +694,8 @@ export class Soiree {
   }
 
   async fetch(req) {
+    const u = new URL(req.url);
+    if (u.pathname == "/img") return this.img(req, u);
     if (req.headers.get("Upgrade") != "websocket") return new Response("WebSocket attendu", { status: 426 });
     const [client, server] = Object.values(new WebSocketPair());
     server.accept();
@@ -706,6 +708,36 @@ export class Soiree {
   }
 
   save() { this.state.storage.put("g", this.g); }
+
+  // Images de « Visages mélangés » : rangées dans la salle (jamais dans le code public)
+  async img(req, u) {
+    const g = this.g, f = (g.faces = g.faces || { morphs: [], photos: {} });
+    const id = (u.searchParams.get("id") || "").replace(/[^a-z0-9]/gi, "").slice(0, 40);
+    if (req.method == "GET") {
+      const b = id && (await this.state.storage.get("img:" + id));
+      return b ? new Response(b, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "access-control-allow-origin": "*" } }) : new Response("introuvable", { status: 404 });
+    }
+    if (req.method != "PUT" || !this.env.HOST_KEY || req.headers.get("x-key") !== this.env.HOST_KEY) return new Response("refusé", { status: 403 });
+    if (u.searchParams.get("reset") == "1") { await this.state.storage.delete([...f.morphs.map((x) => "img:" + x.id), ...Object.values(f.photos).map((x) => "img:" + x)]); g.faces = { morphs: [], photos: {} }; this.save(); return new Response("vidé"); }
+    const buf = new Uint8Array(await req.arrayBuffer()); if (!id || buf.length > 120000) return new Response("image trop grosse", { status: 400 });
+    await this.state.storage.put("img:" + id, buf);
+    const a = u.searchParams.get("a"), b = u.searchParams.get("b"), n = u.searchParams.get("name");
+    if (n) f.photos[n] = id; else if (a && b) f.morphs.push({ id, a, b });
+    this.save(); return new Response("ok " + f.morphs.length + " mélanges, " + Object.keys(f.photos).length + " photos");
+  }
+  visItems(count) {
+    const g = this.g, f = g.faces || { morphs: [], photos: {} }, names = Object.keys(f.photos);
+    let used = (g.used.vis = g.used.vis || []); let free = f.morphs.filter((x) => !used.includes(x.id));
+    if (free.length < count) { used.length = 0; free = f.morphs.slice(); }
+    const out = [], seen = new Set();
+    for (const x of shuffle(free)) { // pas deux fois la même personne dans une manche
+      if (out.length >= count) break; if (seen.has(x.a) || seen.has(x.b)) continue;
+      seen.add(x.a); seen.add(x.b); used.push(x.id);
+      const ch = names.slice().sort((p, q) => p.localeCompare(q, "fr")); // la liste de tout le monde, on en coche 2
+      out.push({ k: "multi", vis: 1, q: "Qui se cache dans ce mélange ?", img: x.id, choices: ch, oks: [ch.indexOf(x.a), ch.indexOf(x.b)].sort(), reveal: [[x.a, f.photos[x.a]], [x.b, f.photos[x.b]]] });
+    }
+    return out;
+  }
   online() { const o = new Set(); for (const s of this.socks.values()) if (s.pid && this.g.players[s.pid]) o.add(s.pid); return o; }
   send(s, m) { try { s.ws.send(JSON.stringify(m)); } catch (e) { } }
   // Tirage qui mélange les publics : une question de chaque groupe à tour de rôle (sans répétition dans la soirée)
@@ -776,7 +808,7 @@ export class Soiree {
     }
     if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim && !r.audio)) {
       const v = m.v != null && isFinite(+m.v) ? +m.v : null;
-      const mm = Array.isArray(m.m) ? [...new Set(m.m.map(Number))].filter((x) => x >= 0 && x < 8).sort() : null;
+      const mm = Array.isArray(m.m) ? [...new Set(m.m.map(Number))].filter((x) => x >= 0 && x < 60).sort() : null;
       r.answers[s.pid] = { c: mm ? -1 : +m.c, mm, v, ms: Date.now() - r.start };
       this.checkDone(); return this.push();
     }
@@ -810,11 +842,12 @@ export class Soiree {
     }
     if (!s.anim) return;
     if (m.t == "start" && m.game == "mix") {
-      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : [])]);
+      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []]);
       this.clear(); return this.nextInPlaylist();
     }
     if (m.t == "start") g.playlist = [];
     if (m.t == "start" && m.game == "famille") return this.startRound("famille");
+    if (m.t == "start" && m.game == "visages") return this.startRound("visages");
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
       if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "who" || (g.bonus || []).length) && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
@@ -839,6 +872,12 @@ export class Soiree {
 
   startRound(type, count) {
     const g = this.g; this.clear(); g.podium = false;
+    if (type == "visages") {
+      const it = this.visItems(count || 4); if (!it.length) return;
+      g.last = "visages";
+      g.round = { type: "rafale", sub: "visages", list: it, i: 0, step: "intro", ends: 0 };
+      this.save(); return this.push();
+    }
     if (type == "famille") {
       const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...Object.values(g.players).map((p) => p.name)]), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
       g.last = "famille";
@@ -887,7 +926,7 @@ export class Soiree {
     }
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
-    const dur = r.type == "rafale" ? RT[r.list[r.i].k] : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
+    const dur = r.type == "rafale" ? (r.list[r.i].vis ? 20000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
     if (r.type == "rafale") r.answers = {};
     if (r.type == "reflexe") r.taps = {};
@@ -942,13 +981,17 @@ export class Soiree {
         L.forEach(([pid], k) => { const pts = P[k] || 150; r.gains[pid] = pts; g.players[pid].score += pts; });
       } else if (r.type == "quiz" || r.type == "music" || r.type == "rafale") {
         const ok = r.type == "rafale" ? r.list[r.i].ok : r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.list[r.i]);
-        const D = r.type == "rafale" ? RT[r.list[r.i].k] : DUR[r.type];
+        const D = r.type == "rafale" ? (r.list[r.i].vis ? 20000 : RT[r.list[r.i].k]) : DUR[r.type];
         r.gains = {}; r.bonus = {};
         const on = this.online();
         for (const [pid, pl] of Object.entries(g.players)) {
           const a = r.answers[pid];
           const it0 = r.type == "rafale" ? r.list[r.i] : null;
-          if (a && (it0 && it0.k == "multi" ? a.mm && a.mm.join() == it0.oks.join() : a.c == ok)) {
+          if (it0 && it0.vis && a && a.mm) { // Visages mélangés : 2 bonnes personnes = plein tarif, 1 seule = 300
+            const good = a.mm.filter((x) => it0.oks.includes(x)).length, bad = a.mm.length - good;
+            const pts = good == 2 && !bad ? Math.round((600 + 200 * Math.max(0, 1 - a.ms / D)) / 10) * 10 : good >= 1 && a.mm.length <= 2 ? 300 : 0;
+            if (pts) { r.gains[pid] = pts; r.bonus[pid] = 0; pl.score += pts; }
+          } else if (a && (it0 && it0.k == "multi" ? a.mm && a.mm.join() == it0.oks.join() : a.c == ok)) {
             // Pas de bonus de série. La bonne réponse compte bien plus que la vitesse (600 + 200 max), pour que les plus lents aient leur chance
             const bonus = 0;
             const pts = Math.round((600 + 200 * Math.max(0, 1 - a.ms / D)) / 10) * 10;
@@ -999,7 +1042,7 @@ export class Soiree {
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
     const v = { t: "state", whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
-    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; }
+    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.x2next = (g.playlist || []).length == 1; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
@@ -1036,7 +1079,7 @@ export class Soiree {
       if (r.step == "res") { o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0; }
     }
     if (r.type == "rafale") {
-      const it = r.list[r.i]; o.kind = it.k; o.q = it.q; o.choices = it.choices || null; o.unit = it.unit || "";
+      const it = r.list[r.i]; o.kind = it.k; o.q = it.q; o.choices = it.choices || null; o.unit = it.unit || ""; if (it.vis) { o.vis = 1; o.img = it.img; if (r.step == "res") o.reveal = it.reveal; }
       o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : it.k == "multi" ? a.mm : a.c) : null;
       if (r.step == "res") {
         o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0;
@@ -1067,7 +1110,7 @@ const SELS = (it) => (it.ose ? SEL_OSE : SEL)[it.i][1];
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (u.pathname == "/ws") {
+    if (u.pathname == "/ws" || u.pathname == "/img") {
       const salle = (u.searchParams.get("salle") || "noel").replace(/[^a-z0-9-]/gi, "").slice(0, 30) || "noel";
       return env.SOIREE.get(env.SOIREE.idFromName(salle)).fetch(req);
     }

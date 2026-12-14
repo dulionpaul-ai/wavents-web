@@ -44,6 +44,9 @@ input::placeholder{color:#8f86d9}
 .av.off{opacity:.4}
 button.av:active svg{transform:scale(.92)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3n{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.g3n .b{min-height:44px;padding:6px 4px;font-size:15px}
+.mix{display:block;width:min(78vw,300px);aspect-ratio:1;border-radius:18px;margin:6px auto 10px;object-fit:cover;box-shadow:0 6px 20px #0006}
+.rev{display:flex;gap:10px;justify-content:center;align-items:flex-start;margin:8px 0}.rev figure{margin:0;text-align:center;font-weight:700}.rev img{width:min(28vw,120px);aspect-ratio:1;border-radius:14px;object-fit:cover;display:block;margin-bottom:4px}
 .g1{display:grid;gap:12px}
 .ch .b{min-height:78px;font-size:clamp(17px,4.6vw,21px);line-height:1.15}
 .ch .b small{display:block;font-family:Fredoka;font-weight:600;font-size:14px;opacity:.85}
@@ -137,14 +140,15 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 const P=new URLSearchParams(location.search);
 const WS=P.get('ws')||'wss://jeu-de-noel.dulionpaul.workers.dev/ws';
 const SALLE=P.get('salle')||'famille';
+const IMG=id=>WS.replace(/^ws/,'http').replace(/\/ws$/,'/img')+'?salle='+encodeURIComponent(SALLE)+'&id='+encodeURIComponent(id);
 const LINK='https://wavents.fr/jeu-de-noel/';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams();for(const k of ['ws','salle'])if(P.get(k))keep.set(k,P.get(k));history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:''))}
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
-const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',verite:'Vrai ou pas ?',bonus:'Question bonus'};
-const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Feu vert, Père Noël ou chrono caché : lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',visages:'Visages mélangés',verite:'Vrai ou pas ?',bonus:'Question bonus'};
+const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Feu vert, Père Noël ou chrono caché : lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',visages:'Deux visages de la famille ont été mélangés : coche les 2 personnes !',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*64)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -309,7 +313,7 @@ function lobby(me){
 }
 
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:r.type=='famille'?17:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:(r.type=='famille'||r.type=='visages')?17:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
  <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
 }
 
@@ -378,7 +382,7 @@ let MQ=null,MS=[];
 const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 function rafale(r,me){
  const res=r.step=='res',ans=r.mine!=null,me2=meP();
- const top=`<div class="hud"><span class="pill">${r.sub=='famille'?'Famille tout court':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div><div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`;
+ const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
  if(r.kind=='proche'){
   if(!res){
    const key='px'+r.n;
@@ -389,6 +393,20 @@ function rafale(r,me){
    app.innerHTML=top+`<div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q)}</div><div class="big" style="color:var(--y)">${fmt(r.ans)} ${esc(r.unit)}</div>
    ${r.gain?`<div class="pts" style="color:var(--g);font-size:48px">+${fmt(r.gain)}</div>`:''}
    <div class="panel">${r.prox.map((x,k)=>`<div class="rank">${av(x.col)}<span>${k+1}. ${esc(x.name)} : ${fmt(x.v)}</span><span class="sc">${x.pts?'+'+x.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a répondu…</p>'}</div>`;
+  }
+  return;
+ }
+ if(r.kind=='multi'&&r.vis){
+  if(!res){
+   if(MQ!==r.q+r.n){MQ=r.q+r.n;MS=[]}
+   const done=r.mine!=null,sel=done?r.mine:MS;
+   app.innerHTML=top+`<img class="mix" src="${IMG(r.img)}" alt="Deux visages mélangés"><p class="soft" style="margin:0 0 8px">Coche les 2 personnes, puis valide.</p>
+   ${done?`<p class="soft">Réponse envoyée : <b>${sel.map(i=>esc(r.choices[i])).join(' et ')}</b>. ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<button class="b O" data-mulok ${sel.length?'':'disabled'} style="width:100%;margin-bottom:10px">VALIDER${sel.length?' ('+sel.map(i=>esc(r.choices[i])).join(' + ')+')':''}</button>
+   <div class="g3n">${r.choices.map((c,i)=>`<button class="b ${sel.includes(i)?'Y mine':'K'}" data-mul="${i}" data-max="2">${sel.includes(i)?'✔ ':''}${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
+  } else {
+   const nf=r.mine?r.mine.filter(i=>r.oks.includes(i)).length:0;
+   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:4px 0">${r.gain?`<div class="ti" style="font-size:28px;color:var(--g)">${nf==2?'LES DEUX !':'UN SUR DEUX !'}</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:28px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
+   <div class="rev"><figure><img src="${IMG(r.reveal[0][1])}" alt="">${esc(r.reveal[0][0])}</figure><figure><img src="${IMG(r.img)}" alt="">=</figure><figure><img src="${IMG(r.reveal[1][1])}" alt="">${esc(r.reveal[1][0])}</figure></div></div><div class="panel">${ranking(3,'q')}</div>`;
   }
   return;
  }
@@ -502,6 +520,7 @@ function renderHost(){
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
   ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille tout court</button>':''}
+  ${S.visN?'<button class="b G wide" data-h="start" data-g="visages">Visages mélangés</button>':''}
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
 `;
  }
@@ -519,7 +538,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.vote){sfx.pop();send({t:'vote',target:b.dataset.vote});return}
  if(b.dataset.sel!=null){sfx.pop();send({t:'vote',c:+b.dataset.sel});return}
  if(b.hasAttribute('data-joker')){send({t:'vote',joker:1});return}
- if(b.dataset.mul!=null&&!b.disabled){sfx.pop();const i=+b.dataset.mul;MS=MS.includes(i)?MS.filter(x=>x!=i):[...MS,i];render(S);return}
+ if(b.dataset.mul!=null&&!b.disabled){sfx.pop();const i=+b.dataset.mul;MS=MS.includes(i)?MS.filter(x=>x!=i):[...MS,i];if(b.dataset.max&&MS.length>+b.dataset.max)MS=MS.slice(-b.dataset.max);render(S);return}
  if(b.hasAttribute('data-mulok')&&!b.disabled&&MS.length){sfx.pop();send({t:'ans',m:MS});S.r.mine=MS.slice().sort();render(S);return}
  if(b.dataset.ans!=null&&!b.disabled){sfx.pop();send({t:'ans',c:+b.dataset.ans});S.r.mine=+b.dataset.ans;render(S);return}
  if(b.hasAttribute('data-play')){playAudio(S.r.audio);send({t:'next'});return}
