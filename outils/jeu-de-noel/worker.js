@@ -616,11 +616,7 @@ function famItems(births, perso, names) {
   const near = P.slice().sort((a, b) => dist(a) - dist(b));
   if (dist(near[0]) < dist(near[1])) add("noel", { k: "fam", why: nd(near[0]) + ", à " + Math.round(dist(near[0])) + " jours de Noël.", q: "Qui dans la famille a son anniversaire le plus près de Noël ?", ...pick4(near[0].name, P.map((x) => x.name)) });
   if (Y.length >= 4) {
-    for (let t = 0; t < 2; t++) {
-      const [a, b] = shuffle(Y); const dA = Math.abs(ageAt(a) - ageAt(b)); if (dA < 1 || dA > 12) { t -= 0.5; continue; } // âges proches = plus dur
-      const ch = shuffle([a.name, b.name]); const old = ageAt(a) > ageAt(b) ? a.name : b.name;
-      add("plus_age", { k: "fam", why: nd(a) + " et " + nd(b) + ".", q: `Qui est le plus âgé : ${ch[0]} ou ${ch[1]} ?`, choices: ch, ok: ch.indexOf(old) });
-    }
+    // « Qui est le plus âgé : X ou Y ? » retirée à la demande de Paul (14/12)
     const p = shuffle(Y)[0]; add("age", { k: "proche", why: nd(p) + ".", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
     const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
