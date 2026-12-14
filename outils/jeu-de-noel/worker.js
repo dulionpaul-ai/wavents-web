@@ -675,7 +675,7 @@ function famItems0(births, perso, names, present) {
   (perso || []).forEach((x, i) => {
     // Réponses imposées par l'animateur : « question = bonne réponse | autre | autre »
     const own = (x.o || []).filter(Boolean), others = own.length ? own : shuffle(pool.filter((n) => norm(n) != norm(x.a))).slice(0, 3); if (others.length < (own.length ? 1 : 3)) return;
-    const ch = shuffle([x.a, ...others]); out0.push({ t: "perso" + i, k: "fam", q: x.q, choices: ch, ok: ch.indexOf(x.a) });
+    const ch = shuffle([x.a, ...others]); out0.push({ t: "perso" + i, k: "fam", q: x.q, choices: ch, ok: ch.indexOf(x.a), ...(x.w ? { why: x.w } : {}) });
   });
   if (P.length < 4) return out0;
   const Y = P.filter((p) => p.y);
@@ -965,7 +965,7 @@ export class Soiree {
     if (m.t == "son" && s.anim) { g.sonTous = !!m.all; this.save(); return this.push(); }
     if (m.t == "bonus" && s.anim && typeof m.txt == "string") {
       // Questions bonus : « Qui ronfle le plus fort ? = Prénom », la bonne réponse est fixée par l'animateur
-      g.bonus = m.txt.split("\n").slice(0, 40).map((l) => { const i = l.lastIndexOf("="); if (i < 1) return null; let q = l.slice(0, i).trim().slice(0, 140), parts = l.slice(i + 1).split("|").map((s) => s.trim().slice(0, 24)).filter(Boolean), a = parts[0], o = parts.slice(1, 4); if (!q || !a) return null; q = q.replace(/^Qui (?=.*\bqui\b)/i, ""); if (!o.length && !/\bqui\b/i.test(q)) q = "Qui " + q; if (!q.endsWith("?")) q += " ?"; return { q: q[0].toUpperCase() + q.slice(1), a, o }; }).filter(Boolean);
+      g.bonus = m.txt.split("\n").slice(0, 40).map((l) => { let w = ""; { const k = l.indexOf(" // "); if (k > 0) { w = l.slice(k + 4).trim().slice(0, 200); l = l.slice(0, k); } } const i = l.lastIndexOf("="); if (i < 1) return null; let q = l.slice(0, i).trim().slice(0, 140), parts = l.slice(i + 1).split("|").map((s) => s.trim().slice(0, 24)).filter(Boolean), a = parts[0], o = parts.slice(1, 4); if (!q || !a) return null; q = q.replace(/^Qui (?=.*\bqui\b)/i, ""); if (!o.length && !/\bqui\b/i.test(q)) q = "Qui " + q; if (!q.endsWith("?")) q += " ?"; return { q: q[0].toUpperCase() + q.slice(1), a, o, ...(w ? { w } : {}) }; }).filter(Boolean);
       this.save(); return this.push();
     }
     const p = s.pid && g.players[s.pid]; if (!p) return;
@@ -1343,7 +1343,7 @@ export class Soiree {
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
     const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
-    if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
+    if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ") + (x.w ? " // " + x.w : "")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
@@ -1360,7 +1360,7 @@ export class Soiree {
       const it = r.list[r.i]; o.kind = it.k;
       if (it.k == "who") {
         o.q = it.b != null ? ((g.bonus || [])[it.b] || { q: "Question bonus" }).q : "Qui de nous " + (it.ose ? WHO_OSE : WHO)[it.i];
-        if (it.b != null && r.step == "res") { o.answer = r.answer; o.gain = (r.gains || {})[s.pid] || 0; }
+        if (it.b != null && r.step == "res") { o.answer = r.answer; const Bw = (g.bonus || [])[it.b]; if (Bw && Bw.w) o.why = Bw.w; o.gain = (r.gains || {})[s.pid] || 0; }
         const C = this.cands(), by = Object.fromEntries(C.map((x) => [x.id, x]));
         if (r.step == "q") { o.done = Object.keys(r.votes).length; o.mine = r.votes[s.pid] || null; o.cands = C; }
         else { const c = {}; for (const t of Object.values(r.votes)) c[t] = (c[t] || 0) + 1; o.res = Object.entries(c).map(([id, n]) => ({ pid: id, name: by[id]?.name || (id.startsWith("n:") ? id.slice(2) : "?"), col: by[id]?.col || 0, n })).sort((a, b) => b.n - a.n); o.votes = Object.keys(r.votes).length; }
