@@ -328,8 +328,18 @@ function lobby(me){
  <div class="g2" style="margin-top:14px"><button class="b K" data-h="zero">Scores à zéro</button><button class="b K" data-h="wipe">Tout effacer</button></div></div></details>`:''}`;
 }
 
+// Texte du soleil d'intro : coupé sur 2 lignes si besoin, et jamais plus large que le rond
+function burstTxt(type){
+ const name=GNAME[type].toUpperCase();let L=[name];
+ if(name.length>10&&name.includes(' ')){let best=null;for(let k=0;k<name.length;k++)if(name[k]==' '&&(best==null||Math.abs(k-name.length/2)<Math.abs(best-name.length/2)))best=k;L=[name.slice(0,best),name.slice(best+1)]}
+ const lines=[['NOUVELLE MANCHE',14],...L.map(t=>[t,L.length>1?22:27])],H=lines.reduce((a,[,z])=>a+z*1.08,0);
+ let y=100-H/2,out='';
+ for(const [t,z] of lines){y+=z*1.08;const base=y-z*.22,d=Math.abs(base-z*.35-100),chord=2*Math.sqrt(Math.max(0,64*64-d*d))-16,est=t.length*z*.6;
+  out+=`<text x="100" y="${base.toFixed(1)}" text-anchor="middle" font-family="Lilita One" font-size="${z}" fill="#3a2300"${est>chord?` textLength="${Math.floor(chord)}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(t)}</text>`}
+ return out;
+}
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:(r.type=='famille'||r.type=='visages')?17:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="64" fill="#ffc928"/>${burstTxt(r.type)}</svg>
  <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${/^(quiz|music|rafale|visages|famille)$/.test(r.type)?'<p class="speed">⚡ Plus tu réponds vite, plus ça rapporte !</p>':''}${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
 }
 
