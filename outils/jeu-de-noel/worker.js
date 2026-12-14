@@ -736,7 +736,8 @@ function famItems0(births, perso, names, present) {
       else add("meme_" + key, { k: "fam", why, q: qq, choices: ch, ok: ch.indexOf(hit[0].name) });
     }
     // « Qui est le plus âgé : X ou Y ? » retirée à la demande de Paul (14/12)
-    const p = shuffle(Y)[0]; add("age", { k: "proche", why: nd(p) + ".", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
+    const p = shuffle(Y)[0]; const nj = Math.round((Date.UTC(2026, 11, 24) - Date.UTC(p.y, p.m - 1, p.d)) / 864e5); // âge en jours : bien plus drôle à estimer
+    add("age", { k: "proche", why: nd(p) + `, soit ${fmtN(nj)} jours le soir de Noël (${ageAt(p)} ans).`, q: `Quel âge aura ${p.name} le soir de Noël, en jours ?`, ans: nj, unit: "jours" });
     const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né·e ${q.name} ?`, ans: q.y, unit: "" });
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
     // Plus difficile : 4 personnes d'âges voisins, jamais le bébé de la famille (trop évident)
@@ -769,7 +770,7 @@ function famItems0(births, perso, names, present) {
 }
 // Choisit n questions sans répéter un modèle déjà posé dans la soirée (tant qu'il en reste d'autres)
 function famPick(all, n, usedT, usedU) {
-  const grp = (t) => (t.startsWith("jours") ? "jours" : t.startsWith("fete") ? "fete" : t.startsWith("evt") ? "evt" : t.startsWith("meme") ? "meme" : t);
+  const grp = (t) => (t.startsWith("jours") || t == "age" ? "jours" : t.startsWith("fete") ? "fete" : t.startsWith("evt") ? "evt" : t.startsWith("meme") ? "meme" : t);
   const pool = all.filter((x) => !x.u || !usedU.includes(x.u));
   let fresh = pool.filter((x) => !usedT.includes(x.t));
   if (!fresh.length) { usedT.length = 0; fresh = pool; famPick.wrapped = true; }
