@@ -370,7 +370,7 @@ const VER = [
 ];
 
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
-const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 20000, music: 20000, draw: 60000 };
+const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 15000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
