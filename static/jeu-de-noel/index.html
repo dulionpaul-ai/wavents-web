@@ -65,6 +65,7 @@ button.av:active svg{transform:scale(.92)}
 .gain{position:absolute;right:10px;top:-11px;font:400 16px 'Lilita One';color:var(--g);background:#0d3b22;border-radius:10px;padding:0 8px;animation:gpop 5s ease-out both}
 .lead{font:400 22px 'Lilita One';color:var(--y);text-align:center;margin:4px 0 2px;animation:zoom .7s .9s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes gpop{0%{transform:translateY(8px) scale(.6);opacity:0}7%{transform:translateY(-3px) scale(1.25);opacity:1}12%{transform:none}88%{opacity:1;transform:none}100%{transform:translateY(-14px);opacity:0}}
+.why{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 12px;margin:10px auto 0;max-width:30em;font-size:17px;font-weight:600;line-height:1.3;text-align:center}
 .speed{font-weight:700;color:var(--y);font-size:17px;text-align:center;margin:10px 0 0}
 @keyframes bob{50%{transform:translateY(-3px) rotate(-8deg)}}
 @keyframes zoom{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -298,6 +299,7 @@ function render(prev){
  if(!r)return lobby(me);
  if(r.step=='intro')intro(r.sub?{...r,type:r.sub}:r);
  else ({who,quiz,music:quiz,draw,rafale,reflexe,pause})[r.type](r,me,prev);
+ if(r.step=='res'&&r.why){const w=`<p class="why">💡 ${esc(r.why)}</p>`,pn=app.querySelector('.panel');if(pn)pn.insertAdjacentHTML('beforebegin',w);else app.insertAdjacentHTML('beforeend',w)}
  if(r.x2&&r.type!='pause')app.insertAdjacentHTML('afterbegin',`<div class="x2"${r.step=='intro'?' style="font-size:26px;padding:10px"':''}>${r.step=='intro'?'DERNIÈRE MANCHE : POINTS DOUBLÉS !':'×2 POINTS DOUBLÉS'}</div>`);
 }
 
