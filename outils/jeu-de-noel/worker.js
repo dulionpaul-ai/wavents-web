@@ -628,7 +628,9 @@ const EVTS = [
   [2026, 7, 19, "de la finale de la Coupe du monde 2026", "La finale de la Coupe du monde 2026"],
 ];
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
-function famItems(births, perso, names) {
+// Fêtes des prénoms (calendrier français), seulement les prénoms sûrs ; les surnoms sans saint sont ignorés
+const SAINTS = { astrid: [27, 11, "la Sainte-Astrid"], camille: [14, 7, "la Sainte-Camille"], charlotte: [17, 7, "la Sainte-Charlotte"], elisabeth: [17, 11, "la Sainte-Élisabeth"], margaux: [16, 11, "la Sainte-Margaux (Marguerite)"], mathilde: [14, 3, "la Sainte-Mathilde"], baptiste: [24, 6, "la Saint-Jean-Baptiste"], erwann: [19, 5, "la Saint-Yves (Erwann)"], james: [25, 7, "la Saint-Jacques (James)"], leon: [10, 11, "la Saint-Léon"], louis: [25, 8, "la Saint-Louis"], patrice: [17, 3, "la Saint-Patrice"], paul: [29, 6, "la Saint-Paul"], clem: [23, 11, "la Saint-Clément"], phil: [3, 5, "la Saint-Philippe"] };
+function famItems(births, perso, names, present) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
   const out0 = [];
   // Questions perso écrites par l'animateur (« Qui ronfle le plus fort ? = Clem « Caribou » »), 4 prénoms au choix
@@ -669,19 +671,21 @@ function famItems(births, perso, names) {
   const tm = uniqueMax(cm); if (tm) add("mois_top", { k: "fam", why: `${cm[tm]} anniversaires en ${tm}.`, q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...pick4(tm, MOIS) });
   // « Qui est né le plus près de … ? » : Noël et d'autres fêtes (une seule par manche)
   const FETES = [["noel", 25, 12, "de Noël"], ["valentin", 14, 2, "de la Saint-Valentin"], ["patrick", 17, 3, "de la Saint-Patrick"], ["poisson", 1, 4, "du 1er avril"], ["musique", 21, 6, "de la fête de la musique"], ["juillet", 14, 7, "du 14 juillet"], ["halloween", 31, 10, "d'Halloween"], ["nicolas", 6, 12, "de la Saint-Nicolas"], ["chandeleur", 2, 2, "de la Chandeleur"], ["epiphanie", 6, 1, "de l'Épiphanie (la galette)"], ["catherine", 25, 11, "de la Sainte-Catherine"], ["an", 1, 1, "du jour de l'An"]];
-  for (const [fk, fd, fm, ftxt] of FETES) {
+  const FX = FETES.slice(), seenS = new Set();
+  for (const n of present || []) { const k = String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().match(/[a-z]+/); const sx = k && SAINTS[k[0]]; if (sx && !seenS.has(k[0])) { seenS.add(k[0]); FX.push(["saint_" + k[0], sx[0], sx[1], "de " + sx[2], sx[2][0].toUpperCase() + sx[2].slice(1)]); } }
+  for (const [fk, fd, fm, ftxt, fnom] of FX) {
     const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, fm - 1, fd); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
     const near = P.slice().sort((a, b) => dist(a) - dist(b));
-    if (dist(near[0]) < dist(near[1])) add("fete_" + fk, { k: "fam", why: nd(near[0]) + (dist(near[0]) ? ", à " + Math.round(dist(near[0])) + " jour" + (Math.round(dist(near[0])) > 1 ? "s" : "") + " près." : ", pile ce jour-là !"), q: `Qui dans la famille a son anniversaire le plus près ${ftxt} ?`, ...pick4(near[0].name, P.map((x) => x.name)) });
+    if (dist(near[0]) < dist(near[1])) add("fete_" + fk, { k: "fam", why: (fnom ? `${fnom}, c'est ${le({ d: fd, m: fm })}. ` : "") + nd(near[0]) + (dist(near[0]) ? ", à " + Math.round(dist(near[0])) + " jour" + (Math.round(dist(near[0])) > 1 ? "s" : "") + " près." : ", pile ce jour-là !"), q: `Qui dans la famille a son anniversaire le plus près ${ftxt} ?`, ...pick4(near[0].name, P.map((x) => x.name)) });
   }
   if (Y.length >= 4) {
     // « Qui est né·e le plus près de [grand événement] ? » : pour chacun, l'événement le plus proche de sa naissance
     const ts = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
-    for (const p of Y) {
-      const t0 = ts(p.y, p.m, p.d), e = EVTS.slice().sort((a, b) => Math.abs(ts(a[0], a[1], a[2]) - t0) - Math.abs(ts(b[0], b[1], b[2]) - t0))[0], te = ts(e[0], e[1], e[2]);
-      const near = Y.slice().sort((a, b) => Math.abs(ts(a.y, a.m, a.d) - te) - Math.abs(ts(b.y, b.m, b.d) - te));
-      const g0 = Math.abs(t0 - te), g1 = Math.abs(ts(near[1].y, near[1].m, near[1].d) - te);
-      if (near[0] != p || g0 > 400 || g1 - g0 < 20) continue;
+    for (const e of EVTS) {
+      const te = ts(e[0], e[1], e[2]);
+      const near = Y.slice().sort((a, b) => Math.abs(ts(a.y, a.m, a.d) - te) - Math.abs(ts(b.y, b.m, b.d) - te)), p = near[0];
+      const g0 = Math.abs(ts(p.y, p.m, p.d) - te), g1 = Math.abs(ts(near[1].y, near[1].m, near[1].d) - te);
+      if (g0 > 730 || g1 - g0 < 15) continue;
       const others = shuffle(near.slice(1, 7)).slice(0, 3).map((x) => x.name), ch = shuffle([p.name, ...others]);
       add("evt_" + e[0] + e[1], { k: "fam", why: `${e[4]} : ${le({ d: e[2], m: e[1] })} ${e[0]}. ${nd(p)}` + (g0 ? `, à ${Math.round(g0)} jour${Math.round(g0) > 1 ? "s" : ""} près.` : ", le jour même !"), q: `Qui dans la famille est né·e le plus près ${e[3]} ?`, choices: ch, ok: ch.indexOf(p.name) });
     }
@@ -1013,7 +1017,7 @@ export class Soiree {
       this.save(); return this.push();
     }
     if (type == "famille") {
-      const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...(g.absents || []), ...Object.values(g.players).map((p) => p.name)]), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
+      const it = famPick(famItems(g.births || {}, g.bonus || [], [...g.guests, ...(g.kids || []), ...(g.absents || []), ...Object.values(g.players).map((p) => p.name)]), [...g.guests, ...(g.kids || []), ...Object.values(g.players).map((p) => p.name)], count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
       g.last = "famille";
       g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: 0 };
       this.save(); return this.push();
