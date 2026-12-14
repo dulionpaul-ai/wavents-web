@@ -131,8 +131,8 @@ if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
-const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'La famille',verite:'Vrai ou pas ?'};
-const GRULE={who:'Votez pour quelqu\'un. Pas de points, que des fous rires.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'10 questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Touche l\'écran dès qu\'il devient VERT. Attention aux pièges !',famille:'Anniversaires, signes, âges… Connais-tu ta famille ?',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'La famille',verite:'Vrai ou pas ?',bonus:'Question bonus'};
+const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Feu vert, Père Noël ou chrono caché : lis bien la consigne !',famille:'Anniversaires, signes, âges… Connais-tu ta famille ?',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*8)),showQR=false,showAdmin=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -230,13 +230,13 @@ function fx(r,prev){
  if(r.step=='intro'){sfx.intro();buzz(80)}
  if(r.step=='q'){snapRanks();buzz(40)}
  if(r.step=='res'&&r.type=='reflexe'){if(r.gain)confetti(30)}
- else if(r.step=='res'&&r.v&&r.gain){sfx.good();confetti(40);buzz([40,60,40])}
+ else if(r.step=='res'&&(r.v||r.answer!=null)&&r.gain){sfx.good();confetti(40);buzz([40,60,40])}
  else if(r.step=='res'&&(r.type=='quiz'||r.type=='music'||r.type=='rafale')){if(r.gain){sfx.good();confetti(40);buzz([40,60,40])}else if(!(S.anim&&r.type=='music'&&!r.hasAudio)){sfx.bad();buzz(200)}}
  if(r.step=='res'&&r.type=='who')sfx.pop();
 }
 
 function lobby(me){
- if(document.activeElement&&['gtxt','ktxt','btxt'].includes(document.activeElement.id))return;
+ if(document.activeElement&&['gtxt','ktxt','btxt','qtxt'].includes(document.activeElement.id))return;
  const on=S.players.filter(p=>p.on).length,any=S.players.some(p=>p.score>0);
  app.innerHTML=`<h1 style="font-size:clamp(34px,10vw,48px)">SALUT ${esc(me.name.toUpperCase())} !</h1>
  <p class="soft">${S.anim?'Vous animez : lancez une manche en bas.':'La prochaine manche arrive…'}</p>
@@ -248,11 +248,12 @@ function lobby(me){
  ${S.anim?`<details ${showAdmin?'open':''} id="adm"><summary>Réglages de l'animateur</summary><div class="panel"><p style="margin-top:0">Retirer un joueur (doublon, parti…) :</p><div class="chips">${S.players.map(p=>`<button class="chip" data-kick="${esc(p.pid)}">${esc(p.name)} ✕</button>`).join('')}</div>
  <p style="margin:16px 0 6px">La famille (un prénom par ligne). Chacun se choisit en arrivant, et tous apparaissent dans « Qui de nous » :</p><textarea id="gtxt" rows="12" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc((S.guests||[]).map(g=>g.n).join('\n'))}</textarea><button class="b Y" data-h="saveg" style="margin-top:8px">Enregistrer la liste</button>
  <p style="margin:16px 0 6px">Anniversaires (une ligne par personne, « Prénom : JJ/MM/AAAA », l'année est facultative) :</p><textarea id="btxt" rows="8" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc(S.births||'')}</textarea><button class="b Y" data-h="saveb" style="margin-top:8px">Enregistrer les anniversaires</button>
+ <p style="margin:16px 0 6px">Questions « Qui de nous » (une par ligne, « question = bonne réponse », ex. « Qui ronfle le plus fort ? = Papy ») :</p><textarea id="qtxt" rows="5" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc(S.bonusTxt||'')}</textarea><button class="b Y" data-h="saveq" style="margin-top:8px">Enregistrer les questions</button>
  <div class="g2" style="margin-top:14px"><button class="b K" data-h="zero">Scores à zéro</button><button class="b K" data-h="wipe">Tout effacer</button></div></div></details>`:''}`;
 }
 
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',verite:'#1ec8e8'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:r.type=='verite'?21:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
  <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p><div class="count" data-t>${Math.ceil(r.left/1000)}</div></div>`;
 }
 
@@ -265,7 +266,7 @@ function who(r,me){
  } else {
   const max=Math.max(1,...r.res.map(x=>x.n)),top=r.res.filter(x=>x.n==max&&x.n>0);
   app.innerHTML=`<div class="hud"><span class="pill">Qui de nous · ${r.n}/${r.of}</span></div><div class="q" style="font-size:20px;color:var(--soft)">${esc(r.q)}</div>
-  ${top.length?`<div style="display:flex;justify-content:center;gap:10px">${top.map(x=>`<div style="width:90px">${av(x.col)}</div>`).join('')}</div><div class="big" style="color:var(--y)">${esc(top.map(x=>x.name).join(' et ').toUpperCase())} !</div>`:'<div class="big">PERSONNE…</div>'}
+  ${r.answer!=null?`<div class="big" style="color:var(--y)">${esc(r.answer.toUpperCase())} !</div>${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:'<p class="soft" style="font-size:18px;margin:0 0 8px">Raté pour toi…</p>'}`:top.length?`<div style="display:flex;justify-content:center;gap:10px">${top.map(x=>`<div style="width:90px">${av(x.col)}</div>`).join('')}</div><div class="big" style="color:var(--y)">${esc(top.map(x=>x.name).join(' et ').toUpperCase())} !</div>`:'<div class="big">PERSONNE…</div>'}
   ${r.res.map(x=>`<div class="res"><span>${esc(x.name)}</span><div class="bar"><i style="width:${100*x.n/max}%;background:${COLS[x.col%8]}"></i></div><span>${x.n}</span></div>`).join('')}`;
  }
 }
@@ -360,24 +361,36 @@ function rafale(r,me){
 }
 
 let RX={n:null,phase:'wait',timers:[],goAt:0,done:false};
-function rxClear(){RX.timers.forEach(clearTimeout);RX.timers=[];const e=document.getElementById('rx');if(e)e.remove()}
+function rxClear(){RX.timers.forEach(t=>t&&t.iv?clearInterval(t.iv):clearTimeout(t));RX.timers=[];const e=document.getElementById('rx');if(e)e.remove()}
 function rxPaint(){
  let e=document.getElementById('rx');if(!e){e=document.createElement('div');e.id='rx';e.setAttribute('role','button');document.body.appendChild(e);e.addEventListener('pointerdown',rxTap)}
+ if(RX.rk=='chrono'){
+  if(RX.result){e.style.background='#0f4d2a';e.innerHTML=`<div class="w">${(RX.result.ms/1000).toFixed(2).replace('.',',')} s</div><p>d'écart avec le zéro. En attente des autres…</p>`;return}
+  const el=performance.now()-RX.t0,left=10-el/1000;e.style.background='#1b2a6b';
+  e.innerHTML=left>5?`<div class="w" style="font-size:clamp(90px,30vw,160px)">${Math.ceil(left)}</div><p>Touche quand le chrono arrive à 0 !</p>`:`<div class="w" style="font-size:clamp(90px,30vw,160px)">?</div><p>Le chrono est caché… touche à 0 !</p>`;return}
+ if(RX.rk=='noel'){
+  if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">RATÉ !</div><p>Ce n\'était pas le Père Noël. −150 points</p>':`<div class="w">${RX.result.ms} ms</div><p>En attente des autres…</p>`;return}
+  e.style.background='#14532d';const big=x=>`<div style="font-size:clamp(110px,38vw,200px);line-height:1">${x}</div>`;
+  e.innerHTML=RX.phase=='go'?big('🎅'):RX.phase=='emo'?big(RX.e):`<div class="w">ATTENDS…</div><p>Touche seulement quand le Père Noël apparaît !</p>`;return}
  const P={wait:['#c81e3c','ATTENDS…','Touche dès que l\'écran devient vert.'],jaune:['#ffc928','ATTENDS…',''],bleu:['#1e6ee8','ATTENDS…',''],texte:['#c81e3c','<span style="color:#38d97a">VERT !</span>',''],touche:['#c81e3c','TOUCHE !',''],go:['#1fbf5f','TOUCHE !','']};
  if(RX.result){e.style.background=RX.result.early?'#5a0f1e':'#0f4d2a';e.innerHTML=RX.result.early?'<div class="w">TROP TÔT !</div><p>−150 points</p>':`<div class="w">${RX.result.ms} ms</div><p>En attente des autres…</p>`;return}
  const [bg,w,t]=P[RX.phase];e.style.background=bg;e.innerHTML=`<div class="w">${w}</div>${t?`<p>${t}</p>`:''}`;
 }
 function rxTap(ev){
  ev.preventDefault();if(RX.result||!S||!S.r||S.r.type!='reflexe'||S.r.step!='q')return;
+ if(RX.rk=='chrono'){const ms=Math.round(Math.abs(performance.now()-RX.t0-10000));RX.result={ms};send({t:'tap',ms});sfx.good();buzz(30);rxPaint();return}
  if(RX.phase=='go'){const ms=Math.round(performance.now()-RX.goAt);RX.result={ms};send({t:'tap',ms});sfx.good();buzz(30)}
  else{RX.result={early:1};send({t:'tap',early:1});sfx.bad();buzz(300)}
  rxPaint();
 }
 function reflexe(r,me){
  if(r.step=='q'){
-  if(RX.n!==r.n){rxClear();RX={n:r.n,phase:'wait',timers:[],goAt:0,result:r.mine?(r.mine.early?{early:1}:{ms:r.mine.ms}):null};
+  if(RX.n!==r.n){rxClear();RX={n:r.n,rk:r.rk||'vert',phase:'wait',timers:[],goAt:0,result:r.mine?(r.mine.early?{early:1}:{ms:r.mine.ms}):null};
    const base=Math.max(0,(r.go+2500)-r.left); // temps déjà écoulé si on arrive en cours de route
-   for(const f of r.feints){if(f.at<base)continue;RX.timers.push(setTimeout(()=>{if(RX.phase!='go'){RX.phase=f.k;rxPaint();RX.timers.push(setTimeout(()=>{if(RX.phase==f.k){RX.phase='wait';rxPaint()}},f.k=='texte'||f.k=='touche'?750:450))}},f.at-base))}
+   RX.t0=performance.now()-base;
+   if(RX.rk=='chrono'){const iv=setInterval(()=>{if(RX.rk=='chrono'&&!RX.result)rxPaint()},100);RX.timers.push({iv})}
+   else if(RX.rk=='noel'){for(const f of r.feints){if(f.at<base)continue;RX.timers.push(setTimeout(()=>{if(RX.phase!='go'){RX.phase='emo';RX.e=f.e;rxPaint();RX.timers.push(setTimeout(()=>{if(RX.phase=='emo'&&RX.e==f.e){RX.phase='wait';rxPaint()}},600))}},f.at-base))}}
+   else for(const f of r.feints){if(f.at<base)continue;RX.timers.push(setTimeout(()=>{if(RX.phase!='go'){RX.phase=f.k;rxPaint();RX.timers.push(setTimeout(()=>{if(RX.phase==f.k){RX.phase='wait';rxPaint()}},f.k=='texte'||f.k=='touche'?750:450))}},f.at-base))}
    RX.timers.push(setTimeout(()=>{RX.phase='go';RX.goAt=performance.now();rxPaint()},Math.max(0,r.go-base)));
   }
   rxPaint();
@@ -386,8 +399,8 @@ function reflexe(r,me){
  }
  rxClear();RX.n=null;
  app.innerHTML=`<div class="hud"><span class="pill">Réflexe · ${r.n}/${r.of}</span></div>
- ${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:r.mine&&r.mine.early?'<div class="ti" style="font-size:32px;color:var(--r);text-align:center">TROP TÔT ! −150</div>':''}
- <div class="panel">${r.taps.map((t,k)=>`<div class="rank ${t.name==meP().name?'me':''}">${av(t.col)}<span>${t.early?'':(k+1)+'. '}${esc(t.name)}</span><span class="sc">${t.early?'trop tôt':t.ms+' ms'}${t.pts?' · +'+t.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a touché…</p>'}</div>`;
+ ${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:r.mine&&r.mine.early?'<div class="ti" style="font-size:32px;color:var(--r);text-align:center">RATÉ ! −150</div>':''}
+ <div class="panel">${r.taps.map((t,k)=>`<div class="rank ${t.name==meP().name?'me':''}">${av(t.col)}<span>${t.early?'':(k+1)+'. '}${esc(t.name)}</span><span class="sc">${t.early?'trop tôt':r.rk=='chrono'?(t.ms/1000).toFixed(2).replace('.',',')+' s d\'écart':t.ms+' ms'}${t.pts?' · +'+t.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a touché…</p>'}</div>`;
 }
 
 function draw(r,me,prev){
@@ -422,13 +435,13 @@ function renderHost(){
  if(!S.anim){host.hidden=true;document.body.style.paddingBottom='';return}
  host.hidden=false;const r=S.r;
  if(r){
-  const lab=r.step=='intro'?'Commencer tout de suite':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'Suivant':'Fin de la manche');
+  const lab=r.step=='intro'?'Commencer tout de suite':r.step=='prep'?(r.audio?'Passer sans le son':'C\'est lancé !'):r.step=='q'?'Voir la réponse':(r.n<r.of?'Suivant':r.mixLeft?'Jeu suivant':'Fin de la partie');
   hostIn.innerHTML=`<button class="b Y" data-h="next">${lab}</button><button class="b K" data-h="stop">Arrêter la manche</button>`;
  } else {
-  hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="random">MANCHE AU HASARD</button>
-  <button class="b R" data-h="start" data-g="who">Qui de nous</button><button class="b C" data-h="start" data-g="quiz">Quiz</button>
+  hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">2 questions de chaque jeu, au hasard. Ou un seul jeu :</p>
+  ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
-  <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button><button class="b C wide" data-h="start" data-g="verite">Vrai ou pas ?</button>
+  <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
   ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">La famille en questions</button>':''}
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
 `;
@@ -457,6 +470,7 @@ document.addEventListener('click',e=>{
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='ose')send({t:'ose',on:!S.ose});
+ else if(h=='saveq'){send({t:'bonus',txt:document.getElementById('qtxt').value});b.textContent='Questions enregistrées !'}
  else if(h=='saveb'){send({t:'births',txt:document.getElementById('btxt').value});b.textContent='Anniversaires enregistrés !'}
  else if(h=='saveg'){send({t:'guests',list:document.getElementById('gtxt').value.split('\n'),kids:[]});b.textContent='Liste enregistrée !'}
  else if(h=='wipe'){if(confirm('Effacer tous les joueurs et les scores ?'))send({t:'wipe'})}

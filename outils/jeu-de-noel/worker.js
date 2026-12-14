@@ -3,22 +3,7 @@
 // L'animateur se signale avec la clé HOST_KEY (secret du Worker).
 
 // « Qui de nous… ? » : on vote pour quelqu'un.
-const WHO = [
-  "ronfle le plus fort ?",
-  "conduit le plus mal ?",
-  "arrive toujours le dernier aux repas de famille ?",
-  "a visité le plus de pays ?",
-  "s'endort le plus vite en voiture ?",
-  "se perd le plus souvent, même avec un GPS ?",
-  "met le plus de temps à se garer ?",
-  "a la voiture la plus en bazar ?",
-  "part en week-end avec la plus grosse valise ?",
-  "sauterait en parachute sans hésiter ?",
-  "partirait faire le tour du monde demain si on lui proposait ?",
-  "a le plus de chances de rater son train ou son avion ?",
-  "prendrait le volant pour traverser l'Europe d'une traite ?",
-  "rapporte toujours le souvenir le plus moche de vacances ?",
-];
+const WHO = [];
 const WHO_OSE = [];
 // « Sur la sellette » : une question sur une personne ({X}), qui répond en secret ; les autres devinent.
 const SEL = [
@@ -151,23 +136,15 @@ const ENIG = [
   ["Qu'est-ce qui a des dents mais ne mord jamais ?", ["Un peigne", "Une scie", "Un requin", "Une fourchette"], 0],
   ["Le père de Toto a trois fils : Pif, Paf et… ?", ["Pouf", "Toto", "Pof", "Paf"], 1],
   ["Qu'est-ce qui monte et descend sans jamais bouger ?", ["Un ascenseur", "Un escalier", "Un yoyo", "La marée"], 1],
-  ["Plus j'ai de gardiens, moins je suis gardé. Qui suis-je ?", ["Un trésor", "Un château", "Un secret", "Un prisonnier"], 2],
-  ["Qu'est-ce qui est à toi mais que les autres utilisent plus que toi ?", ["Ta voiture", "Ton prénom", "Ton téléphone", "Ton canapé"], 1],
-  ["Qu'est-ce qui se mouille en séchant ?", ["Une éponge", "Le linge", "Une serviette", "Un parapluie"], 2],
   ["Combien de mois de l'année ont 28 jours ?", ["1", "2", "6", "12"], 3],
   ["Un fermier a 17 moutons. Tous meurent sauf 9. Combien en reste-t-il ?", ["8", "9", "17", "0"], 1],
-  ["Je suis plein de trous mais je retiens l'eau. Qui suis-je ?", ["Une passoire", "Un filet", "Une éponge", "Un gruyère"], 2],
   ["Qu'est-ce qui a des aiguilles mais ne pique jamais ?", ["Un sapin", "Une horloge", "Un hérisson", "Un cactus"], 1],
   ["Quel mot s'écrit toujours mal ?", ["Faute", "Erreur", "Mal", "Faux"], 2],
-  ["Si tu prononces mon nom, je disparais. Qui suis-je ?", ["Le silence", "Un secret", "L'ombre", "Le vent"], 0],
-  ["J'ai des villes sans maisons, des forêts sans arbres et de l'eau sans poissons. Qui suis-je ?", ["Un rêve", "Un tableau", "Une carte", "Un livre"], 2],
   ["Dans une course, tu doubles le deuxième. À quelle place es-tu ?", ["1re", "2e", "3e", "Dernière"], 1],
-  ["Qu'est-ce qui est plus grand que la tour Eiffel mais ne pèse rien ?", ["Un nuage", "Son ombre", "Le ciel", "Un arc-en-ciel"], 1],
-  ["La mère de Paul a quatre enfants : Lundi, Mardi, Mercredi et… ?", ["Jeudi", "Dimanche", "Paul", "Vendredi"], 2],
-  ["Un avion s'écrase pile sur la frontière franco-espagnole. Où enterre-t-on les survivants ?", ["En France", "En Espagne", "Nulle part", "Dans leur pays"], 2],
-  ["Un coq pond un œuf sur un toit pointu. De quel côté tombe l'œuf ?", ["À gauche", "À droite", "Au milieu", "Aucun : un coq ne pond pas"], 3],
   ["Combien d'animaux de chaque espèce Moïse a-t-il pris dans son arche ?", ["Aucun", "1", "2", "7"], 0],
-  ["Je commence la nuit et je finis le matin. Qui suis-je ?", ["La lune", "Le rêve", "La lettre N", "Le hibou"], 2],
+  ["Qu'est-ce qui fait le tour du monde en restant dans un coin ?", ["Un timbre", "Un globe", "Une boussole", "Une araignée"], 0],
+  ["Un œuf cuit en 3 minutes. Combien de temps faut-il pour cuire 3 œufs ensemble ?", ["1 minute", "3 minutes", "6 minutes", "9 minutes"], 1],
+  ["Un nénuphar double de taille chaque jour et couvre tout l'étang en 30 jours. Quel jour en couvre-t-il la moitié ?", ["Le 10e", "Le 15e", "Le 20e", "Le 29e"], 3],
 ];
 const CULT = [
   ["Combien de joueurs dans une équipe de rugby à XV ?", ["11", "13", "15", "18"], 2],
@@ -222,7 +199,7 @@ const PROCHE = [
   ["Combien de touches a un piano ?", 88, "touches"],
   ["Combien de départements compte la France, outre-mer compris ?", 101, ""],
 ];
-const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 10000, proche: 10000, fam: 9000, multi: 13000 };
+const RT = { calc: 6000, vf: 5000, cult: 7000, enig: 12000, proche: 10000, fam: 9000, multi: 13000 };
 
 function calc() {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -244,12 +221,19 @@ function calc() {
 
 // ---- Réflexe : l'écran passe au vert ; feintes possibles avant ----
 const FEINTS = ["jaune", "bleu", "texte", "touche"];
-function reflexItem() {
+const EMOS = ["⛄", "🦌", "🎁", "🎄", "⭐", "🍪", "🔔", "🧦"];
+function reflexItem(kind) {
+  if (kind == "noel") {
+    const go = 2500 + Math.floor(Math.random() * 4500), feints = [];
+    for (let at = 600 + Math.floor(Math.random() * 400); at < go - 500; at += 750 + Math.floor(Math.random() * 450)) feints.push({ at, k: "emo", e: EMOS[Math.floor(Math.random() * EMOS.length)] });
+    return { k: "noel", go, feints };
+  }
+  if (kind == "chrono") return { k: "chrono", go: 10000, feints: [] };
   const go = 2200 + Math.floor(Math.random() * 4300);
   const n = Math.random() < 0.25 ? 0 : Math.random() < 0.6 ? 1 : 2;
   const feints = [];
   for (let i = 0; i < n; i++) feints.push({ at: 700 + Math.floor(Math.random() * Math.max(300, go - 1500)), k: FEINTS[Math.floor(Math.random() * FEINTS.length)] });
-  return { k: "reflex", go, feints: feints.sort((a, b) => a.at - b.at) };
+  return { k: "vert", go, feints: feints.sort((a, b) => a.at - b.at) };
 }
 
 // ---- La famille en questions : fabriquée avec les dates de naissance (g.births) ----
@@ -262,62 +246,100 @@ function parseBirth(txt) {
   const d = +m[1], mo = +m[2], y = m[3] ? +m[3] : null; if (d < 1 || d > 31 || mo < 1 || mo > 12) return null;
   return { d, m: mo, y };
 }
-function famItems(births, n) {
+// Unités loufoques pour les jours vécus (chacune ne sort qu'une fois par soirée)
+const UNITS = [
+  ["eiffel", 1665, "qu'il y a de marches pour monter en haut de la tour Eiffel"],
+  ["friends", 236, "qu'il y a d'épisodes de Friends"],
+  ["piano", 88, "qu'il y a de touches sur un piano"],
+  ["os", 206, "qu'il y a d'os dans le corps humain"],
+  ["echecs", 64, "qu'il y a de cases sur un échiquier"],
+  ["tarot", 78, "qu'il y a de cartes dans un jeu de tarot"],
+  ["depts", 96, "qu'il y a de départements en France métropolitaine"],
+  ["dalma", 101, "qu'il y a de chiens dans « Les 101 dalmatiens »"],
+  ["usa", 50, "qu'il y a d'étoiles sur le drapeau américain"],
+  ["metres", 330, "qu'il y a de mètres de hauteur à la tour Eiffel"],
+];
+const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+// Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
+function famItems(births) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
   if (P.length < 4) return [];
   const Y = P.filter((p) => p.y);
   const pick4 = (good, pool) => { const others = shuffle(pool.filter((x) => x != good)).slice(0, 3); const ch = shuffle([good, ...others]); return { choices: ch, ok: ch.indexOf(good) }; };
   const uniqueMax = (cnt) => { const e = Object.entries(cnt).sort((a, b) => b[1] - a[1]); return e.length && (e.length == 1 || e[0][1] > e[1][1]) ? e[0][0] : null; };
+  const le = (p) => `le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]}`;
   const out = [];
-  // Qui est né le … ? (date que personne d'autre n'a)
-  for (const p of shuffle(P).slice(0, 3)) {
+  const add = (t, it) => out.push({ t, ...it });
+  // Qui dans la famille est né le … ? (date unique)
+  for (const p of shuffle(P).slice(0, 4)) {
     if (P.some((o) => o != p && o.d == p.d && o.m == p.m)) continue;
-    const c = pick4(p.name, P.map((x) => x.name)); out.push({ k: "fam", q: `Qui est né le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]} ?`, ...c });
+    add("ne_le", { k: "fam", q: `Qui dans la famille est né ${le(p)} ?`, ...pick4(p.name, P.map((x) => x.name)) });
   }
-  // De quel signe est … ?
-  for (const p of shuffle(P).slice(0, 2)) { const c = pick4(p.sg, [...new Set(SIGNES.map((x) => x[0]))]); out.push({ k: "fam", q: `De quel signe astrologique est ${p.name} ?`, ...c }); }
-  // Signe le plus représenté
-  const cs = {}; P.forEach((p) => (cs[p.sg] = (cs[p.sg] || 0) + 1));
-  const top = uniqueMax(cs);
-  if (top) { const c = pick4(top, [...new Set(SIGNES.map((x) => x[0]))]); out.push({ k: "fam", q: "Quel est le signe le plus représenté dans la famille ?", ...c }); }
-  // Combien de … ?
-  const sgx = shuffle(Object.keys(cs))[0]; out.push({ k: "proche", q: `Combien de ${sgx} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
-  // Mois le plus fêté
-  const cm = {}; P.forEach((p) => (cm[MOIS[p.m - 1]] = (cm[MOIS[p.m - 1]] || 0) + 1));
-  const tm = uniqueMax(cm); if (tm) { const c = pick4(tm, MOIS); out.push({ k: "fam", q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...c }); }
-  // Anniversaire le plus près de Noël
-  const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, 11, 25); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
-  const near = P.slice().sort((a, b) => dist(a) - dist(b));
-  if (dist(near[0]) < dist(near[1])) { const c = pick4(near[0].name, P.map((x) => x.name)); out.push({ k: "fam", q: "Qui a son anniversaire le plus près de Noël ?", ...c }); }
-  if (Y.length >= 2) {
-    // Le plus âgé entre deux personnes (écart d'au moins un an)
-    for (let t = 0; t < 2; t++) {
-      const [a, b] = shuffle(Y); if (!a || !b || Math.abs(ageAt(a) - ageAt(b)) < 1) continue;
-      const ch = shuffle([a.name, b.name]); const old = ageAt(a) > ageAt(b) ? a.name : b.name;
-      out.push({ k: "fam", q: `Qui est le plus âgé : ${ch[0]} ou ${ch[1]} ?`, choices: ch, ok: ch.indexOf(old) });
-    }
-    const p = shuffle(Y)[0]; out.push({ k: "proche", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
-    const q = shuffle(Y)[0]; out.push({ k: "proche", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
-    const days = (b) => Math.round((Date.UTC(2026, 11, 24) - Date.UTC(b.y, b.m - 1, b.d)) / 864e5);
-    for (const z of shuffle(Y).slice(0, 2)) out.push({ k: "proche", q: `Combien de jours aura vécu ${z.name} le soir de Noël ?`, ans: days(z), unit: "jours" });
-  }
-  if (Y.length >= 4) {
-    const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
-    const c = pick4(yg[0].name, Y.map((x) => x.name)); out.push({ k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", ...c });
-  }
-  // Coïncidences : « Qui est né le 10 mars ? » (plusieurs réponses à cocher) et année la plus fréquente
-  const co = [];
+  // Date partagée : plusieurs réponses à cocher
   const grp = {}; P.forEach((p) => ((grp[p.d + "/" + p.m] = grp[p.d + "/" + p.m] || []).push(p)));
   for (const g of shuffle(Object.values(grp).filter((g) => g.length >= 2))) {
     const oth = shuffle(P.filter((o) => !g.includes(o)).map((x) => x.name)).slice(0, Math.max(2, 6 - g.length));
-    const ch = shuffle([...g.map((x) => x.name), ...oth]); const p = g[0];
-    co.push({ k: "multi", q: `Qui est né le ${p.d == 1 ? "1er" : p.d} ${MOIS[p.m - 1]} ?`, choices: ch, oks: g.map((x) => ch.indexOf(x.name)).sort() });
-    break;
+    const ch = shuffle([...g.map((x) => x.name), ...oth]);
+    add("multi", { k: "multi", q: `Qui dans la famille est né ${le(g[0])} ?`, choices: ch, oks: g.map((x) => ch.indexOf(x.name)).sort() });
   }
-  const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
-  const tyy = uniqueMax(cy);
-  if (tyy && cy[tyy] >= 2) { const c = pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]); co.push({ k: "fam", q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...c }); }
-  return shuffle([...co, ...shuffle(out).slice(0, Math.max(0, n - co.length))]);
+  // Signes
+  for (const p of shuffle(P).slice(0, 2)) add("signe", { k: "fam", q: `De quel signe astrologique est ${p.name} ?`, ...pick4(p.sg, [...new Set(SIGNES.map((x) => x[0]))]) });
+  const cs = {}; P.forEach((p) => (cs[p.sg] = (cs[p.sg] || 0) + 1));
+  const top = uniqueMax(cs);
+  if (top) add("signe_top", { k: "fam", q: "Quel est le signe le plus représenté dans la famille ?", ...pick4(top, [...new Set(SIGNES.map((x) => x[0]))]) });
+  const sgx = shuffle(Object.keys(cs))[0]; add("signe_nb", { k: "proche", q: `Combien de ${sgx} y a-t-il dans la famille ?`, ans: cs[sgx], unit: "" });
+  // Mois le plus fêté, anniversaire le plus près de Noël
+  const cm = {}; P.forEach((p) => (cm[MOIS[p.m - 1]] = (cm[MOIS[p.m - 1]] || 0) + 1));
+  const tm = uniqueMax(cm); if (tm) add("mois_top", { k: "fam", q: "Quel mois compte le plus d'anniversaires dans la famille ?", ...pick4(tm, MOIS) });
+  const dist = (p) => { const a = Date.UTC(2026, p.m - 1, p.d), x = Date.UTC(2026, 11, 25); const dd = Math.abs(a - x) / 864e5; return Math.min(dd, 365 - dd); };
+  const near = P.slice().sort((a, b) => dist(a) - dist(b));
+  if (dist(near[0]) < dist(near[1])) add("noel", { k: "fam", q: "Qui dans la famille a son anniversaire le plus près de Noël ?", ...pick4(near[0].name, P.map((x) => x.name)) });
+  if (Y.length >= 4) {
+    for (let t = 0; t < 2; t++) {
+      const [a, b] = shuffle(Y); if (Math.abs(ageAt(a) - ageAt(b)) < 1) continue;
+      const ch = shuffle([a.name, b.name]); const old = ageAt(a) > ageAt(b) ? a.name : b.name;
+      add("plus_age", { k: "fam", q: `Qui est le plus âgé : ${ch[0]} ou ${ch[1]} ?`, choices: ch, ok: ch.indexOf(old) });
+    }
+    const p = shuffle(Y)[0]; add("age", { k: "proche", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
+    const q = shuffle(Y)[0]; add("annee", { k: "proche", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
+    const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
+    add("plus_jeune", { k: "fam", q: "Qui est le plus jeune parmi ces personnes ?", ...pick4(yg[0].name, Y.map((x) => x.name)) });
+    const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
+    const tyy = uniqueMax(cy);
+    if (tyy && cy[tyy] >= 2) add("annee_top", { k: "fam", q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]) });
+    // Jours vécus, comptés à la date du jour (heure de Paris)
+    const n0 = new Date(Date.now() + 3600e3), today = Date.UTC(n0.getUTCFullYear(), n0.getUTCMonth(), n0.getUTCDate());
+    const days = (b) => Math.round((today - Date.UTC(b.y, b.m - 1, b.d)) / 864e5);
+    const D = Y.map((p) => ({ p, n: days(p) })).filter((x) => x.n > 0);
+    const z = shuffle(D)[0];
+    if (z) add("jours_qui", { k: "fam", q: `Qui dans la famille a ${fmtN(z.n)} jours aujourd'hui ?`, ...pick4(z.p.name, D.filter((x) => x == z || Math.abs(x.n - z.n) > 300).map((x) => x.p.name)) });
+    const w = shuffle(D)[0];
+    if (w) add("jours_nb", { k: "proche", q: `Combien de jours a vécu ${w.p.name} à ce jour ?`, ans: w.n, unit: "jours" });
+    for (const [u, val, txt] of shuffle(UNITS)) {
+      for (const x of shuffle(D)) {
+        const r = x.n / val; if (r < 0.9 || r > 40) continue;
+        const k = Math.max(1, Math.round(r)); if (Math.abs(x.n - k * val) / x.n > 0.12) continue;
+        const bad = D.filter((o) => o != x && Math.abs(o.n - k * val) / (k * val) > 0.3).map((o) => o.p.name);
+        if (bad.length < 3) continue;
+        const ch = shuffle([x.p.name, ...shuffle(bad).slice(0, 3)]);
+        add("jours_lol", { u, k: "fam", q: `Qui dans la famille a vécu à peu près ${k == 1 ? "autant" : k + " fois autant"} de jours ${txt} ?`, choices: ch, ok: ch.indexOf(x.p.name) });
+        break;
+      }
+    }
+  }
+  return out;
+}
+// Choisit n questions sans répéter un modèle déjà posé dans la soirée (tant qu'il en reste d'autres)
+function famPick(all, n, usedT, usedU) {
+  const grp = (t) => (t.startsWith("jours") ? "jours" : t);
+  const pool = all.filter((x) => !x.u || !usedU.includes(x.u));
+  let fresh = pool.filter((x) => !usedT.includes(x.t));
+  if (!fresh.length) { usedT.length = 0; fresh = pool; }
+  const out = [], seen = new Set();
+  for (const x of shuffle(fresh)) { if (out.length >= n) break; if (seen.has(grp(x.t))) continue; seen.add(grp(x.t)); out.push(x); }
+  for (const x of shuffle(pool)) { if (out.length >= n) break; if (!out.includes(x) && !seen.has(grp(x.t))) { seen.add(grp(x.t)); out.push(x); } }
+  for (const x of out) { usedT.push(x.t); if (x.u) usedU.push(x.u); }
+  return out;
 }
 
 const VER = [
@@ -352,7 +374,7 @@ const DUR = { who: 20000, sel: 25000, ver: 15000, quiz: 12000, music: 15000, dra
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const INTRO = 3000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
-const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe", "verite"];
+const GAMES = ["who", "quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 8;
 
@@ -421,6 +443,11 @@ export class Soiree {
       for (const line of m.txt.split("\n").slice(0, 80)) { const i = line.indexOf(":"); if (i < 1) continue; const name = line.slice(0, i).trim().slice(0, 16); const d = parseBirth(line.slice(i + 1)); if (name && d) b[name] = d; }
       g.births = b; this.save(); return this.push();
     }
+    if (m.t == "bonus" && s.anim && typeof m.txt == "string") {
+      // Questions bonus : « Qui ronfle le plus fort ? = Prénom », la bonne réponse est fixée par l'animateur
+      g.bonus = m.txt.split("\n").slice(0, 40).map((l) => { const i = l.lastIndexOf("="); if (i < 1) return null; let q = l.slice(0, i).trim().slice(0, 140), a = l.slice(i + 1).trim().slice(0, 24); if (!q || !a) return null; if (!/^qui\b/i.test(q)) q = "Qui " + q; if (!q.endsWith("?")) q += " ?"; return { q: q[0].toUpperCase() + q.slice(1), a }; }).filter(Boolean);
+      this.save(); return this.push();
+    }
     const p = s.pid && g.players[s.pid]; if (!p) return;
     const r = g.round;
     if (m.t == "col") { p.col = Math.abs(parseInt(m.col)) % COLORS || 0; this.save(); return this.push(); }
@@ -442,7 +469,7 @@ export class Soiree {
     }
     if (m.t == "tap" && r && r.type == "reflexe" && r.step == "q" && !(s.pid in r.taps)) {
       if (m.early) { r.taps[s.pid] = { early: 1 }; p.score = Math.max(0, p.score - 150); }
-      else r.taps[s.pid] = { ms: Math.max(60, Math.min(5000, +m.ms || 5000)) };
+      else r.taps[s.pid] = { ms: Math.max(r.list[r.i].k == "chrono" ? 0 : 60, Math.min(5000, isFinite(+m.ms) ? +m.ms : 5000)) };
       this.checkDone(); return this.push();
     }
     if (m.t == "guess" && r && r.type == "draw" && r.step == "q" && s.pid != r.drawer && !(s.pid in r.found)) {
@@ -469,53 +496,47 @@ export class Soiree {
       return this.bcast({ t: "ink", s: seg }, s);
     }
     if (!s.anim) return;
-    if (m.t == "start" && m.game == "famille") {
-      const it = famItems(g.births || {}, 8); if (!it.length) return;
-      this.clear(); g.podium = false; g.last = "famille";
-      g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: Date.now() + INTRO };
-      this.arm(INTRO); this.save(); return this.push();
+    if (m.t == "start" && m.game == "mix") {
+      g.playlist = shuffle(["quiz", "music", "draw", "rafale", "reflexe", ...((g.bonus || []).length ? ["who"] : []), ...(Object.keys(g.births || {}).length >= 4 ? ["famille"] : [])]);
+      this.clear(); return this.nextInPlaylist();
     }
+    if (m.t == "start") g.playlist = [];
+    if (m.t == "start" && m.game == "famille") return this.startRound("famille");
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
-      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "who" || WHO.length + (g.ose ? WHO_OSE.length : 0) >= 4) && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
+      if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "who" || (g.bonus || []).length) && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
     if (m.t == "ose") { g.ose = !!m.on; this.save(); return this.push(); }
-    if (m.t == "stop") { this.clear(); g.round = null; g.podium = false; this.save(); return this.push(); }
+    if (m.t == "stop") { this.clear(); g.round = null; g.playlist = []; g.podium = false; this.save(); return this.push(); }
     if (m.t == "podium") { this.clear(); g.round = null; g.podium = true; this.save(); return this.push(); }
     if (m.t == "zero") { for (const q of Object.values(g.players)) { q.score = 0; q.streak = 0; } g.podium = false; this.save(); return this.push(); }
     if (m.t == "wipe") { this.clear(); g.players = {}; g.round = null; g.podium = false; g.drawn = []; g.targets = []; this.save(); return this.push(); }
     if (m.t == "kick" && g.players[m.pid]) { delete g.players[m.pid]; this.save(); return this.push(); }
   }
 
-  startRound(type) {
+  // Partie mixte : 2 questions de chaque jeu, dans un ordre au hasard, enchaînées automatiquement
+  nextInPlaylist() {
+    const g = this.g; g.round = null;
+    while (!g.round && g.playlist && g.playlist.length) this.startRound(g.playlist.shift(), 2);
+    if (!g.round) { g.playlist = []; this.clear(); this.save(); this.push(); }
+  }
+
+  startRound(type, count) {
     const g = this.g; this.clear(); g.podium = false;
+    if (type == "famille") {
+      const it = famPick(famItems(g.births || {}), count || 8, (g.used.famT = g.used.famT || []), (g.used.famU = g.used.famU || [])); if (!it.length) return;
+      g.last = "famille";
+      g.round = { type: "rafale", sub: "famille", list: it, i: 0, step: "intro", ends: Date.now() + INTRO };
+      this.arm(INTRO); this.save(); return this.push();
+    }
     const on = [...this.online()];
     let list;
     if (type == "who") {
-      // 6 questions : 4 « Qui de nous » et 2 « Sur la sellette » (s'il y a au moins 3 joueurs)
-      const nSel = on.length >= 3 ? 2 : 0, nWho = PER.who - nSel;
-      const pool = (base, ose, kind) => {
-        const n = (k) => { if (ose && !(kind == "who" ? WHO_OSE : SEL_OSE).length) ose = false; return this.pick(kind + (ose ? "-ose" : ""), k, (ose ? (kind == "who" ? WHO_OSE : SEL_OSE) : (kind == "who" ? WHO : SEL)).length).map((i) => ({ k: kind, i, ose })); };
-        if (!g.ose) return n(base);
-        const half = Math.ceil(base / 2); return [...(ose = false, n(base - half)), ...(ose = true, n(half))];
-      };
-      const whos = pool(nWho, false, "who"), sels = pool(nSel, false, "sel");
-      let fresh = on.filter((x) => !g.targets.includes(x)); if (fresh.length < nSel) { g.targets = []; fresh = on; }
-      const tg = shuffle(fresh).slice(0, nSel); g.targets.push(...tg);
-      sels.forEach((x, k) => (x.target = tg[k]));
-      const w = shuffle(whos), s2 = shuffle(sels);
-      list = (nSel ? [w[0], w[1], s2[0], w[2], w[3], s2[1]] : w).filter(Boolean);
-      if (list.length < 3) return;
-    }
-    if (type == "verite") {
-      // « Vrai ou pas ? » : question oui/non sur un joueur connecté, qui donne la vraie réponse
-      if (on.length < 2) return;
-      let fresh = on.filter((x) => !g.targets.includes(x)); if (fresh.length < PER.verite) { g.targets = []; fresh = on; }
-      const tg = [...shuffle(fresh), ...shuffle(on), ...shuffle(on), ...shuffle(on)].slice(0, PER.verite); for (let k = 1; k < tg.length; k++) if (tg[k] == tg[k - 1]) { const j = tg.findIndex((x, i) => i > k && x != tg[k]); if (j > 0) [tg[k], tg[j]] = [tg[j], tg[k]]; }
-      g.targets.push(...tg);
-      list = this.pick("ver", PER.verite, VER.length).map((i, k) => ({ k: "sel", v: 1, i, target: tg[k] }));
+      // Qui de nous : questions écrites par l'animateur, avec la bonne réponse (g.bonus)
+      const B = g.bonus || []; if (!B.length) return;
+      list = this.pick("bonus", Math.min(count || PER.who, B.length), B.length).map((i) => ({ k: "who", b: i }));
     }
     if (type == "quiz") list = this.pick("quiz", PER.quiz, QUIZ.length);
     if (type == "rafale") {
@@ -528,13 +549,15 @@ export class Soiree {
       const pr = PROCHE[one("proche", PROCHE)]; it.push({ k: "proche", q: pr[0], ans: pr[1], unit: pr[2] });
       list = shuffle(it);
     }
-    if (type == "reflexe") list = Array.from({ length: PER.reflexe }, reflexItem);
+    if (type == "reflexe") { const ks = shuffle(["vert", "noel", "chrono"]); list = Array.from({ length: count || PER.reflexe }, (_, k) => reflexItem(ks[k % 3])); }
     if (type == "music") list = this.pick("music", PER.music, MUSIC.length);
     if (type == "draw") {
       if (on.length < 2) return;
       let fresh = on.filter((x) => !g.drawn.includes(x)); if (fresh.length < PER.draw) { g.drawn = []; fresh = on; }
       list = shuffle(fresh).slice(0, Math.min(PER.draw, fresh.length));
     }
+    if (count && list) list = list.slice(0, count);
+    if (!list || !list.length) return;
     g.last = type;
     if (type == "verite") { g.round = { type: "who", sub: "verite", list, i: 0, step: "intro", ends: Date.now() + INTRO }; this.arm(INTRO); this.save(); return this.push(); }
     g.round = { type, list, i: 0, step: "intro", ends: Date.now() + INTRO };
@@ -543,6 +566,7 @@ export class Soiree {
 
   async beginItem() {
     const g = this.g, r = g.round;
+    if (r.i >= r.list.length && g.playlist && g.playlist.length) return this.nextInPlaylist();
     if (r.i >= r.list.length) { g.round = null; this.clear(); this.save(); return this.push(); }
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
     const dur = r.type == "rafale" ? RT[r.list[r.i].k] : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
@@ -577,6 +601,11 @@ export class Soiree {
     if (r.step == "prep") { r.step = "q"; r.start = Date.now(); r.ends = r.start + DUR.music; this.arm(DUR.music); this.save(); return this.push(); }
     if (r.step == "q") {
       r.step = "res"; r.ends = Date.now() + RES[r.type];
+      if (r.type == "who" && r.list[r.i].b != null) {
+        r.gains = {}; const B = (g.bonus || [])[r.list[r.i].b]; r.answer = B ? B.a : "?";
+        const by = Object.fromEntries(this.cands().map((x) => [x.id, x.name]));
+        for (const [pid, t] of Object.entries(r.votes)) { const nm = by[t] || (g.players[t] || {}).name || (String(t).startsWith("n:") ? t.slice(2) : ""); if (B && norm(nm) == norm(B.a) && g.players[pid]) { r.gains[pid] = 500; g.players[pid].score += 500; } }
+      }
       if (r.type == "who" && r.list[r.i].v) {
         r.gains = {};
         if (r.truth != null && r.truth >= 0) for (const [pid, c] of Object.entries(r.votes)) if (c == r.truth && g.players[pid]) { r.gains[pid] = 400; g.players[pid].score += 400; }
@@ -648,15 +677,16 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
-    const v = { t: "state", me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
-    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4; }
+    const v = { t: "state", whoOk: (g.bonus || []).length > 0, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
+    if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4; }
     const r = g.round; if (!r) return v;
-    const o = { type: r.type, sub: r.sub || null, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
+    const o = { type: r.type, sub: r.sub || null, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.step == "intro") { v.r = o; return v; }
     if (r.type == "who") {
       const it = r.list[r.i]; o.kind = it.k;
       if (it.k == "who") {
-        o.q = "Qui de nous " + (it.ose ? WHO_OSE : WHO)[it.i];
+        o.q = it.b != null ? ((g.bonus || [])[it.b] || { q: "Question bonus" }).q : "Qui de nous " + (it.ose ? WHO_OSE : WHO)[it.i];
+        if (it.b != null && r.step == "res") { o.answer = r.answer; o.gain = (r.gains || {})[s.pid] || 0; }
         const C = this.cands(), by = Object.fromEntries(C.map((x) => [x.id, x]));
         if (r.step == "q") { o.done = Object.keys(r.votes).length; o.mine = r.votes[s.pid] || null; o.cands = C; }
         else { const c = {}; for (const t of Object.values(r.votes)) c[t] = (c[t] || 0) + 1; o.res = Object.entries(c).map(([id, n]) => ({ pid: id, name: by[id]?.name || (id.startsWith("n:") ? id.slice(2) : "?"), col: by[id]?.col || 0, n })).sort((a, b) => b.n - a.n); o.votes = Object.keys(r.votes).length; }
@@ -695,6 +725,7 @@ export class Soiree {
     }
     if (r.type == "reflexe") {
       const it = r.list[r.i]; o.done = Object.keys(r.taps).length; o.mine = r.taps[s.pid] || null;
+      o.rk = it.k || "vert";
       if (r.step == "q") { o.go = it.go; o.feints = it.feints; }
       else { o.gain = r.gains[s.pid] || 0; o.taps = Object.entries(r.taps).map(([pid, t]) => ({ name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, ms: t.ms || null, early: !!t.early, pts: r.gains[pid] || 0 })).sort((x, y) => (x.early - y.early) || (x.ms - y.ms)); }
     }
