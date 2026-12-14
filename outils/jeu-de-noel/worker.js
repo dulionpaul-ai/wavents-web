@@ -627,6 +627,34 @@ const EVTS = [
   [2026, 2, 6, "de l'ouverture des JO d'hiver de Milan-Cortina", "L'ouverture des JO de Milan-Cortina"],
   [2026, 7, 19, "de la finale de la Coupe du monde 2026", "La finale de la Coupe du monde 2026"],
 ];
+// Événements datés au jour près pour « Qui est né·e le même jour de l'année que … ? » (en plus de EVTS)
+const JOURS_EVT = [
+  [1594, 2, 27, "le sacre d'Henri IV", "Le sacre d'Henri IV"],
+  [1876, 3, 10, "le tout premier coup de téléphone (Graham Bell)", "Le premier coup de téléphone"],
+  [1827, 3, 26, "la mort de Beethoven", "La mort de Beethoven"],
+  [1974, 3, 29, "la découverte de l'armée de terre cuite en Chine", "La découverte de l'armée de terre cuite"],
+  [1973, 4, 8, "la mort de Picasso", "La mort de Picasso"],
+  [1979, 5, 4, "l'arrivée de Margaret Thatcher au pouvoir", "Margaret Thatcher Première ministre"],
+  [1896, 5, 26, "le couronnement du dernier tsar de Russie, Nicolas II", "Le couronnement de Nicolas II"],
+  [1776, 8, 2, "la signature de la déclaration d'indépendance des États-Unis", "La signature de la déclaration d'indépendance américaine"],
+  [1980, 5, 18, "l'éruption du mont Saint Helens", "L'éruption du mont Saint Helens"],
+  [1953, 5, 29, "la première ascension de l'Everest", "La première ascension de l'Everest"],
+  [1934, 6, 9, "la toute première apparition de Donald Duck", "La première apparition de Donald"],
+  [1910, 6, 11, "la naissance du commandant Cousteau", "La naissance de Cousteau"],
+  [1978, 6, 19, "la première BD de Garfield", "La première BD de Garfield"],
+  [1903, 7, 1, "le départ du tout premier Tour de France", "Le premier Tour de France"],
+  [1940, 7, 7, "la naissance de Ringo Starr, le batteur des Beatles", "La naissance de Ringo Starr"],
+  [1974, 8, 7, "la traversée sur un fil entre les tours jumelles de New York (Philippe Petit)", "Philippe Petit sur son fil"],
+  [1880, 8, 14, "la fin de la construction de la cathédrale de Cologne (632 ans de travaux)", "La fin du chantier de la cathédrale de Cologne"],
+  [1839, 8, 19, "l'annonce de l'invention de la photographie", "L'invention de la photographie"],
+  [1822, 9, 7, "l'indépendance du Brésil", "L'indépendance du Brésil"],
+  [2008, 9, 10, "la mise en route du grand accélérateur de particules du CERN", "Le démarrage du LHC"],
+  [1890, 9, 15, "la naissance d'Agatha Christie", "La naissance d'Agatha Christie"],
+  [1781, 10, 19, "la victoire de Yorktown (indépendance américaine)", "La victoire de Yorktown"],
+  [1982, 11, 30, "la sortie de l'album « Thriller » de Michael Jackson", "La sortie de « Thriller »"],
+  [1901, 12, 12, "le premier message radio à travers l'Atlantique (Marconi)", "Le premier message radio transatlantique"],
+  [1937, 12, 21, "la sortie de « Blanche-Neige et les sept nains »", "La sortie de « Blanche-Neige »"],
+];
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
 // Fêtes des prénoms (calendrier français), seulement les prénoms sûrs ; les surnoms sans saint sont ignorés
 const SAINTS = { astrid: [27, 11, "la Sainte-Astrid"], camille: [14, 7, "la Sainte-Camille"], charlotte: [17, 7, "la Sainte-Charlotte"], elisabeth: [17, 11, "la Sainte-Élisabeth"], margaux: [16, 11, "la Sainte-Margaux (Marguerite)"], mathilde: [14, 3, "la Sainte-Mathilde"], baptiste: [24, 6, "la Saint-Jean-Baptiste"], erwann: [19, 5, "la Saint-Yves (Erwann)"], james: [25, 7, "la Saint-Jacques (James)"], leon: [10, 11, "la Saint-Léon"], louis: [25, 8, "la Saint-Louis"], patrice: [17, 3, "la Saint-Patrice"], paul: [29, 6, "la Saint-Paul"], clem: [23, 11, "la Saint-Clément"], phil: [3, 5, "la Saint-Philippe"], mamie: [12, 12, "la Sainte-Chantal (Mamie)"], papy: [11, 12, "la Saint-Daniel (Papy)"], val: [28, 4, "la Sainte-Valérie (Val)"], guigui: [10, 1, "la Saint-Guillaume (Guigui)"], aloyse: [21, 6, "la Saint-Aloïs (Aloyse)"], adriane: [8, 9, "la Sainte-Adrienne (Adriane)"] };
@@ -689,6 +717,18 @@ function famItems(births, perso, names, present) {
       const others = shuffle(near.slice(1, 7)).slice(0, 3).map((x) => x.name), ch = shuffle([p.name, ...others]);
       add("evt_" + e[0] + e[1], { k: "fam", why: `${e[4]} : ${le({ d: e[2], m: e[1] })} ${e[0]}. ${nd(p)}` + (g0 ? `, à ${Math.round(g0)} jour${Math.round(g0) > 1 ? "s" : ""} près.` : ", le jour même !"), q: `Qui dans la famille est né·e le plus près ${e[3]} ?`, choices: ch, ok: ch.indexOf(p.name) });
     }
+    // « Qui est né·e le même jour de l'année que … ? » (peu importe l'année)
+    const EVJ = [...JOURS_EVT, ...EVTS.map((e) => [e[0], e[1], e[2], e[3].replace(/^du /, "le ").replace(/^de la /, "la ").replace(/^de l'/, "l'").replace(/^des /, "les "), e[4]])];
+    const seenJ = new Set();
+    for (const e of shuffle(EVJ)) {
+      const key = e[1] + "/" + e[2]; if (seenJ.has(key)) continue;
+      const hit = P.filter((p) => p.m == e[1] && p.d == e[2]); if (!hit.length) continue; seenJ.add(key);
+      const oth = shuffle(P.filter((p) => !hit.includes(p)).map((x) => x.name)).slice(0, hit.length > 1 ? Math.max(2, 6 - hit.length) : 3);
+      const ch = shuffle([...hit.map((x) => x.name), ...oth]), qq = `Qui dans la famille est né·e le même jour de l'année que ${e[3]} ?`;
+      const why = `${e[4]} : ${le({ d: e[2], m: e[1] })} ${e[0]}. ` + (hit.length > 1 ? hit.map((x) => x.name).join(" et ") + " sont né·es" : hit[0].name + " est né·e") + ` un ${e[2] == 1 ? "1er" : e[2]} ${MOIS[e[1] - 1]}.`;
+      if (hit.length > 1) add("meme_" + key, { k: "multi", why, q: qq, choices: ch, oks: hit.map((x) => ch.indexOf(x.name)).sort() });
+      else add("meme_" + key, { k: "fam", why, q: qq, choices: ch, ok: ch.indexOf(hit[0].name) });
+    }
     // « Qui est le plus âgé : X ou Y ? » retirée à la demande de Paul (14/12)
     const p = shuffle(Y)[0]; add("age", { k: "proche", why: nd(p) + ".", q: `Quel âge aura ${p.name} le soir de Noël ?`, ans: ageAt(p), unit: "ans" });
     const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né ${q.name} ?`, ans: q.y, unit: "" });
@@ -723,7 +763,7 @@ function famItems(births, perso, names, present) {
 }
 // Choisit n questions sans répéter un modèle déjà posé dans la soirée (tant qu'il en reste d'autres)
 function famPick(all, n, usedT, usedU) {
-  const grp = (t) => (t.startsWith("jours") ? "jours" : t.startsWith("fete") ? "fete" : t.startsWith("evt") ? "evt" : t);
+  const grp = (t) => (t.startsWith("jours") ? "jours" : t.startsWith("fete") ? "fete" : t.startsWith("evt") ? "evt" : t.startsWith("meme") ? "meme" : t);
   const pool = all.filter((x) => !x.u || !usedU.includes(x.u));
   let fresh = pool.filter((x) => !usedT.includes(x.t));
   if (!fresh.length) { usedT.length = 0; fresh = pool; }
