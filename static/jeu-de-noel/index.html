@@ -142,7 +142,7 @@ if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
-const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille',verite:'Vrai ou pas ?',bonus:'Question bonus'};
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',verite:'Vrai ou pas ?',bonus:'Question bonus'};
 const GRULE={who:'Votez pour quelqu\'un ! Bonne réponse : +500.',quiz:'Le plus rapide marque le plus de points.',music:'Écoutez bien. Le plus rapide gagne.',draw:'Chacun son tour dessine, les autres devinent.',rafale:'Questions éclair : calcul, culture, énigmes… Vite !',reflexe:'Feu vert, Père Noël ou chrono caché : lis bien la consigne !',famille:'Anniversaires, âges, petits secrets… Connais-tu ta famille ?',bonus:'Une seule question, une seule bonne réponse : +500 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, les autres devinent. +400 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*64)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
@@ -300,14 +300,14 @@ function lobby(me){
  ${any?`<div class="panel"><h2>Classement</h2>${ranking(5)}</div>`:''}
  ${!S.anim?`<details ${showFig?'open':''} id="figd"><summary>Changer ma figurine</summary>${(myCol=me.col|0,figPicker('data-mycol'))}</details>`:''}
  ${S.anim?`<details ${showAdmin?'open':''} id="adm"><summary>Réglages de l'animateur</summary><div class="panel"><p style="margin-top:0">Retirer un joueur (doublon, parti…) :</p><div class="chips">${S.players.map(p=>`<button class="chip" data-kick="${esc(p.pid)}">${esc(p.name)} ✕</button>`).join('')}</div>
- <p style="margin:16px 0 6px">Les membres de la famille (un prénom par ligne). Chacun se choisit en arrivant, et tous peuvent être des réponses du thème Famille :</p><textarea id="gtxt" rows="12" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc((S.guests||[]).map(g=>g.n).join('\n'))}</textarea><button class="b Y" data-h="saveg" style="margin-top:8px">Enregistrer la liste</button>
+ <p style="margin:16px 0 6px">Les membres de la famille (un prénom par ligne). Chacun se choisit en arrivant, et tous peuvent être des réponses du thème Famille tout court :</p><textarea id="gtxt" rows="12" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc((S.guests||[]).map(g=>g.n).join('\n'))}</textarea><button class="b Y" data-h="saveg" style="margin-top:8px">Enregistrer la liste</button>
  <p style="margin:16px 0 6px">Anniversaires (une ligne par personne, « Prénom : JJ/MM/AAAA », l'année est facultative) :</p><textarea id="btxt" rows="8" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc(S.births||'')}</textarea><button class="b Y" data-h="saveb" style="margin-top:8px">Enregistrer les anniversaires</button>
- <p style="margin:16px 0 6px">Questions perso pour le thème Famille (une par ligne, « question = bonne réponse », ex. « Qui ronfle le plus fort ? = Papy ») :</p><textarea id="qtxt" rows="5" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc(S.bonusTxt||'')}</textarea><button class="b Y" data-h="saveq" style="margin-top:8px">Enregistrer les questions</button>
+ <p style="margin:16px 0 6px">Questions perso pour le thème Famille tout court (une par ligne, « question = bonne réponse », ex. « Qui ronfle le plus fort ? = Papy ») :</p><textarea id="qtxt" rows="5" style="width:100%;font:inherit;font-size:16px;border-radius:14px;padding:10px;background:#0d0930;color:#fff;border:3px solid var(--line)">${esc(S.bonusTxt||'')}</textarea><button class="b Y" data-h="saveq" style="margin-top:8px">Enregistrer les questions</button>
  <div class="g2" style="margin-top:14px"><button class="b K" data-h="zero">Scores à zéro</button><button class="b K" data-h="wipe">Tout effacer</button></div></div></details>`:''}`;
 }
 
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="60" fill="#ffc928"/><text x="100" y="${r.type=='who'?88:94}" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#3a2300">NOUVELLE MANCHE</text><text x="100" y="${r.type=='who'?116:124}" text-anchor="middle" font-family="Lilita One" font-size="${r.type=='music'?24:(r.type=='verite'||r.type=='bonus')?21:r.type=='famille'?17:26}" fill="#3a2300">${GNAME[r.type].toUpperCase().replace('QUI DE NOUS','QUI DE')}</text>${r.type=='who'?'<text x="100" y="142" text-anchor="middle" font-family="Lilita One" font-size="26" fill="#3a2300">NOUS</text>':''}</svg>
  <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p><div class="count" data-t>${Math.ceil(r.left/1000)}</div></div>`;
 }
 
@@ -376,7 +376,7 @@ let MQ=null,MS=[];
 const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 function rafale(r,me){
  const res=r.step=='res',ans=r.mine!=null,me2=meP();
- const top=`<div class="hud"><span class="pill">${r.sub=='famille'?'Famille':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}${me2.streak>=2&&!res?`<span class="pill O">Série de ${me2.streak}</span>`:''}</div><div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`;
+ const top=`<div class="hud"><span class="pill">${r.sub=='famille'?'Famille tout court':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}${me2.streak>=2&&!res?`<span class="pill O">Série de ${me2.streak}</span>`:''}</div><div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`;
  if(r.kind=='proche'){
   if(!res){
    const key='px'+r.n;
@@ -496,7 +496,7 @@ function renderHost(){
   ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
-  ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille</button>':''}
+  ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille tout court</button>':''}
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
 `;
  }
