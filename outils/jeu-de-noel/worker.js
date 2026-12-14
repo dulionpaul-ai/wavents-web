@@ -433,31 +433,36 @@ const ENIG = [
   ["Un nénuphar double de taille chaque jour et couvre tout l'étang en 30 jours. Quel jour en couvre-t-il la moitié ?", ["Le 10e", "Le 15e", "Le 20e", "Le 29e"], 3],
 ];
 const CULT = [
+  ["Quelle est la capitale de l'Australie ?", ["Sydney", "Melbourne", "Canberra", "Perth"], 2],
+  ["Quelle est la capitale du Canada ?", ["Toronto", "Ottawa", "Montréal", "Vancouver"], 1],
+  ["Quelle est la capitale de la Turquie ?", ["Istanbul", "Ankara", "Izmir", "Antalya"], 1],
+  ["Quelle est la capitale du Brésil ?", ["Rio de Janeiro", "São Paulo", "Brasília", "Salvador"], 2],
+  ["Quelle est la capitale de la Suisse ?", ["Genève", "Zurich", "Berne", "Lausanne"], 2],
+  ["Quelle est la capitale du Maroc ?", ["Casablanca", "Marrakech", "Rabat", "Fès"], 2],
+  ["Quelle est la capitale de la Nouvelle-Zélande ?", ["Auckland", "Wellington", "Christchurch", "Queenstown"], 1],
   ["Combien de joueurs y a-t-il dans une équipe de rugby à XV ?", ["11", "13", "15", "18"], 2],
-  ["Quelle est la capitale du Portugal ?", ["Porto", "Lisbonne", "Madrid", "Faro"], 1],
-  ["Quel est le plus grand pays du monde ?", ["Canada", "Chine", "Russie", "États-Unis"], 2],
-  ["Quelle planète surnomme-t-on la planète rouge ?", ["Vénus", "Mars", "Jupiter", "Saturne"], 1],
-  ["Qui a écrit « Le Petit Prince » ?", ["Jules Verne", "Saint-Exupéry", "Victor Hugo", "Marcel Pagnol"], 1],
-  ["En quelle année a eu lieu la prise de la Bastille ?", ["1715", "1789", "1815", "1848"], 1],
-  ["Quelle est la monnaie du Royaume-Uni ?", ["L'euro", "Le dollar", "La livre sterling", "Le franc"], 2],
-  ["Combien de jours compte une année bissextile ?", ["364", "365", "366", "367"], 2],
-  ["Quelle est la capitale de la Belgique ?", ["Anvers", "Liège", "Bruxelles", "Bruges"], 2],
-  ["Quel peintre s'est coupé une partie de l'oreille ?", ["Monet", "Picasso", "Van Gogh", "Dalí"], 2],
-  ["Combien de cordes a une guitare classique ?", ["4", "5", "6", "7"], 2],
-  ["Quel est le plus grand mammifère du monde ?", ["L'éléphant", "La baleine bleue", "La girafe", "Le cachalot"], 1],
-  ["Quelle langue parle-t-on au Mexique ?", ["Portugais", "Espagnol", "Mexicain", "Anglais"], 1],
-  ["Combien y a-t-il de secondes dans une heure ?", ["600", "1 200", "3 600", "6 000"], 2],
-  ["Dans quelle ville se trouve la statue de la Liberté ?", ["Washington", "New York", "Boston", "Chicago"], 1],
-  ["Combien de pattes a un insecte ?", ["4", "6", "8", "10"], 1],
-  ["Quel fleuve traverse Paris ?", ["La Loire", "La Seine", "Le Rhône", "La Marne"], 1],
-  ["Quel est le plus haut sommet du monde ?", ["Le K2", "Le mont Blanc", "L'Everest", "Le Kilimandjaro"], 2],
   ["Combien de cartes compte un jeu de tarot ?", ["52", "64", "78", "90"], 2],
-  ["Quelle est la capitale de l'Allemagne ?", ["Munich", "Berlin", "Francfort", "Hambourg"], 1],
-  ["De quelle couleur est le maillot du leader du Tour de France ?", ["Vert", "Jaune", "À pois", "Blanc"], 1],
-  ["Combien de temps dure un match de foot, hors prolongations ?", ["80 min", "90 min", "100 min", "120 min"], 1],
-  ["Qui a peint « La Joconde » ?", ["Raphaël", "Michel-Ange", "Léonard de Vinci", "Botticelli"], 2],
-  ["Quel océan borde la côte ouest de la France ?", ["Pacifique", "Atlantique", "Indien", "Arctique"], 1],
-  ["Combien de côtés a un pentagone ?", ["4", "5", "6", "8"], 1],
+  ["Quel est le plus long fleuve de France ?", ["La Seine", "Le Rhône", "La Loire", "La Garonne"], 2],
+  ["Quel pays a le plus d'habitants au monde ?", ["La Chine", "L'Inde", "Les États-Unis", "L'Indonésie"], 1],
+  ["Quel est le plus petit pays du monde ?", ["Monaco", "Le Vatican", "Saint-Marin", "Le Liechtenstein"], 1],
+  ["Combien d'os compte le corps d'un adulte ?", ["156", "206", "256", "306"], 1],
+  ["Quelle planète est la plus proche du Soleil ?", ["Vénus", "Mars", "Mercure", "La Terre"], 2],
+  ["Quel est le symbole chimique de l'or ?", ["Or", "Au", "Ag", "Go"], 1],
+  ["En quelle année le mur de Berlin est-il tombé ?", ["1985", "1987", "1989", "1991"], 2],
+  ["En quelle année a eu lieu la bataille de Marignan ?", ["1415", "1515", "1615", "1715"], 1],
+  ["Quel roi de France était surnommé « le Roi-Soleil » ?", ["Louis XIII", "Louis XIV", "Louis XV", "Louis XVI"], 1],
+  ["Dans quel pays se trouve le Machu Picchu ?", ["Le Mexique", "Le Chili", "Le Pérou", "La Bolivie"], 2],
+  ["Quel océan est le plus grand ?", ["L'Atlantique", "L'Indien", "L'Arctique", "Le Pacifique"], 3],
+  ["Combien de départements compte la France, outre-mer compris ?", ["95", "99", "101", "103"], 2],
+  ["Quelle est la langue officielle du Brésil ?", ["L'espagnol", "Le portugais", "Le brésilien", "L'anglais"], 1],
+  ["Qui a composé « Les Quatre Saisons » ?", ["Mozart", "Bach", "Vivaldi", "Chopin"], 2],
+  ["Quel animal est le plus rapide sur terre ?", ["Le lion", "Le guépard", "L'antilope", "Le lévrier"], 1],
+  ["Combien de cœurs a une pieuvre ?", ["1", "2", "3", "4"], 2],
+  ["Quel gaz les plantes rejettent-elles le jour ?", ["Le dioxyde de carbone", "L'oxygène", "L'azote", "L'hélium"], 1],
+  ["Combien de temps la lumière du Soleil met-elle pour arriver sur Terre ?", ["8 secondes", "8 minutes", "8 heures", "8 jours"], 1],
+  ["Dans quelle ville se trouve la tour de Pise ?", ["Florence", "Pise", "Venise", "Sienne"], 1],
+  ["Quel pays a gagné la Coupe du monde de foot 2022 ?", ["La France", "Le Brésil", "L'Argentine", "La Croatie"], 2],
+  ["Combien de touches a un piano classique ?", ["66", "77", "88", "99"], 2],
 ];
 const VF = [
   ["La tomate est un fruit.", 0], ["Le Soleil est une étoile.", 0], ["Les chauves-souris sont aveugles.", 1],
@@ -492,13 +497,15 @@ const RT = { calc: 8000, vf: 7000, cult: 11000, enig: 20000, proche: 18000, fam:
 function calc() {
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   let q, a;
-  switch (R(0, 5)) {
-    case 0: { const x = R(23, 79), y = R(14, 68); q = `Combien font ${x} + ${y} ?`; a = x + y; break; }
-    case 1: { const x = R(6, 12), y = R(4, 9); q = `Combien font ${x} × ${y} ?`; a = x * y; break; }
-    case 2: { const x = R(55, 99), y = R(16, 48); q = `Combien font ${x} − ${y} ?`; a = x - y; break; }
-    case 3: { const x = R(51, 99) * 2; q = `Combien fait la moitié de ${x} ?`; a = x / 2; break; }
-    case 4: { const x = R(13, 49); q = `Combien fait le double de ${x} ?`; a = x * 2; break; }
-    default: { const x = R(3, 9) * 4 * R(1, 3); q = `Combien fait le quart de ${x} ?`; a = x / 4; }
+  switch (R(0, 7)) { // calcul mental un peu corsé : il faut vraiment calculer
+    case 0: { const x = R(146, 389), y = R(127, 368); q = `Combien font ${x} + ${y}`; a = x + y; break; }
+    case 1: { const x = R(13, 19), y = R(6, 9); q = `Combien font ${x} × ${y}`; a = x * y; break; }
+    case 2: { const x = R(412, 875), y = R(137, 386); q = `Combien font ${x} − ${y}`; a = x - y; break; }
+    case 3: { const x = R(6, 9), y = R(6, 9), z = R(13, 47); q = `Combien font ${x} × ${y} + ${z}`; a = x * y + z; break; }
+    case 4: { const x = R(23, 79); q = `Combien fait le triple de ${x}`; a = x * 3; break; }
+    case 5: { const x = R(16, 60) * 4; q = `Combien font 25 % de ${x}`; a = x / 4; break; }
+    case 6: { const x = R(12, 48) * 10; q = `Combien font 15 % de ${x}`; a = x * 15 / 100; break; }
+    default: { const x = R(7, 12) * R(11, 19); q = `Combien fait le double de ${x}, moins 37`; a = x * 2 - 37; }
   }
   const opts = new Set([a]);
   for (const d of [1, -1, 10, -10, 2, -2, 11, 9]) { if (opts.size >= 4) break; if (Math.random() < 0.7 && a + d > 0) opts.add(a + d); }
