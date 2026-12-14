@@ -115,6 +115,7 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
+.x2{background:var(--y);color:#3a2300;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:4px 10px;margin:6px auto 4px;font-size:16px;letter-spacing:.5px;max-width:420px}
 </style>
 </head>
 <body>
@@ -208,7 +209,7 @@ const ring=(col='#ffc928')=>`<svg class="ring" viewBox="0 0 64 64" aria-hidden="
 const meP=()=>S&&S.players.find(p=>p.pid==S.me);
 const sorted=()=>S.players.slice().sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
 function pause(r){
- app.innerHTML=`<h1 style="margin-top:8px">PAUSE</h1><p class="soft" style="font-size:19px">Prochain jeu : <b style="color:var(--y)">${esc(GNAME[r.next]||'')}</b><br>${S.anim?'Lance la suite quand tout le monde est prêt.':'On attend que l\'animateur lance la suite…'}</p>
+ app.innerHTML=`<h1 style="margin-top:8px">PAUSE</h1><p class="soft" style="font-size:19px">${r.x2next?'Dernier jeu':'Prochain jeu'} : <b style="color:var(--y)">${esc(GNAME[r.next]||'')}</b>${r.x2next?'<br><b style="color:var(--y)">Points doublés : tout peut encore changer !</b>':''}<br>${S.anim?'Lance la suite quand tout le monde est prêt.':'On attend que l\'animateur lance la suite…'}</p>
  <div class="panel"><h2>Classement</h2>${ranking(99,'round')}</div><p class="soft">Encore ${r.mixLeft} jeu${r.mixLeft>1?'x':''} dans cette partie.</p>`;
 }
 // Classement : mode 'q' (depuis la dernière question) ou 'round' (depuis le début du jeu) = animé
@@ -275,8 +276,9 @@ function render(prev){
  renderHost();
  if(S.podium){if(!prev||!prev.podium)setTimeout(()=>{confetti(120);sfx.intro()},100);return podium()}
  if(!r)return lobby(me);
- if(r.step=='intro')return intro(r.sub?{...r,type:r.sub}:r);
- ({who,quiz,music:quiz,draw,rafale,reflexe,pause})[r.type](r,me,prev);
+ if(r.step=='intro')intro(r.sub?{...r,type:r.sub}:r);
+ else ({who,quiz,music:quiz,draw,rafale,reflexe,pause})[r.type](r,me,prev);
+ if(r.x2&&r.type!='pause')app.insertAdjacentHTML('afterbegin',`<div class="x2"${r.step=='intro'?' style="font-size:26px;padding:10px"':''}>${r.step=='intro'?'DERNIÈRE MANCHE : POINTS DOUBLÉS !':'×2 POINTS DOUBLÉS'}</div>`);
 }
 
 function fx(r,prev){

@@ -789,9 +789,9 @@ export class Soiree {
       const txt = String(m.txt || "").trim().slice(0, 40); if (!txt) return;
       const a = norm(txt), b = norm(r.word);
       if (a == b || (b.length >= 5 && lev(a, b) <= 1)) {
-        const k = Object.keys(r.found).length, pts = Math.max(200, 600 - 100 * k);
+        const x = r.x2 ? 2 : 1, k = Object.keys(r.found).length, pts = Math.max(200, 600 - 100 * k) * x;
         r.found[s.pid] = pts; p.score += pts;
-        const d = g.players[r.drawer]; if (d && k < 6) { d.score += 100; r.drawerPts += 100; }
+        const d = g.players[r.drawer]; if (d && k < 6) { d.score += 100 * x; r.drawerPts += 100 * x; }
         r.feed.push({ n: p.name, ok: 1, pts }); this.save(); this.checkDone();
       } else {
         const hot = lev(a, b) <= 2 || (a.length > 3 && b.includes(a));
@@ -833,6 +833,7 @@ export class Soiree {
   nextInPlaylist() {
     const g = this.g; g.round = null;
     while (!g.round && g.playlist && g.playlist.length) { const t = g.playlist.shift(); this.startRound(t, MIXN[t] || 2); }
+    if (g.round && !(g.playlist || []).length) { g.round.x2 = true; this.save(); this.push(); } // dernière manche de la partie mixte : points doublés
     if (!g.round) { g.playlist = []; this.clear(); this.save(); this.push(); }
   }
 
@@ -955,6 +956,7 @@ export class Soiree {
           }
         }
       }
+      if (r.x2 && r.gains) for (const [pid, v] of Object.entries(r.gains)) if (v > 0 && g.players[pid]) { g.players[pid].score += v; r.gains[pid] = 2 * v; } // points doublés
       this.save(); return this.push(); // l'animateur passe à la question suivante
     }
     r.i++; r.step = "intro2"; return this.beginItem();
@@ -999,8 +1001,8 @@ export class Soiree {
     const v = { t: "state", whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [] };
     if (s.anim) { v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + x.a).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; }
     const r = g.round; if (!r) return v;
-    const o = { type: r.type, sub: r.sub || null, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
-    if (r.type == "pause") { o.next = r.next; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
+    const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
+    if (r.type == "pause") { o.next = r.next; o.x2next = (g.playlist || []).length == 1; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
     if (r.step == "intro") { v.r = o; return v; }
     if (r.type == "who") {
       const it = r.list[r.i]; o.kind = it.k;
