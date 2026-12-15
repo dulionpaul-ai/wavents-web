@@ -769,6 +769,21 @@ function famItems0(births, perso, names, present) {
       }
     }
   }
+  // Totaux d'âges (Paul, 15/12) : deux groupes à 3–5 ans d'écart, ou une somme à estimer
+  if (Y.length >= 6) {
+    const lab = (g) => g.map((x) => x.name).join(" + "), sum = (g) => g.reduce((t, x) => t + ageAt(x), 0), det = (g) => (g.length > 1 ? g.map(ageAt).join(" + ") + " = " : "") + sum(g) + " ans", YA = Y.filter((x) => ageAt(x) >= 1);
+    for (let k = 0; k < 400; k++) {
+      const sh = shuffle(YA), na = 1 + Math.floor(Math.random() * 2), A = sh.slice(0, na), rest = sh.slice(na);
+      const nb = na + 1 + Math.floor(Math.random() * 4), B = rest.slice(0, nb);
+      if (B.length < nb) continue;
+      const d = Math.abs(sum(A) - sum(B)); if (d < 3 || d > 5) continue;
+      const win = sum(A) > sum(B) ? A : B, ch = shuffle([lab(A), lab(B)]);
+      add("tot_cmp", { k: "fam", why: `${lab(A)} : ${det(A)}. ${lab(B)} : ${det(B)}.`, q: `Qui a le plus d'années au total le soir de Noël : ${lab(A)}, ou ${lab(B)} ?`, choices: ch, ok: ch.indexOf(lab(win)) });
+      break;
+    }
+    const G = shuffle(YA).slice(0, 2 + Math.floor(Math.random() * 3));
+    add("tot_nb", { k: "proche", why: det(G) + ".", q: `Combien d'années ont ${lab(G)} à eux ${["deux", "trois", "quatre"][G.length - 2]}, le soir de Noël ?`, ans: sum(G), unit: "ans" });
+  }
   return [...out0, ...out];
 }
 // Choisit n questions sans répéter un modèle déjà posé dans la soirée (tant qu'il en reste d'autres)
