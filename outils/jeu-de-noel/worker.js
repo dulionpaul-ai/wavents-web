@@ -421,7 +421,7 @@ const DRAW = ["Sapin", "Bonhomme de neige", "Cadeau", "Étoile", "Chaussette", "
 
 // ---- Rafale : questions éclair (niveau moyen validé par Paul le 13/12/2026) ----
 const ENIG = [
-  ["Qu'est-ce qui a des dents mais ne mord jamais ?", ["Un peigne", "Une scie", "Un requin", "Une fourchette"], 0],
+  ["Qu'est-ce qui a des dents mais ne mord jamais ?", ["Un peigne", "Un chien", "Un requin", "Un crocodile"], 0],
   ["Le père de Toto a trois fils : Pif, Paf et… ?", ["Pouf", "Toto", "Pof", "Paf"], 1],
   ["Qu'est-ce qui monte et descend sans jamais bouger ?", ["Un ascenseur", "Un escalier", "Un yoyo", "La marée"], 1],
   ["Combien de mois de l'année ont 28 jours ?", ["1", "2", "6", "12"], 3],
