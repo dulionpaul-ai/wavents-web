@@ -172,8 +172,8 @@ if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
-const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',finale:'LA GRANDE FINALE',visages:'Visages mélangés',quiest:'Qui est-ce ?',verite:'Vrai ou pas ?',bonus:'Question bonus'};
-const GRULE={who:'Une question sur quelqu\'un de la famille : vote pour la bonne personne ! Bonne réponse : +1 000.',quiz:'Des questions de culture générale, 4 réponses au choix. Plus tu réponds vite, plus tu marques !',music:'Écoute bien l\'extrait : trouve qui chante, ou en quelle année la chanson est sortie !',draw:'Chacun son tour, quelqu\'un dessine un mot en secret. Les autres doivent deviner ce que c\'est !',rafale:'Des questions éclair à la suite : calcul, culture, énigmes… Il faut aller très vite !',reflexe:'Une couleur, un personnage ou un chrono caché : la consigne change à chaque fois, lis-la bien avant de toucher !',famille:'Anniversaires, âges, célébrités nées le même jour… Est-ce que tu connais vraiment ta famille ?',visages:'On a mélangé les visages de deux personnes de la famille. À toi de deviner qui se cache dans le mélange : coche les 2 bonnes personnes !',quiest:'Une photo floue qui se dévoile petit à petit, ou des indices qui arrivent un par un : trouve le plus vite possible de qui il s\'agit !',bonus:'Une seule question, une seule bonne réponse : +1 000 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, et les autres devinent sa réponse. +1 000 si tu as vu juste !'};
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',finale:'LA GRANDE FINALE',visages:'Visages mélangés',quiest:'Qui est-ce ?',enigme:'Énigmes',verite:'Vrai ou pas ?',bonus:'Question bonus'};
+const GRULE={enigme:'Une devinette : écris ta réponse avec tes mots. « peigne », « un peigne », « des peignes » : tout est accepté, même avec une petite faute. Tu peux la changer jusqu\'à la fin du chrono !',who:'Une question sur quelqu\'un de la famille : vote pour la bonne personne ! Bonne réponse : +1 000.',quiz:'Des questions de culture générale, 4 réponses au choix. Plus tu réponds vite, plus tu marques !',music:'Écoute bien l\'extrait : trouve qui chante, ou en quelle année la chanson est sortie !',draw:'Chacun son tour, quelqu\'un dessine un mot en secret. Les autres doivent deviner ce que c\'est !',rafale:'Des questions éclair à la suite : calcul, culture, énigmes… Il faut aller très vite !',reflexe:'Une couleur, un personnage ou un chrono caché : la consigne change à chaque fois, lis-la bien avant de toucher !',famille:'Anniversaires, âges, célébrités nées le même jour… Est-ce que tu connais vraiment ta famille ?',visages:'On a mélangé les visages de deux personnes de la famille. À toi de deviner qui se cache dans le mélange : coche les 2 bonnes personnes !',quiest:'Une photo floue qui se dévoile petit à petit, ou des indices qui arrivent un par un : trouve le plus vite possible de qui il s\'agit !',bonus:'Une seule question, une seule bonne réponse : +1 000 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, et les autres devinent sa réponse. +1 000 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -434,7 +434,7 @@ function burstTxt(type){
  return out;
 }
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',quiest:'#ff6fd8',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="64" fill="#ffc928"/>${burstTxt(r.type)}</svg>
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',quiest:'#ff6fd8',enigme:'#9b6bff',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="64" fill="#ffc928"/>${burstTxt(r.type)}</svg>
  <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${/^(quiz|music|rafale|visages|famille|quiest)$/.test(r.type)?'<p class="speed">⚡ Plus tu réponds vite, plus ça rapporte !</p>':''}${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
 }
 
@@ -526,7 +526,7 @@ function quiz(r,me){
 }
 
 let MQ=null,MS=[],QT=null;
-const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
+const KIND={txt:'Énigme',calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 // Qui est-ce ? en pixels : 10 étapes, une toutes les 2 secondes, en petits pas réguliers
 const QEL=[5,8,12,16,30],QES=[0,3,7,11,18],QIMG={}; // étapes moins nombreuses, longue étape « presque sûr » (16) de 11 à 18 s
 const qeSt=(el)=>{let k=0;while(k<QES.length-1&&el>=QES[k+1])k++;return k};
@@ -537,7 +537,19 @@ function qeDraw(src,n){const cv=document.getElementById('qecv');if(!cv)return;le
  if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go,{once:true})}
 function rafale(r,me){
  const res=r.step=='res',ans=r.mine!=null,me2=meP();
- const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':r.sub=='quiest'?'Qui est-ce ?':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis||r.qe?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
+ const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':r.sub=='quiest'?'Qui est-ce ?':r.sub=='enigme'?'Énigmes':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis||r.qe?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
+ if(r.kind=='txt'){ // énigme à réponse libre : on écrit, on peut changer jusqu'à la fin
+  if(!res){
+   const key='tx'+r.n,cur=r.mine!=null?`Ta réponse : <b style="color:var(--y)">${esc(r.mine)}</b> (tu peux la changer)`:'Écris ta réponse, puis appuie sur Envoyer.';
+   if(document.getElementById(key)){const d=document.getElementById('txd');if(d)d.innerHTML=`${cur}<br>${r.done} réponse${r.done>1?'s':''} sur ${r.total}`;return}
+   app.innerHTML=top+`<div class="q">${esc(r.q)}</div><form id="${key}" class="g1"><input id="txi" type="text" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Ta réponse" aria-label="Ta réponse"><button class="b O">ENVOYER</button></form><p class="soft" id="txd">${cur}<br>${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
+   const f=document.getElementById(key),i=document.getElementById('txi');setTimeout(()=>i.focus(),50);f.onsubmit=e=>{e.preventDefault();const v=String(i.value).trim();if(!v)return;sfx.pop();send({t:'ans',s:v});S.r.mine=v;i.value='';render(S)};
+  } else {
+   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
+   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.ans)}</b></p>${r.mine!=null&&!r.gain?`<p class="soft" style="margin:4px 0 0">Tu as écrit : ${esc(r.mine)}</p>`:''}<p class="soft" style="margin:4px 0 0">${r.found&&r.found.length?'Trouvé par '+esc(r.found.join(', ')):'Personne n\'a trouvé !'}</p></div><div class="panel">${ranking(3,'q')}</div>`;
+  }
+  return;
+ }
  if(r.kind=='proche'){
   if(!res){
    const key='px'+r.n;
@@ -711,7 +723,7 @@ function renderHost(){
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
   ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille tout court</button>':''}
-  ${S.visN?'<button class="b G wide" data-h="start" data-g="visages">Visages mélangés</button>':''}${S.qeN?'<button class="b P wide" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}
+  ${S.visN?'<button class="b G wide" data-h="start" data-g="visages">Visages mélangés</button>':''}${S.qeN?'<button class="b P wide" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V wide" data-h="start" data-g="enigme">Énigmes</button>
   <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
 `;
  }
