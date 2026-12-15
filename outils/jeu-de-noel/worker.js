@@ -286,7 +286,7 @@ const QUIZ = [ // [question, choix, bonne réponse, public : a = anciens, j = je
   ["Qui a écrit « Les Fleurs du mal » ?",["Paul Verlaine", "Arthur Rimbaud", "Interflora", "Charles Baudelaire"], 3,"t"],
   ["Qui a écrit « L'Étranger » ?",["Marcel Pagnol", "Jean-Paul Sartre", "Un touriste", "Albert Camus"], 3,"t"],
   ["Qui a créé le personnage d'Arsène Lupin ?",["Jules Verne", "Omar Sy", "Maurice Leblanc", "Gaston Leroux"], 2,"t"],
-  ["Qui a écrit « Le Comte de Monte-Cristo » ?",["Le croque Monte-Cristo", "Victor Hugo", "Jules Verne", "Alexandre Dumas"], 3,"t"],
+  ["Qui a écrit « Le Comte de Monte-Cristo » ?",["Cristiano Ronaldo", "Victor Hugo", "Jules Verne", "Alexandre Dumas"], 3,"t"],
   ["Qui a composé « Les Quatre Saisons » ?",["Météo France", "Bach", "Vivaldi", "Mozart"], 2,"t"],
   ["Qui a composé le « Boléro » ?",["DJ Snake", "Georges Bizet", "Maurice Ravel", "Erik Satie"], 2,"t"],
   ["Combien de symphonies Beethoven a-t-il composées ?",["5", "250", "9", "41"], 2,"t"],
