@@ -100,6 +100,7 @@ form.g .b{width:auto;flex:none;padding:0 18px}
 #host .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #host .b{font-size:17px;min-height:56px;padding:9px 8px}
 #host .wide{grid-column:1/-1}
+#host .in.idle{grid-template-columns:1fr 1fr 1fr;gap:6px}#host .in.idle .b{min-height:42px;font-size:15px;padding:5px 4px;line-height:1.1}#host .in.idle .b.wide{min-height:48px;font-size:18px}#host .in.idle .soft{font-size:13px;margin:0!important}
 #host .hmain{font-size:21px;min-height:64px}
 #host .hsmall{display:flex;gap:8px;justify-content:center}#host .hsmall button{flex:1;background:none;border:1.5px solid var(--line);color:var(--soft);border-radius:12px;padding:7px 6px;font:700 14px Fredoka,sans-serif}
 #hgrip{display:block;margin:-6px auto 8px;background:none;border:0;color:var(--soft);font:700 14px Fredoka,sans-serif;padding:2px 30px;cursor:pointer}
@@ -711,20 +712,20 @@ function renderHost(){
   const gn=GNAME[r.sub||r.type]||'',mixOn=r.mixLeft>0||r.type=='pause'||r.finale;
   const lab=r.step=='fintro'?'▶ Voir les équipes':r.step=='fteams'?'▶ Question 1':r.step=='team'?'▶ C\'est parti !':r.step=='fbilan'?'🏆 Fin : le podium':r.finale&&r.step=='res'&&r.n>=r.of?'▶ Voir le bilan':r.step=='pause'?(r.next=='finale'?'▶ Lancer la GRANDE FINALE':'▶ Lancer : '+(GNAME[r.next]||'')):r.step=='intro'?'▶ Commencer : '+gn:r.step=='prep'?(r.audio?'▶ Passer sans le son':'▶ C\'est lancé !'):r.step=='q'?'▶ Voir la réponse':r.n<r.of?`▶ Question suivante (${r.n+1}/${r.of})`:mixOn?'▶ Fin de « '+gn+' » : classement':'▶ Fin de la manche';
   const fin=r.finale||r.next=='finale';
-  hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
+  hostIn.classList.remove('idle');hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
    +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)
    +(mixOn&&!r.finale?`<button class="b K" data-h="skip">⏭ Sauter ${r.type=='pause'?'« '+esc(GNAME[r.next]||'')+' »':'ce jeu'}</button>`:'')
    +(r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:'')
    +`<div class="hsmall wide">${fin?'':'<button data-h="finale">🏁 Étape finale</button>'}<button data-h="${mixOn?'stopall':'stop'}">⏹ Tout arrêter</button></div>`;
  } else {
-  hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide" style="margin:-4px 0 2px;grid-column:1/-1">Un tour de chaque jeu, au hasard, puis la grande finale. Ou un seul jeu :</p>
+  hostIn.classList.add('idle');hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide">Tous les jeux puis la finale. Ou un seul jeu :</p>
   ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
-  ${S.famOk?'<button class="b Y wide" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille tout court</button>':''}
-  ${S.visN?'<button class="b G wide" data-h="start" data-g="visages">Visages mélangés</button>':''}${S.qeN?'<button class="b P wide" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V wide" data-h="start" data-g="enigme">Énigmes</button>
-  <button class="b K" data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button class="b K" data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>
+  ${S.famOk?'<button class="b Y" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille</button>':''}
+  ${S.visN?'<button class="b G" data-h="start" data-g="visages">Visages</button>':''}${S.qeN?'<button class="b P" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V" data-h="start" data-g="enigme">Énigmes</button>
+  <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button></div>
 `;
  }
  requestAnimationFrame(()=>{document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()});
