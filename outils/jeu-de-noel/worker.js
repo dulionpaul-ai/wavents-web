@@ -567,7 +567,7 @@ function reflexItem0(kind, v) {
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const SIGNES = [["Capricorne", 1, 19], ["Verseau", 2, 18], ["Poissons", 3, 20], ["Bélier", 4, 19], ["Taureau", 5, 20], ["Gémeaux", 6, 20], ["Cancer", 7, 22], ["Lion", 8, 22], ["Vierge", 9, 22], ["Balance", 10, 22], ["Scorpion", 11, 21], ["Sagittaire", 12, 21], ["Capricorne", 12, 31]];
 const signe = (d, m) => SIGNES.find(([, mm, dd]) => m < mm || (m == mm && d <= dd))[0];
-const ageAt = (b) => { const ref = { d: 24, m: 12, y: 2026 }; return ref.y - b.y - (b.m > ref.m || (b.m == ref.m && b.d > ref.d) ? 1 : 0); };
+const ageAt = (b) => { const ref = { d: 19, m: 12, y: 2026 }; return ref.y - b.y - (b.m > ref.m || (b.m == ref.m && b.d > ref.d) ? 1 : 0); };
 function parseBirth(txt) {
   const m = String(txt).match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{4}))?/); if (!m) return null;
   const d = +m[1], mo = +m[2], y = m[3] ? +m[3] : null; if (d < 1 || d > 31 || mo < 1 || mo > 12) return null;
@@ -739,8 +739,8 @@ function famItems0(births, perso, names, present) {
       else add("meme_" + key, { k: "fam", why, q: qq, choices: ch, ok: ch.indexOf(hit[0].name) });
     }
     // « Qui est le plus âgé : X ou Y ? » retirée à la demande de Paul (14/12)
-    const p = shuffle(Y)[0]; const nj = Math.round((Date.UTC(2026, 11, 24) - Date.UTC(p.y, p.m - 1, p.d)) / 864e5); // âge en jours : bien plus drôle à estimer
-    add("age", { k: "proche", why: nd(p) + `, soit ${fmtN(nj)} jours le soir de Noël (${ageAt(p)} ans).`, q: `Quel âge aura ${p.name} le soir de Noël, en jours ?`, ans: nj, unit: "jours" });
+    const p = shuffle(Y)[0]; const nj = Math.round((Date.UTC(2026, 11, 19) - Date.UTC(p.y, p.m - 1, p.d)) / 864e5); // âge en jours : bien plus drôle à estimer
+    add("age", { k: "proche", why: nd(p) + `, soit ${fmtN(nj)} jours le samedi 19 décembre (${ageAt(p)} ans).`, q: `Quel âge a ${p.name} ce soir, en jours ?`, ans: nj, unit: "jours" });
     const q = shuffle(Y)[0]; add("annee", { k: "proche", why: nd(q) + ".", q: `En quelle année est né·e ${q.name} ?`, ans: q.y, unit: "" });
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
     // Plus difficile : 4 personnes d'âges voisins, jamais le bébé de la famille (trop évident)
@@ -778,11 +778,11 @@ function famItems0(births, perso, names, present) {
       if (B.length < nb) continue;
       const d = Math.abs(sum(A) - sum(B)); if (d < 3 || d > 5) continue;
       const win = sum(A) > sum(B) ? A : B, ch = shuffle([lab(A), lab(B)]);
-      add("tot_cmp", { k: "fam", why: `${lab(A)} : ${det(A)}. ${lab(B)} : ${det(B)}.`, q: `Qui a le plus d'années au total le soir de Noël : ${lab(A)}, ou ${lab(B)} ?`, choices: ch, ok: ch.indexOf(lab(win)) });
+      add("tot_cmp", { k: "fam", why: `${lab(A)} : ${det(A)}. ${lab(B)} : ${det(B)}.`, q: `Qui a le plus d'années au total ce soir : ${lab(A)}, ou ${lab(B)} ?`, choices: ch, ok: ch.indexOf(lab(win)) });
       break;
     }
     const G = shuffle(YA).slice(0, 2 + Math.floor(Math.random() * 3));
-    add("tot_nb", { k: "proche", why: det(G) + ".", q: `Combien d'années ont ${lab(G)} à eux ${["deux", "trois", "quatre"][G.length - 2]}, le soir de Noël ?`, ans: sum(G), unit: "ans" });
+    add("tot_nb", { k: "proche", why: det(G) + ".", q: `Combien d'années ont ${lab(G)} à eux ${["deux", "trois", "quatre"][G.length - 2]}, ce soir ?`, ans: sum(G), unit: "ans" });
   }
   return [...out0, ...out];
 }
