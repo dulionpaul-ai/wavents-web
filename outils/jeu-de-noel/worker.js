@@ -996,9 +996,12 @@ export class Soiree {
       } else return;
       this.checkDone(); return this.push();
     }
-    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !(s.pid in r.answers) && !(r.type == "music" && s.anim && !r.audio)) {
+    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !(r.answers[s.pid] && r.answers[s.pid].v != null) && !(r.type == "music" && s.anim && !r.audio)) {
+      // On peut changer d'avis jusqu'à la fin : la dernière réponse compte, avec le temps du dernier appui (Paul, 15/12)
       const v = m.v != null && isFinite(+m.v) ? +m.v : null;
       const mm = Array.isArray(m.m) ? [...new Set(m.m.map(Number))].filter((x) => x >= 0 && x < 60).sort() : null;
+      if (mm && !mm.length) { delete r.answers[s.pid]; return this.push(); }
+      if (v == null && !mm && !(Number.isInteger(+m.c) && +m.c >= 0)) return;
       r.answers[s.pid] = { c: mm ? -1 : +m.c, mm, v, ms: Math.max(0, Date.now() - r.start) };
       this.checkDone(); return this.push();
     }
@@ -1334,7 +1337,10 @@ export class Soiree {
     else if (r.type == "draw") ok = need.filter((p) => p != r.drawer).every((p) => p in r.found);
     else {
       if (r.type == "music" && !r.audio) { const an = this.animPids(); need = need.filter((p) => !an.has(p)); }
-      ok = need.every((p) => p in r.answers);
+      const it = r.type == "rafale" ? r.list[r.i] : null;
+      // Cases à cocher : sans bouton Valider, on ne sait pas quand la personne a fini (sauf visages : 2 cases)
+      if (it && it.k == "multi") ok = it.vis ? need.every((p) => p in r.answers && (r.answers[p].mm || []).length == 2) : false;
+      else ok = need.every((p) => p in r.answers);
     }
     if (need.length && ok) { this.clear(); this.timer = setTimeout(() => this.advance(), 700); }
   }

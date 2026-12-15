@@ -242,7 +242,7 @@ setInterval(()=>{
  if(S&&S.r&&S.r.step=='q'&&S.r.type!='reflexe'&&sec!=lastSec&&sec<=5&&sec>0&&!(S.r.mine!=null))sfx.tick();
  lastSec=sec;
 },200);
-const ring=(col='#ffc928')=>`<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/><circle data-ring cx="32" cy="32" r="28" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="176" stroke-dashoffset="0" transform="rotate(-90 32 32)" stroke-linecap="round"/><text data-t x="32" y="39" text-anchor="middle">${Math.ceil((S.r?.left||0)/1000)}</text></svg>`;
+const ring=(col='#ffc928')=>`<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="7"/><circle data-ring cx="32" cy="32" r="28" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="176" stroke-dashoffset="${(176*(1-Math.max(0,endAt-Date.now())/endTotal)).toFixed(1)}" transform="rotate(-90 32 32)" stroke-linecap="round"/><text data-t x="32" y="39" text-anchor="middle">${Math.ceil(Math.max(0,endAt-Date.now())/1000)}</text></svg>`;
 
 /* ---------- écrans ---------- */
 const meP=()=>S&&S.players.find(p=>p.pid==S.me);
@@ -509,7 +509,7 @@ function quiz(r,me){
   } else app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.kara?KARA:''}<div class="splash" style="min-height:60vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">OUVREZ GRAND LES OREILLES…</div>${S.sonTous?`<p style="font-size:19px;font-weight:600">Monte le volume : la chanson va sortir de ton téléphone !</p>${AUok?'<p class="soft">Son activé ✔</p>':'<button class="b Y" style="max-width:320px">ACTIVER LE SON</button>'}`:'<p class="soft">La chanson va démarrer.</p>'}</div>`;
   return;
  }
- const res=r.step=='res',ans=r.mine!=null,me2=meP(),locked=ans||res||(S.anim&&mus&&!r.hasAudio);
+ const res=r.step=='res',ans=r.mine!=null,me2=meP(),locked=res||(S.anim&&mus&&!r.hasAudio);
  const top=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span>${!res?ring(mus?'#9b6bff':'#1ec8e8'):''}</div>`;
  if(res&&!(S.anim&&mus&&!r.hasAudio)){
   const okTxt=Array.isArray(r.choices[r.ok])?r.choices[r.ok].join(' · '):r.choices[r.ok];
@@ -521,14 +521,15 @@ function quiz(r,me){
  const ML=r.malus=='let'&&!res,LT=(i,t)=>ML?letSpans(r,i,t):esc(t);
  app.innerHTML=top+`${mus&&r.kara&&!res?KARA+karaNote():''}${mus?`<div class="eq ${res?'stop':''}"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`:''}<div id="malz"><div class="q">${LT(0,r.q)}</div>
  ${S.anim&&mus&&r.play?`<p class="soft">En cours : <b>${esc(r.play)}</b></p>`:''}
- <div class="${r.malus=='mel'&&!res?'mel':r.choices.length==4&&!mus?'g2':'g1'} ch">${r.choices.map((c,i)=>{const t=Array.isArray(c)?`${esc(c[0])}<small>${esc(c[1])}</small>`:LT(i+1,c);return `<button class="b ${BTN[i]} ${r.mine===i?'mine':''} ${res&&i==r.ok?'ok':''} ${(res&&i!=r.ok)||(!res&&ans&&r.mine!==i)?'dim':''}" data-ans="${i}" ${locked?'disabled':''}>${t}</button>`}).join('')}</div></div>
- ${res?'':`<p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
+ <div class="${r.malus=='mel'&&!res?'mel':r.choices.length==4&&!mus?'g2':'g1'} ch">${r.choices.map((c,i)=>{const t=Array.isArray(c)?`${esc(c[0])}<small>${esc(c[1])}</small>`:LT(i+1,c);return `<button class="b ${BTN[i]} ${r.mine===i?'mine':''} ${res&&i==r.ok?'ok':''} ${res&&i!=r.ok?'dim':''}" data-ans="${i}" ${locked?'disabled':''}>${t}</button>`}).join('')}</div></div>
+ ${res?'':`<p class="soft">${ans?'Réponse enregistrée (tu peux encore changer). ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
 }
 
 let MQ=null,MS=[],QT=null;
 const KIND={calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 // Qui est-ce ? en pixels : 10 étapes, une toutes les 2 secondes, en petits pas réguliers
-const QEL=[4,5,6,8,10,12,15,18,23,30],QIMG={};
+const QEL=[5,8,12,16,30],QES=[0,3,7,11,18],QIMG={}; // étapes moins nombreuses, longue étape « presque sûr » (16) de 11 à 18 s
+const qeSt=(el)=>{let k=0;while(k<QES.length-1&&el>=QES[k+1])k++;return k};
 function qeDraw(src,n){const cv=document.getElementById('qecv');if(!cv)return;let im=QIMG[src];
  if(!im){im=QIMG[src]=new Image();im.src=src}
  const go=()=>{const c=document.getElementById('qecv');if(!c)return;const t=document.createElement('canvas');t.width=t.height=n;const tx=t.getContext('2d');tx.imageSmoothingEnabled=true;tx.drawImage(im,0,0,n,n);
@@ -555,9 +556,9 @@ function rafale(r,me){
   if(!res){
    const el=Math.max(0,20-(endAt-Date.now())/1000),done=r.mine!=null;
    let head;
-   if(r.qe=='photo'){const st=Math.min(QEL.length-1,Math.floor(el/2));head=`<div class="qeph"><canvas id="qecv" width="300" height="300" role="img" aria-label="Photo mystère"></canvas></div>`;setTimeout(()=>qeDraw(IMG(r.img),QEL[st]),0);if(st<QEL.length-1)QT=setTimeout(()=>{if(S&&S.r===r)render(S)},Math.max(50,((st+1)*2-el)*1000+30))}
-   else{const n=Math.min(r.clues.length,1+Math.floor(el/4));head=`<div class="qecl">${r.clues.map((c,k)=>k<n?`<div class="on">${k+1}. ${esc(c)}</div>`:`<div>${k+1}. …</div>`).join('')}</div>`;if(n<r.clues.length)QT=setTimeout(()=>{if(S&&S.r===r)render(S)},Math.max(50,(n*4-el)*1000+30))}
-   app.innerHTML=top+head+(done?`<p class="soft">Réponse envoyée : <b>${esc(r.choices[r.mine])}</b>. ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<p class="soft" style="margin:0 0 8px">Touche le bon prénom (une seule réponse !)</p><div class="g3n">${r.choices.map((c,i)=>`<button class="b K" data-ans="${i}">${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`);
+   if(r.qe=='photo'){head=`<div class="qeph"><canvas id="qecv" width="300" height="300" role="img" aria-label="Photo mystère"></canvas></div>`;let last=-1;const tick=()=>{if(!(S&&S.r===r)||!document.getElementById('qecv'))return;const st=qeSt(Math.max(0,20-(endAt-Date.now())/1000));if(st!=last){last=st;qeDraw(IMG(r.img),QEL[st])}if(st<QEL.length-1)QT=setTimeout(tick,200)};setTimeout(tick,0)} // on redessine seulement la photo : le chrono ne repart plus de zéro
+   else{const n=Math.min(r.clues.length,1+Math.floor(el/4));head=`<div class="qecl" id="qecl">${r.clues.map((c,k)=>k<n?`<div class="on">${k+1}. ${esc(c)}</div>`:`<div>${k+1}. …</div>`).join('')}</div>`;const tick=()=>{const box=document.getElementById('qecl');if(!(S&&S.r===r)||!box)return;const m=Math.min(r.clues.length,1+Math.floor(Math.max(0,20-(endAt-Date.now())/1000)/4));[...box.children].forEach((d,k)=>{if(k<m&&!d.classList.contains('on')){d.classList.add('on');d.textContent=(k+1)+'. '+r.clues[k]}});if(m<r.clues.length)QT=setTimeout(tick,200)};QT=setTimeout(tick,200)}
+   app.innerHTML=top+head+`<p class="soft" style="margin:0 0 8px">${done?'Réponse enregistrée (tu peux encore changer).':'Touche le bon prénom (tu peux changer d\'avis, mais le temps compte)'}</p><div class="g3n">${r.choices.map((c,i)=>`<button class="b ${r.mine===i?'Y mine':'K'}" data-ans="${i}">${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
   } else {
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:4px 0">${r.gain?`<div class="ti" style="font-size:28px;color:var(--g)">BRAVO !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:28px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
    ${r.whoImg?`<img class="mix" style="width:min(50vw,200px)" src="${IMG(r.whoImg)}" alt="">`:''}<div class="big" style="font-size:30px;color:var(--y);margin:0">C'était ${esc(r.who)} !</div>${r.date?`<p class="soft" style="margin:4px 0 0">Né·e le ${esc(r.date)}</p>`:''}</div><div class="panel">${ranking(3,'q')}</div>`;
@@ -566,11 +567,10 @@ function rafale(r,me){
  }
  if(r.kind=='multi'&&r.vis){
   if(!res){
-   if(MQ!==r.q+r.n){MQ=r.q+r.n;MS=[]}
-   const done=r.mine!=null,sel=done?r.mine:MS;
-   app.innerHTML=top+`<img class="mix" src="${IMG(r.img)}" alt="Deux visages mélangés"><p class="soft" style="margin:0 0 8px">Coche les 2 personnes, puis valide.</p>
-   ${done?`<p class="soft">Réponse envoyée : <b>${sel.map(i=>esc(r.choices[i])).join(' et ')}</b>. ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<button class="b O" data-mulok ${sel.length?'':'disabled'} style="width:100%;margin-bottom:10px">VALIDER${sel.length?' ('+sel.map(i=>esc(r.choices[i])).join(' + ')+')':''}</button>
-   <div class="g3n">${r.choices.map((c,i)=>`<button class="b ${sel.includes(i)?'Y mine':'K'}" data-mul="${i}" data-max="2">${sel.includes(i)?'✔ ':''}${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
+   if(MQ!==r.q+r.n){MQ=r.q+r.n;MS=Array.isArray(r.mine)?r.mine.slice():[]}
+   const done=r.mine!=null,sel=MS;
+   app.innerHTML=top+`<img class="mix" src="${IMG(r.img)}" alt="Deux visages mélangés"><p class="soft" style="margin:0 0 8px">Coche les 2 personnes (tu peux changer d'avis).</p>
+   <div class="g3n">${r.choices.map((c,i)=>`<button class="b ${sel.includes(i)?'Y mine':'K'}" data-mul="${i}" data-max="2">${sel.includes(i)?'✔ ':''}${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
   } else {
    const nf=r.mine?r.mine.filter(i=>r.oks.includes(i)).length:0;
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:4px 0">${r.gain?`<div class="ti" style="font-size:28px;color:var(--g)">${nf==2?'LES DEUX !':'UN SUR DEUX !'}</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:28px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
@@ -580,11 +580,11 @@ function rafale(r,me){
  }
  if(r.kind=='multi'){
   if(!res){
-   if(MQ!==r.q+r.n){MQ=r.q+r.n;MS=[]}
-   const done=r.mine!=null,sel=done?r.mine:MS;
-   app.innerHTML=top+`<div class="q">${esc(r.q)}</div><p class="soft" style="margin:-4px 0 8px">Coche toutes les bonnes réponses, puis valide.</p>
-   <div class="g2 ch">${r.choices.map((c,i)=>`<button class="b ${sel.includes(i)?'Y mine':'K'} ${done&&!sel.includes(i)?'dim':''}" data-mul="${i}" ${done?'disabled':''} style="min-height:64px">${sel.includes(i)?'✔ ':''}${esc(c)}</button>`).join('')}</div>
-   ${done?`<p class="soft">Réponse envoyée ! ${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`:`<button class="b O" data-mulok ${sel.length?'':'disabled'} style="width:100%;margin-top:12px">VALIDER${sel.length?' ('+sel.length+')':''}</button><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
+   if(MQ!==r.q+r.n){MQ=r.q+r.n;MS=Array.isArray(r.mine)?r.mine.slice():[]}
+   const done=r.mine!=null,sel=MS;
+   app.innerHTML=top+`<div class="q">${esc(r.q)}</div><p class="soft" style="margin:-4px 0 8px">Coche toutes les bonnes réponses (tu peux changer d'avis).</p>
+   <div class="g2 ch">${r.choices.map((c,i)=>`<button class="b ${sel.includes(i)?'Y mine':'K'}" data-mul="${i}" style="min-height:64px">${sel.includes(i)?'✔ ':''}${esc(c)}</button>`).join('')}</div>
+   <p class="soft">${done?'Réponse enregistrée. ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
   } else {
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
    <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.oks.map(i=>r.choices[i]).join(' et '))}</b></p></div><div class="panel">${ranking(3,'q')}</div>`;
@@ -598,8 +598,8 @@ function rafale(r,me){
  }
  const vf=r.kind=='vf';
  app.innerHTML=top+`<div class="q" style="${r.kind=='calc'?'font-size:clamp(28px,8vw,38px)':''}">${esc(r.q)}</div>
- <div class="${vf?'g2':'g2'} ch">${r.choices.map((c,i)=>`<button class="b ${vf?(i?'R':'G'):BTN[i]} ${r.mine===i?'mine':''} ${ans&&r.mine!==i?'dim':''}" data-ans="${i}" ${ans?'disabled':''} ${vf?'style="min-height:120px;font-size:28px"':''}>${esc(c)}</button>`).join('')}</div>
- <p class="soft">${ans?'Réponse envoyée ! ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
+ <div class="${vf?'g2':'g2'} ch">${r.choices.map((c,i)=>`<button class="b ${vf?(i?'R':'G'):BTN[i]} ${r.mine===i?'mine':''}" data-ans="${i}" ${vf?'style="min-height:120px;font-size:28px"':''}>${esc(c)}</button>`).join('')}</div>
+ <p class="soft">${ans?'Réponse enregistrée (tu peux encore changer). ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
 }
 
 let RX={n:null,phase:'wait',timers:[],goAt:0,done:false};
@@ -730,8 +730,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.vote){sfx.pop();send({t:'vote',target:b.dataset.vote});return}
  if(b.dataset.sel!=null){sfx.pop();send({t:'vote',c:+b.dataset.sel});return}
  if(b.hasAttribute('data-joker')){send({t:'vote',joker:1});return}
- if(b.dataset.mul!=null&&!b.disabled){sfx.pop();const i=+b.dataset.mul;MS=MS.includes(i)?MS.filter(x=>x!=i):[...MS,i];if(b.dataset.max&&MS.length>+b.dataset.max)MS=MS.slice(-b.dataset.max);render(S);return}
- if(b.hasAttribute('data-mulok')&&!b.disabled&&MS.length){sfx.pop();send({t:'ans',m:MS});S.r.mine=MS.slice().sort();render(S);return}
+ if(b.dataset.mul!=null&&!b.disabled){sfx.pop();const i=+b.dataset.mul;MS=MS.includes(i)?MS.filter(x=>x!=i):[...MS,i];if(b.dataset.max&&MS.length>+b.dataset.max)MS=MS.slice(-b.dataset.max);send({t:'ans',m:MS});S.r.mine=MS.length?MS.slice().sort():null;render(S);return} // chaque appui enregistre : plus de bouton Valider
  if(b.dataset.ans!=null&&!b.disabled){sfx.pop();send({t:'ans',c:+b.dataset.ans});S.r.mine=+b.dataset.ans;render(S);return}
  if(b.hasAttribute('data-play')){send({t:'next'});return}
  if(b.dataset.son!=null){send({t:'son',all:b.dataset.son=='1'});return}
