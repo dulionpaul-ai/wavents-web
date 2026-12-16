@@ -902,13 +902,15 @@ function renderHost(){
   ${S.famOk?'<button class="b Y" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille</button>':''}
   ${S.visN?'<button class="b G" data-h="start" data-g="visages">Visages</button>':''}${S.qeN?'<button class="b P" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V" data-h="start" data-g="enigme">Énigmes</button>${S.qeN>=6?'<button class="b O" data-h="start" data-g="tetes">Têtes à 3</button>':''}
   <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>${PTSO?'':'<button data-h="ptso">➕ Points</button>'}<button data-h="adm">⚙ Réglages</button></div>
+  <button class="b R wide" data-h="newgame" style="min-height:42px;font-size:17px">🆕 Nouvelle partie</button>
 `;
  }
- requestAnimationFrame(()=>{oneOff();document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()}); // retour à la mise en page éprouvée : la page défile, les commandes restent en bas
+ requestAnimationFrame(()=>{if(drawEl.hidden){document.body.style.paddingBottom='';fitOne()}else{oneOff();document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()}});
 }
 function oneOff(){document.body.classList.remove('one');app.style.zoom=''}
 function fitOne(){document.body.classList.add('one');app.style.zoom='';app.style.overflowY='';const adm=document.getElementById('adm');document.body.classList.toggle('adm',!!(adm&&adm.open));if(adm&&adm.open){app.style.overflowY='auto';return} // réglages ouverts : taille normale, on peut faire défiler
  const a=app.clientHeight,n=app.scrollHeight;if(n<=a+2)return;const z=Math.max(.6,a/n);app.style.zoom=z.toFixed(3);if(app.scrollHeight>app.clientHeight+2)app.style.overflowY='auto'} // tout tient dans l'écran : le jeu est réduit si besoin (jamais trop petit)
+document.addEventListener('toggle',e=>{if(e.target.id!='adm')return;document.body.classList.toggle('adm',e.target.open);if(document.body.classList.contains('one'))fitOne()},true);
 addEventListener('resize',()=>{if(document.body.classList.contains('one'))fitOne()});
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
@@ -940,7 +942,7 @@ document.addEventListener('click',e=>{
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='skip')send({t:'skip'});
- else if(h=='adm'){showAdmin=true;const d=document.getElementById('adm');if(d){d.open=true;d.scrollIntoView({block:'start'})}} // showAdmin d'abord : un rafraîchissement juste après ne referme pas les réglages
+ else if(h=='adm'){const d=document.getElementById('adm');if(d){d.open=true;app.scrollTop=0;d.scrollIntoView()}}
  else if(h=='skipq'){if(confirm('Sauter cette question ? Personne ne marque de points.'))send({t:'skipq'})}
  else if(h=='teamq')send({t:'teamq'});
  else if(h=='finale'){if(confirm('Lancer la grande finale maintenant ?'))send({t:'finale'})}
@@ -951,6 +953,7 @@ document.addEventListener('click',e=>{
  else if(h=='saveb'){send({t:'births',txt:document.getElementById('btxt').value});b.textContent='Anniversaires enregistrés !'}
  else if(h=='saveg'){send({t:'guests',list:document.getElementById('gtxt').value.split('\n'),kids:[]});b.textContent='Liste enregistrée !'}
  else if(h=='wipe'){if(confirm('Effacer tous les joueurs et les scores ?'))send({t:'wipe'})}
+ else if(h=='newgame'){if(confirm('Nouvelle partie ? Tous les joueurs et tous les scores seront effacés (la liste des prénoms et les photos restent).'))send({t:'wipe'})}
  else if(h=='zero'){if(confirm('Remettre tous les scores à zéro ?'))send({t:'zero'})}
  else send({t:h});
 });
