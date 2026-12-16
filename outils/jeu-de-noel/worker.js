@@ -1004,6 +1004,10 @@ export class Soiree {
       let pid = m.pid && g.players[m.pid] ? m.pid : null;
       const name = String(m.name || "").trim().replace(/\s+/g, " ").slice(0, 16);
       const col = Math.abs(parseInt(m.col)) % COLORS || 0;
+      if (!pid && name) { // déconnecté (téléphone changé, page effacée…) : on retrouve son joueur et ses points par son prénom
+        const on = this.online(), back = Object.entries(g.players).find(([id, p]) => p.name.toLowerCase() == name.toLowerCase() && !on.has(id));
+        if (back) pid = back[0];
+      }
       if (!pid && name) {
         pid = rid(); let n = name, k = 2;
         while (Object.values(g.players).some((p) => p.name.toLowerCase() == n.toLowerCase())) n = name + " " + k++;
@@ -1480,7 +1484,7 @@ export class Soiree {
   view(s) {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
-    const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
+    const onl = this.online(), taken = new Set(Object.entries(g.players).filter(([pid]) => onl.has(pid)).map(([, p]) => p.name.toLowerCase())); // un prénom n'est « pris » que si la personne est connectée
     const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], photosOut: !!g.photosOut, oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
     if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ") + (x.w ? " // " + x.w : "")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
