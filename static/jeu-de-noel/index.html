@@ -826,7 +826,9 @@ function draw(r,me,prev){
  const newTurn=!prev||!prev.r||prev.r.type!='draw'||prev.r.n!=r.n;
  const top=`<div class="hud"><span class="pill">Dessin · ${r.n}/${r.of}</span>${!res?ring('#38d97a'):''}</div>`;
  const FL=`<div class="feed3">${(r.feed||[]).slice(-3).map(f=>`<div>${f.ok?`<b>${esc(f.n)} a trouvé !</b>`:f.hot?`<em>${esc(f.n)} brûle !</em>`:`<strong>${esc(f.n)}</strong> : ${esc(f.txt)}`}</div>`).join('')||'<div class="soft">Les réponses s\'afficheront ici</div>'}</div>`;
- if(res){
+ if(res&&TELE){ // télé : le mot en haut, le dessin en entier ; les points sont à droite
+  app.innerHTML=top+`<p style="margin:0;text-align:center;font-size:22px;font-weight:700">Le mot était <b style="font-family:'Lilita One';font-size:34px;color:var(--y)">${esc(r.word.toUpperCase())}</b></p>`;
+ } else if(res){
   app.innerHTML=top+`<p class="soft">Le mot était</p><div class="big" style="color:var(--y)">${esc(r.word.toUpperCase())}</div>
   <div class="panel">${r.finders.length?r.finders.map(f=>`<div class="rank">${av(f.col)}<span>${esc(f.name)}</span><span class="sc">+${f.pts}</span></div>`).join('')+`<div class="rank">${av(r.drawerCol)}<span>${esc(r.drawerName)} (dessin)</span><span class="sc">+${r.drawerPts}</span></div>`:'<p style="margin:0;text-align:center">Personne n\'a trouvé…</p>'}</div>`;
  } else if(mine){
@@ -852,7 +854,7 @@ function fitCv(){
  const W=drawEl.clientWidth-32,vh=window.visualViewport?visualViewport.height:innerHeight;
  const top=cv.getBoundingClientRect().top+scrollY;let below=14+(parseFloat(document.body.style.paddingBottom)||0);
  for(const id of ['pal','gform']){const e=document.getElementById(id);if(e&&!e.hidden)below+=e.offsetHeight+10}
- const w=Math.max(Math.min(W,vh-top-below),Math.min(W,240));cv.style.width=Math.floor(w)+'px';
+ const w=Math.max(Math.min(W,vh-top-below),Math.min(W,TELE?120:240)); // la télé : le dessin tient toujours dans l'écrancv.style.width=Math.floor(w)+'px';
 }
 addEventListener('resize',()=>fitCv());if(window.visualViewport)visualViewport.addEventListener('resize',()=>fitCv());
 let PODK='';
@@ -922,6 +924,7 @@ function teleSide(){
  teleFit();const sd=document.getElementById('tside');if(!sd)return;
  if(S.r&&S.r.type=='draw'&&(S.r.step=='q'||S.r.step=='res')){ // dessin : à droite, les propositions de chacun (Paul, 16/12)
   const col=n=>(S.players.find(p=>p.name==n)||{}).col||0;
+  if(S.r.step=='res'){const R=S.r;sd.innerHTML=`<h2>RÉSULTATS</h2><div class="tfeed">${(R.finders||[]).map(f=>`<div class="rank fok">${face(f.name,f.col)}<span>${esc(f.name)}</span><span class="ft">+${fmt(f.pts)}</span></div>`).join('')}<div class="rank">${face(R.drawerName,R.drawerCol)}<span>${esc(R.drawerName)} ✏️</span><span class="ft">+${fmt(R.drawerPts||0)}</span></div>${(R.finders||[]).length?'':'<p class="soft" style="text-align:center">Personne n\'a trouvé…</p>'}</div>`;return}
   sd.innerHTML=`<h2>PROPOSITIONS</h2><div class="tfeed">${(S.r.feed||[]).slice().reverse().map((f,k)=>`<div class="rank ${f.ok?'fok':''}" style="${k?'':'animation:bnc .5s'}">${face(f.n,col(f.n))}<span>${esc(f.n)}</span><span class="ft">${f.ok?`✔ trouvé ! +${fmt(f.pts||0)}`:f.hot?'🔥 brûle !':esc(f.txt)}</span></div>`).join('')||'<p class="soft" style="text-align:center">Les réponses de chacun s\'afficheront ici</p>'}</div>`;return}
  const L=S.r||bigBoard()?[]:sorted().slice(0,6); /* pendant une manche : pas de classement à la télé, pour garder le suspense (Paul, 16/12) */
  const old={};sd.querySelectorAll('.rank[data-pid]').forEach(e=>old[e.dataset.pid]={y:e.getBoundingClientRect().top,s:+e.dataset.s});
