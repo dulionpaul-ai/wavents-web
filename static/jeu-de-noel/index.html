@@ -108,6 +108,8 @@ form.g .b{width:auto;flex:none;padding:0 18px}
 body.one{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 body.one #app{flex:1 1 auto;min-height:0;overflow:hidden;width:100%;box-sizing:border-box}
 body.one #host{position:static;flex:none;padding-top:8px}
+/* interrupteur gauche-droite : sur téléphone / à main levée */
+#host .sw2{grid-column:1/-1;display:flex;gap:4px;padding:4px;border-radius:16px;background:#ffffff1a;border:1.5px solid var(--line)}#host .sw2 button{flex:1;border:0;border-radius:12px;background:none;color:var(--soft);font:700 17px Fredoka,sans-serif;min-height:46px;cursor:pointer;opacity:.7}#host .sw2 button.on{opacity:1;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#host .sw2 .tel{background:var(--c);color:#08283a}#host .sw2 .oral{background:var(--v)}
 body.one #host .b{min-height:46px;font-size:16px;padding:6px 8px}body.one #host .hmain{min-height:56px;font-size:20px}
 #host.mini .in>*:not([data-h=next]){display:none}#host.mini .in{grid-template-columns:1fr}
 #host .lbl{grid-column:1/-1;text-align:center;color:var(--soft);font-weight:700;font-size:15px}
@@ -877,7 +879,7 @@ function renderHost(){
   const gk=r.type=='pause'?r.next:(r.sub||r.type),pre=r.step=='intro'||r.type=='pause';
   hostIn.classList.remove('idle');hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
    +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
-   +(pre&&ORALG.includes(gk)?`<button class="b ${S.oralOn?'V':'K'} wide" data-h="oral">${S.oralOn?'🙋 À MAIN LEVÉE (toucher : 📱 téléphone)':'📱 SUR TÉLÉPHONE (toucher : 🙋 main levée)'}</button>`:'')
+   +(pre&&ORALG.includes(gk)?`<div class="sw2" role="radiogroup" aria-label="Comment on répond"><button class="${S.oralOn?'':'on tel'}" ${S.oralOn?'data-h="oral"':''} role="radio" aria-checked="${!S.oralOn}">📱 Sur téléphone</button><button class="${S.oralOn?'on oral':''}" ${S.oralOn?'':'data-h="oral"'} role="radio" aria-checked="${!!S.oralOn}">🙋 À main levée</button></div>`:'')
    +(S.oral&&S.hideCh&&r.step=='q'?'<button class="b C wide" data-h="showch">👀 Personne ne trouve ? Afficher les choix</button>':'')
    +(S.oral&&S.oralAns?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
    +(r.board&&r.type!='draw'?(r.team?`<div class="pg"><button class="tA" data-ptsteam="A">${esc(r.team.a)} +250</button><button class="tB" data-ptsteam="B">${esc(r.team.b)} +250</button></div>`:''):ptsGrid())
