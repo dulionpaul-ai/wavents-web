@@ -61,6 +61,11 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
  -F "worker.js=@worker.js;type=application/javascript+module" | grep -o '"success":[a-z]*'
 ```
 
+- Si `curl` répond « identifiants manquants » (compte où Cloudflare est
+  branché comme connecteur, pas sur le réseau de la session), faire le même
+  envoi par l'outil `execute` du connecteur Cloudflare : même adresse, mêmes
+  `metadata` et même fichier `worker.js`. Testé le 16/12/2026 : l'accès
+  marche ainsi sur le second compte.
 - `keep_bindings: secret_text` garde le secret `HOST_KEY` (clé animateur)
   déjà enregistré sur le Worker : il n'est jamais renvoyé.
 - La migration `v1` (création de la classe `Soiree` en SQLite) est déjà
