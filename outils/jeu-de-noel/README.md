@@ -93,7 +93,7 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
   télé, `key` pour l'animateur), `ans` (réponse : `c`, `m`, `v`, `s`, `t3`),
   `vote`, `tap`, `guess`, `ink` ; animateur : `start` (`game`), `next`,
   `stop`, `skip`, `skipq`, `oral`, `showch`, `pts` / `ptsUndo` (+250), `guests`,
-  `births`, `bonus`, `rename` (`from`, `to` : renomme une personne partout), `zero`, `wipe`.
+  `births`, `bonus`, `rename` (`from`, `to` : renomme une personne partout) ; joueurs : `emo` (réaction émoji, relayée à la télé), `pull` (`c` : cumul des clics du tir à la corde), `zero`, `wipe`.
 - Le serveur renvoie à chaque changement `{t:"state"}` calculé pour chaque
   appareil (`view()` dans `worker.js`) ; la page redessine (`render()`).
 - Prénoms, anniversaires, questions perso : modifiables dans « Réglages de
@@ -102,6 +102,9 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
   largeurs de visage pour Têtes à trois par PUT `/img?salle=…&fw=1`.
 
 ## Jeux
+
+- Tir à la corde (`corde`, lancé par l'animateur seulement) : équipes de `makeTeams`, étapes intro → duel (animation) → go (3, 2, 1) → q (15 s de clics) → stop → res ; +500 par joueur gagnant, +150 au « Bras d'or ». Le serveur envoie `{t:"rope"}` toutes les 200 ms. Mécanique réutilisable pour d'autres jeux de clics en équipe.
+- Réactions émojis : barre de 6 émojis sur les téléphones hors questions, envol sur la télé (30 à l'écran au plus).
 
 Qui de nous (+ questions perso de Paul), Quiz (1 réponse absurde sur 3),
 Blind test (extraits Deezer), Dessin, Rafale (calcul, vrai/faux, culture,
