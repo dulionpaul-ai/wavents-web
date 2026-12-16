@@ -200,6 +200,13 @@ body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70
 <script>
 {
 const P=new URLSearchParams(location.search);
+// Page démo (PC) : la télé et un téléphone de joueur côte à côte, chacun dans son cadre
+if(P.get('demo')!=null){const sal=encodeURIComponent(P.get('salle')||'maquette');document.title='Démo du jeu';
+ document.body.innerHTML=`<div id="dm" style="position:fixed;inset:0;background:#0b0820;display:flex;gap:2vw;align-items:center;justify-content:center;padding:2vh 2vw;box-sizing:border-box">
+ <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;color:#c8c2ff;font:700 15px Fredoka,sans-serif">TÉLÉ<div id="tvb" style="width:100%;aspect-ratio:16/9;position:relative;border:3px solid #333;border-radius:10px;overflow:hidden"><iframe src="?salle=${sal}&tele=1" style="position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0"></iframe></div></div>
+ <div style="display:flex;flex-direction:column;align-items:center;gap:6px;color:#c8c2ff;font:700 15px Fredoka,sans-serif">JOUEUR<div id="phb" style="position:relative;border:6px solid #333;border-radius:28px;overflow:hidden"><iframe src="?salle=${sal}&joueur=1" style="position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0"></iframe></div></div></div>`;
+ const fit=()=>{const tv=document.getElementById('tvb'),f=tv.firstChild,ph=document.getElementById('phb'),h=Math.min(innerHeight*0.9,844),q=h/844;ph.style.width=390*q+'px';ph.style.height=h+'px';ph.firstChild.style.transform=`scale(${q})`;tv.parentNode.style.maxWidth=(innerWidth-390*q-80)+'px';f.style.transform=`scale(${tv.clientWidth/1920})`};
+ addEventListener('resize',fit);fit();throw 'demo'}
 const WS=P.get('ws')||'wss://jeu-de-noel.dulionpaul.workers.dev/ws';
 const SALLE=P.get('salle')||'famille';
 const IMG=id=>WS.replace(/^ws/,'http').replace(/\/ws$/,'/img')+'?salle='+encodeURIComponent(SALLE)+'&id='+encodeURIComponent(id);
