@@ -765,7 +765,7 @@ function famItems0(births, perso, names, present) {
       const hit = P.filter((p) => p.m == e[1] && p.d == e[2]); if (!hit.length) continue; seenJ.add(key);
       const oth = shuffle(P.filter((p) => !hit.includes(p)).map((x) => x.name)).slice(0, hit.length > 1 ? Math.max(2, 6 - hit.length) : 3);
       const ch = shuffle([...hit.map((x) => x.name), ...oth]), nom = e[3].split(",")[0], qq = `Qui dans la famille est né·e le même jour ${/^[AEIOUÉÈ]/.test(e[3]) ? "qu'" : "que "}${e[3]} (peu importe l'année) ?`;
-      const why = `${nom[0].toUpperCase() + nom.slice(1)} est ${e[4] ? "née" : "né"} ${le({ d: e[2], m: e[1] })} ${e[0]}. ` + (hit.length > 1 ? hit.map((x) => x.name).join(" et ") + " sont né·es" : hit[0].name + " est né·e") + ` un ${e[2] == 1 ? "1er" : e[2]} ${MOIS[e[1] - 1]}.`;
+      const why = `${nom[0].toUpperCase() + nom.slice(1)} est ${e[4] ? "née" : "né"} ${le({ d: e[2], m: e[1] })} ${e[0]}. ` + hit.map((x) => nd(x)).join(", ") + "."; // avec l'année de chacun (Paul, 16/12)
       if (hit.length > 1) add("meme_" + key, { k: "multi", why, q: qq, choices: ch, oks: hit.map((x) => ch.indexOf(x.name)).sort() });
       else add("meme_" + key, { k: "fam", why, q: qq, choices: ch, ok: ch.indexOf(hit[0].name) });
     }

@@ -883,7 +883,7 @@ function oralRes(r){
  app.innerHTML=`<div class="oban">🙋 À MAIN LEVÉE</div><div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span></div><div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q||'')}</div>
  <div class="ti" style="text-align:center;font-size:22px;margin-top:8px">LA RÉPONSE</div><div class="big" style="color:var(--y);font-size:clamp(28px,8vw,44px)">${esc(S.oralAns||'')}</div>
  ${og.length?`<div class="avs">${og.map(x=>{const p=S.players.find(q=>q.pid==x.pid)||{};return `<div class="av on" data-pid="${x.pid}">${face(x.name,p.col||0)}<span>${esc(x.name)} <b style="color:var(--g)">+${fmt(x.pts)}</b></span></div>`}).join('')}</div>`:'<p class="soft">Pas encore de points donnés.</p>'}
- <div class="panel">${qRank(5)}</div>`;
+ ${r.why?`<p class="why">💡 ${esc(r.why)}</p>`:''}<div class="panel">${qRank(5)}</div>`;
  app.querySelectorAll('.speed').forEach(x=>x.remove());
 }
 // Petit badge « +250 » dans le coin de la case touchée (écran de l'animateur) ; les appuis rapprochés s'additionnent
