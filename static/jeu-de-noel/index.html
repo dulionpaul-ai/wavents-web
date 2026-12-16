@@ -450,7 +450,8 @@ function render(prev){
  else if(r.step=='fbilan')finBilan(r);
  else ({who,quiz,music:quiz,draw,rafale,reflexe,pause})[r.type](r,me,prev);
  if(TELE&&r.step=='q'&&r.roster){const A=new Set(r.answered||[]),n=r.roster.filter(p=>A.has(p.pid)).length; /* la télé montre qui a répondu, pas quoi */
-  app.insertAdjacentHTML('beforeend',`<div class="panel"><h2 style="text-align:center">Ont répondu : ${n} sur ${r.roster.length}</h2><div class="rost">${r.roster.map(p=>`<div class="${A.has(p.pid)?'on':''}">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div></div>`)}
+  app.querySelectorAll('.trost').forEach(x=>x.remove()); /* jamais deux fois (la rafale garde l'écran entre deux réponses) */
+  app.insertAdjacentHTML('beforeend',`<div class="panel trost"><h2 style="text-align:center">Ont répondu : ${n} sur ${r.roster.length}</h2><div class="rost">${r.roster.map(p=>`<div class="${A.has(p.pid)?'on':''}">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div></div>`)}
  if(TELE&&r.step=='res'&&r.times&&r.roster){const T=Object.fromEntries(r.times.map(x=>[x.pid,x])),pn=app.querySelector('.panel'),nb=r.times.filter(x=>x.gain).length; /* à la réponse : vert = juste, rouge pastel = faux, gris = pas répondu */
   const h=`<div class="panel"><h2 style="text-align:center">${nb} bonne${nb>1?'s':''} réponse${nb>1?'s':''}</h2><div class="rost res">${r.roster.slice().sort((p,q)=>{const x=T[p.pid],y=T[q.pid],gx=x&&x.gain?0:1,gy=y&&y.gain?0:1;return gx-gy||(gx==0?(x.ms-y.ms):0)}).map(p=>{const x=T[p.pid];return `<div class="${x?(x.gain?'ok':'ko'):''}">${face(p.name,p.col)}<span>${esc(p.name)}</span>${x?(x.gain?`<small>+${fmt(x.gain)} · ${secs(x.ms)}</small>`:'<small>+0</small>'):''}</div>`}).join('')}</div></div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
  else if(TELE&&r.step=='res'&&r.times){
