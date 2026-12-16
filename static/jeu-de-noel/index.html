@@ -832,7 +832,7 @@ function teleSide(){
  teleFit();const sd=document.getElementById('tside');if(!sd)return;
  const L=sorted().slice(0,S.r?10:6);
  sd.innerHTML=`<h2>CLASSEMENT</h2>${L.map((p,k)=>`<div class="rank">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')}
- ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">${LINK.replace('https://','')}</p>`}`;
+ ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">Scannez pour jouer</p>`}`;
 }
 function teleLobby(){
  const on=S.players.filter(p=>p.on);
