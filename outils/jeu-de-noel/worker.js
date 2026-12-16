@@ -1330,10 +1330,12 @@ export class Soiree {
       // « Qui chante ? » deux fois sur trois, et une fois sur trois « En quelle année ? » (si l'année est sûre)
       const ok = MUSIC[r.list[r.i]], yr = MUSYEAR[r.list[r.i]]; g.musN = (g.musN || 0) + 1; r.kara = false;
       r.year = yr || null; r.mode = yr && g.musN % 3 == 0 ? "year" : "who";
+      if (r.oral) { const ms = ["who", "title", ...(yr ? ["year"] : [])]; r.mode = ms[Math.floor(Math.random() * ms.length)]; } // à main levée : au hasard le titre, l'année ou l'artiste (Paul, 16/12)
       if (r.mode == "year") {
         const ys = new Set([yr]); for (let n = 0; ys.size < 4 && n < 60; n++) { const c = yr + (Math.random() < 0.5 ? -1 : 1) * (3 + Math.floor(Math.random() * 10)); if (c <= 2025 && [...ys].every((x) => Math.abs(x - c) >= 3)) ys.add(c); }
         r.good = String(yr); r.choices = shuffle([...ys].map(String));
-      } else { const dec = DECOYS[ok[0]] || [[], []]; r.good = ok[1]; r.choices = shuffle([r.good, ...dec[0]]); }
+      } else if (r.mode == "title") { const dec = DECOYS[ok[0]] || [[], []]; r.good = ok[0]; r.choices = shuffle([r.good, ...dec[1]]); }
+      else { const dec = DECOYS[ok[0]] || [[], []]; r.good = ok[1]; r.choices = shuffle([r.good, ...dec[0]]); }
       r.step = "prep"; r.ends = Date.now() + PREP; this.arm(PREP); this.save(); this.push();
       const at = r.i;
       try {
@@ -1519,7 +1521,7 @@ export class Soiree {
       if (r.type == "quiz") { const q = QUIZ[r.list[r.i]]; o.q = q[0]; o.choices = q[1]; o.ok = r.step == "res" ? q[2] : null; if (r.step == "res") o.why = EXPL[q[0]] || null; }
       else {
         const t = MUSIC[r.list[r.i]]; o.kara = !!r.kara;
-        o.q = r.mode == "year" ? "En quelle année est sortie cette chanson ?" : "Qui chante ?"; o.choices = r.choices;
+        o.q = r.mode == "year" ? "En quelle année est sortie cette chanson ?" : r.mode == "title" ? "Quel est le titre de cette chanson ?" : "Qui chante ?"; o.choices = r.choices;
         if (r.step == "res") o.songTxt = t[0] + " · " + t[1] + (r.year ? " (" + r.year + ")" : "");
         o.ok = r.step == "res" ? r.choices.indexOf(r.good) : null;
         o.hasAudio = !!r.audio;
