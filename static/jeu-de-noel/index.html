@@ -108,6 +108,8 @@ form.g .b{width:auto;flex:none;padding:0 18px}
 body.one{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 body.one #app{flex:1 1 auto;min-height:0;overflow:hidden;width:100%;box-sizing:border-box}
 body.one #host{position:static;flex:none;padding-top:8px}
+/* animateur : les réponses possibles, à lire à voix haute (sans dire laquelle est la bonne) */
+.hch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.hch div{border-radius:12px;padding:7px 8px;font-weight:700;font-size:17px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 /* interrupteur gauche-droite : sur téléphone / à main levée */
 #host .sw2{grid-column:1/-1;display:flex;gap:4px;padding:4px;border-radius:16px;background:#ffffff1a;border:1.5px solid var(--line)}#host .sw2 button{flex:1;border:0;border-radius:12px;background:none;color:var(--soft);font:700 17px Fredoka,sans-serif;min-height:46px;cursor:pointer;opacity:.7}#host .sw2 button.on{opacity:1;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#host .sw2 .tel{background:var(--c);color:#08283a}#host .sw2 .oral{background:var(--v)}
 body.one #host .b{min-height:46px;font-size:16px;padding:6px 8px}body.one #host .hmain{min-height:56px;font-size:20px}
@@ -812,6 +814,7 @@ function hostBoard(r){
  const res=r.step=='res',B=r.board||[],n=B.filter(x=>x.a!=null).length,L=GNAME[r.sub||r.type]||'';
  app.innerHTML=`<div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span>${!res&&!S.oral&&r.left?ring():''}</div><div class="q" style="font-size:19px">${esc(r.q||'')}</div>
  ${r.hostAns||S.oralAns?`<p style="text-align:center;margin:4px 0;font-weight:700">Bonne réponse : <b style="color:var(--y)">${esc(r.hostAns||S.oralAns)}</b></p>`:''}
+ ${!res&&Array.isArray(r.choices)&&r.choices.length?`<div class="hch">${r.choices.map((c,i)=>`<div class="${BTN[i%4]}">${esc(Array.isArray(c)?c.join(' · '):String(c))}</div>`).join('')}</div>`:''}
  <p class="soft" style="margin:4px 0;display:block">${S.oral?'Main levée · ':`${n} sur ${B.length} ont répondu · `}touche une personne : +250</p>
  <div class="bd">${B.map(x=>`<button class="bdr ${res?(x.ok?'ok':x.a!=null?'ko':''):x.a!=null||S.oral?'in':''}" data-pts="${x.pid}">${face(x.name,x.col)}<div><b>${esc(x.name)}</b><br><span>${x.a!=null?esc(x.a)+(res&&x.ms!=null?' · '+secs(x.ms):''):S.oral?'':'…'}</span></div>${res&&x.ok?`<i>+${fmt(x.ok)}</i>`:x.hp?`<i>+${fmt(x.hp)}</i>`:''}</button>`).join('')}</div>
  ${S.canUndo?'<button class="b K" data-h="ptsUndo" style="min-height:40px;font-size:15px;margin-top:8px;width:100%">↩ Annuler le dernier appui</button>':''}`;
