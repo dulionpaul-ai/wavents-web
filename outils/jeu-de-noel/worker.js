@@ -720,14 +720,14 @@ function famItems0(births, perso, names, present) {
   for (const p of shuffle(P).slice(0, 4)) {
     if (P.some((o) => o != p && o.d == p.d && o.m == p.m)) continue;
     if (SANS_DATE.includes(p.d + "/" + p.m)) continue;
-    add("ne_le", { k: "fam", q: `Qui dans la famille est né ${le(p)} ?`, ...pick4(p.name, P.map((x) => x.name)) });
+    add("ne_le", { k: "fam", why: nd(p) + ".", q: `Qui dans la famille est né ${le(p)} ?`, ...pick4(p.name, P.map((x) => x.name)) });
   }
   // Date partagée : plusieurs réponses à cocher
   const grp = {}; P.forEach((p) => ((grp[p.d + "/" + p.m] = grp[p.d + "/" + p.m] || []).push(p)));
   for (const g of shuffle(Object.values(grp).filter((g) => g.length >= 2 && !SANS_DATE.includes(g[0].d + "/" + g[0].m)))) {
     const oth = shuffle(P.filter((o) => !g.includes(o)).map((x) => x.name)).slice(0, Math.max(2, 6 - g.length));
     const ch = shuffle([...g.map((x) => x.name), ...oth]);
-    add("multi", { k: "multi", q: `Qui dans la famille est né ${le(g[0])} ?`, choices: ch, oks: g.map((x) => ch.indexOf(x.name)).sort() });
+    add("multi", { k: "multi", why: g.map((x) => nd(x)).join(", ") + ".", q: `Qui dans la famille est né ${le(g[0])} ?`, choices: ch, oks: g.map((x) => ch.indexOf(x.name)).sort() });
   }
   // Signes
   for (const p of shuffle(P).slice(0, 2)) add("signe", { k: "fam", why: nd(p) + ", donc " + p.sg + ".", q: `De quel signe astrologique est ${p.name} ?`, ...pick4(p.sg, [...new Set(SIGNES.map((x) => x[0]))]) });
@@ -1518,7 +1518,7 @@ export class Soiree {
       }
     }
     if (r.type == "quiz" || r.type == "music") {
-      if (r.type == "quiz") { const q = QUIZ[r.list[r.i]]; o.q = q[0]; o.choices = q[1]; o.ok = r.step == "res" ? q[2] : null; if (r.step == "res") o.why = EXPL[q[0]] || null; }
+      if (r.type == "quiz") { const q = QUIZ[r.list[r.i]]; o.q = q[0]; o.choices = q[1]; o.ok = r.step == "res" ? q[2] : null; if (r.step == "res" || (s.anim && !s.tele)) o.why = EXPL[q[0]] || null; }
       else {
         const t = MUSIC[r.list[r.i]]; o.kara = !!r.kara;
         o.q = r.mode == "year" ? "En quelle année est sortie cette chanson ?" : r.mode == "title" ? "Quel est le titre de cette chanson ?" : "Qui chante ?"; o.choices = r.choices;
@@ -1536,7 +1536,7 @@ export class Soiree {
     if (r.type == "rafale") {
       const it = r.list[r.i]; o.kind = it.k; o.q = it.q; o.choices = it.choices || null; o.unit = it.unit || ""; if (it.vis) { o.vis = 1; o.img = it.img; if (r.step == "res") o.reveal = it.reveal; }
       if (it.qe) { o.qe = it.qe; o.img = it.qe == "photo" ? it.img : null; o.fx = it.fx; o.fy = it.fy; o.clues = it.clues || null; if (r.step == "res") { o.who = it.who; o.whoImg = it.qe == "photo" ? it.img : it.pimg || null; o.date = it.date || null; } }
-      if (r.step == "res") o.why = it.why || EXPL[it.q] || null;
+      if (r.step == "res" || (s.anim && !s.tele)) o.why = it.why || EXPL[it.q] || null; // l'animateur a les détails dès la question
       o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : it.k == "multi" ? a.mm : it.k == "txt" ? a.s : it.k == "tete" ? a.t3 : a.c) : null;
       if (it.k == "tete") { o.ims = it.ims; o.fw = it.fw; o.groups = it.groups; if (r.step == "res") o.names = it.names; }
       if (r.step == "res") {

@@ -472,6 +472,7 @@ const pn=app.querySelector('.panel');const h=`<div class="panel"><h2 style="text
    const html=`<div class="ti" style="text-align:center;font-size:24px;color:var(--y)">${msg}</div><div class="tres">${box('A',T.a,R.a)}${box('B',T.b,R.b)}</div>${mine||''}`,pn=app.querySelector('.panel');if(pn)pn.insertAdjacentHTML('beforebegin',html);else app.insertAdjacentHTML('beforeend',html)}
   app.insertAdjacentHTML('afterbegin',r.finale?`<div class="tban ${m||''}">FINALE · question ${r.n}/3<small>${m=='A'?'Équipe rose (le haut)'+(r.malus?' · avec malus !':''):m=='B'?'Équipe bleue (le bas) · sans malus':''}</small></div>`:`<div class="tban ${m||''}">JEU EN ÉQUIPE<small>Tous les scores comptent !${nm?' Tu joues pour : '+esc(nm):''}</small></div>`)}
  if(r.malus&&r.step=='q')malStart(r);
+ app.querySelectorAll(':scope>.oban').forEach(x=>x.remove()); /* jamais deux bandeaux */
  if(S.oral&&(r.step=='q'||r.step=='prep'))app.insertAdjacentHTML('afterbegin','<div class="oban">🙋 À MAIN LEVÉE : criez la réponse !</div>');
  { const gk=r.type=='pause'?r.next:(r.sub||r.type); if((r.step=='intro'||r.type=='pause')&&ORALG.includes(gk)&&S.oralOn!=null) app.insertAdjacentHTML(S.anim&&!TELE?'afterbegin':'beforeend',S.oralOn?'<div class="mband oral">🙋 À MAIN LEVÉE<small>On crie la réponse, pas besoin du téléphone</small></div>':'<div class="mband tel">📱 SUR TÉLÉPHONE<small>Chacun répond sur son téléphone</small></div>') } // bandeau : comment on répond à cette manche (joueurs, télé, animateur)
  if(r.x2&&r.type!='pause')app.insertAdjacentHTML('afterbegin',`<div class="x2"${r.step=='intro'?' style="font-size:26px;padding:10px"':''}>${r.step=='intro'?'DERNIÈRE MANCHE : POINTS DOUBLÉS !':'×2 POINTS DOUBLÉS'}</div>`);
@@ -870,7 +871,7 @@ function podium(){
 function hostBoard(r){
  const res=r.step=='res',B=r.board||[],n=B.filter(x=>x.a!=null).length,L=GNAME[r.sub||r.type]||'';
  app.innerHTML=`<div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span>${!res&&!S.oral&&r.left?ring():''}</div><div class="q" style="font-size:19px">${esc(r.q||'')}</div>
- ${r.hostAns||S.oralAns?`<p style="text-align:center;margin:4px 0;font-weight:700">Bonne réponse : <b style="color:var(--y)">${esc(r.hostAns||S.oralAns)}</b></p>`:''}
+ ${r.hostAns||S.oralAns?`<p style="text-align:center;margin:4px 0;font-weight:700">Bonne réponse : <b style="color:var(--y)">${esc(r.hostAns||S.oralAns)}</b></p>`:''}${r.why?`<p class="why" style="margin:2px 0 6px">💡 ${esc(r.why)}</p>`:''}
  ${!res&&Array.isArray(r.choices)&&r.choices.length?`<div class="hch">${r.choices.map((c,i)=>`<div class="${BTN[i%4]}">${esc(Array.isArray(c)?c.join(' · '):String(c))}</div>`).join('')}</div>`:''}
  ${res&&r.team&&r.teamRes?(()=>{const T=r.team,R=r.teamRes,w=R.win,box=(k,lab,v)=>`<div class="tm ${w.includes(k)?k:'lose'}"><b>${esc(lab)}</b><br><span style="font-family:'Lilita One';font-size:22px">${fmt(v)}</span><br><small>de moyenne</small></div>`;return `<div class="ti" style="text-align:center;font-size:24px;color:var(--y);margin-top:4px">${w=='AB'?'Égalité !':esc(w=='A'?T.a:T.b)+' gagne !'}</div><div class="tres">${box('A',T.a,R.a)}${box('B',T.b,R.b)}</div>`})():''}
  <p class="soft" style="margin:4px 0;display:block">${S.oral?'Main levée · ':`${n} sur ${B.length} ont répondu · `}touche une personne : +250</p>
@@ -958,7 +959,7 @@ function renderHost(){
   hostIn.classList.remove('idle');hostIn.innerHTML=(r.step=='prep'&&r.audio?'':`<button class="b Y wide hmain" data-h="next">${lab}</button>`) /* blind test : on lance avec « LANCER L'EXTRAIT », pas de bouton « passer sans le son » */
    +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
    +(pre&&ORALG.includes(gk)?`<div class="sw2" role="radiogroup" aria-label="Comment on répond"><button class="${S.oralOn?'':'on tel'}" ${S.oralOn?'data-h="oral"':''} role="radio" aria-checked="${!S.oralOn}">📱 Sur téléphone</button><button class="${S.oralOn?'on oral':''}" ${S.oralOn?'':'data-h="oral"'} role="radio" aria-checked="${!!S.oralOn}">🙋 À main levée</button></div>`:'')
-   +(S.oral&&S.hideCh&&r.step=='q'?'<button class="b C wide" data-h="showch">👀 Personne ne trouve ? Afficher les choix</button>':'')
+   +(S.oral&&S.hideCh&&r.step=='q'&&Array.isArray(r.choices)&&r.choices.length?'<button class="b C wide" data-h="showch">👀 Personne ne trouve ? Afficher les choix</button>':'')
    +(S.oral&&S.oralAns&&!(r.board&&r.type!='draw')?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
    +(r.board&&r.type!='draw'?(r.team?`<div class="pg"><button class="tA" data-ptsteam="A">${esc(r.team.a)} +250</button><button class="tB" data-ptsteam="B">${esc(r.team.b)} +250</button></div>`:''):ptsGrid())
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
