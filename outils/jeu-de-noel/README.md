@@ -103,8 +103,8 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
 
 ## Jeux
 
-- Tir à la corde (`corde`, lancé par l'animateur seulement) : équipes de `makeTeams`, étapes intro → duel (animation) → go (3, 2, 1) → q (15 s de clics) → stop → res ; +500 par joueur gagnant, +150 au « Bras d'or ». Le serveur envoie `{t:"rope"}` toutes les 200 ms. Mécanique réutilisable pour d'autres jeux de clics en équipe.
-- Petit bac éclair (`bac`, lancé par l'animateur seulement) : 3 tours, chacun une catégorie (listes `BAC` : Noël, animal, fruit ou légume, pays, métier, ça se mange, prénom, marque) et une lettre bien fournie. 40 s par tour. Mode téléphone : chaque équipe tape des mots, ceux de la liste sont validés seuls (une faute tolérée dès 5 lettres, pluriel et article ignorés), les autres passent en orange chez l'animateur qui coche ✓ ou ✗ ; score ramené à la taille des équipes. Mode main levée (choisi à l'intro) : l'animateur fait +1 / −1. +500 par joueur gagnant, +100 au meilleur écrivain.
+- Tir à la corde (`corde`, aussi dans la partie mixte depuis le 16/12) : équipes de `makeTeams`, étapes intro → duel (animation) → go (3, 2, 1) → q (15 s de clics) → stop → res ; +500 par joueur gagnant, +150 au « Bras d'or ». Le serveur envoie `{t:"rope"}` toutes les 200 ms. Mécanique réutilisable pour d'autres jeux de clics en équipe.
+- Petit bac éclair (`bac`, aussi dans la partie mixte, 3 tours) : 3 tours, chacun une catégorie (listes `BAC` : Noël, animal, fruit ou légume, pays, métier, ça se mange, prénom, marque) et une lettre bien fournie. 40 s par tour. Mode téléphone : chaque équipe tape des mots, ceux de la liste sont validés seuls (une faute tolérée dès 5 lettres, pluriel et article ignorés), les autres passent en orange chez l'animateur qui coche ✓ ou ✗ ; score ramené à la taille des équipes. Mode main levée (choisi à l'intro) : l'animateur fait +1 / −1. +500 par joueur gagnant, +100 au meilleur écrivain.
 - Réactions émojis : barre de 6 émojis sur les téléphones hors questions, envol sur la télé (30 à l'écran au plus).
 
 Qui de nous (+ questions perso de Paul), Quiz (1 réponse absurde sur 3),

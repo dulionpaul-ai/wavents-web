@@ -891,7 +891,7 @@ const CORDE = { duel: 9500, go: 3600, q: 15000, stop: 1500, pts: 500, best: 150 
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
-const MIXN = { tetes: 3, enigme: 3, quiest: 3, visages: 4, quiz: 5, music: 3, draw: 2, rafale: 4, reflexe: 3, famille: 3, who: 2 };
+const MIXN = { bac: 3, corde: 1, tetes: 3, enigme: 3, quiest: 3, visages: 4, quiz: 5, music: 3, draw: 2, rafale: 4, reflexe: 3, famille: 3, who: 2 };
 const GAMES = ["quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 80; // couleur (0-7) + 8 × figurine (0-9)
@@ -1228,17 +1228,17 @@ export class Soiree {
   // Partie mixte en boucle : quand la liste est finie, on en tire une nouvelle, sans les jeux dont on a fait le tour
   refill() {
     const g = this.g; if (!g.mixLoop || (g.playlist || []).length) return;
-    const all = ["quiz", "music", "draw", "rafale", "reflexe", "enigme", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 6 ? ["tetes"] : []), ...((g.bonus || []).some((x) => !(x.o || []).length) ? ["who"] : [])];
+    const all = ["quiz", "music", "draw", "rafale", "reflexe", "enigme", "corde", "bac", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 6 ? ["tetes"] : []), ...((g.bonus || []).some((x) => !(x.o || []).length) ? ["who"] : [])];
     const ok = all.filter((t) => !(g.mixDone || []).includes(t));
-    // réflexe et rafale sont inépuisables : quand tous les autres jeux sont épuisés, c'est la fin
-    if (!ok.some((t) => t != "reflexe" && t != "rafale")) { g.mixLoop = false; g.playlist = []; return; }
+    // réflexe, rafale, corde et petit bac sont inépuisables : quand tous les autres jeux sont épuisés, c'est la fin
+    if (!ok.some((t) => !["reflexe", "rafale", "corde", "bac"].includes(t))) { g.mixLoop = false; g.playlist = []; return; }
     let l = shuffle(ok); if (l.length > 1 && l[0] == g.mixLast) l.push(l.shift());
     g.playlist = l;
   }
   // Un tour = chaque jeu disponible une fois, au hasard, puis la grande finale
   tourList() {
     const g = this.g;
-    const all = ["quiz", "music", "draw", "rafale", "reflexe", "enigme", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 6 ? ["tetes"] : []), ...((g.bonus || []).some((x) => !(x.o || []).length) ? ["who"] : [])];
+    const all = ["quiz", "music", "draw", "rafale", "reflexe", "enigme", "corde", "bac", ...(Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length ? ["famille"] : []), ...(((g.faces || {}).morphs || []).length >= 4 ? ["visages"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 4 ? ["quiest"] : []), ...(Object.keys((g.faces || {}).photos || {}).length >= 6 ? ["tetes"] : []), ...((g.bonus || []).some((x) => !(x.o || []).length) ? ["who"] : [])];
     let l = shuffle(all); if (l.length > 1 && l[0] == g.mixLast) l.push(l.shift());
     return [...l, "finale"];
   }
