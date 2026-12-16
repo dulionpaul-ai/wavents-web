@@ -1190,6 +1190,9 @@ export class Soiree {
     if (m.t == "tour" && r && r.step == "fbilan") { this.clear(); g.mixLoop = false; g.playlist = this.tourList(); return this.nextInPlaylist(); } // nouveau tour après la finale
     if (m.t == "absents" && Array.isArray(m.list)) { g.absents = m.list.map((x) => String(x).trim().slice(0, 30)).filter(Boolean); this.save(); return this.push(); }
     if (m.t == "teaminfo") { g.couples = (m.couples || []).filter((c) => Array.isArray(c) && c.length == 2).map((c) => c.map((x) => String(x).slice(0, 30))); g.filles = (m.filles || []).map((x) => String(x).slice(0, 30)); g.garcons = (m.garcons || []).map((x) => String(x).slice(0, 30)); this.save(); return this.push(); }
+    if ((m.t == "skipq" || m.t == "teamq") && r && (r.type == "bac" || r.type == "corde")) return; /* pas de sens pour ces jeux */
+    if (m.t == "endround" && s.anim && r && r.type == "bac" && (r.step == "res" || r.step == "q")) { this.clear(); return this.bacEnd(); }
+    if (m.t == "endround" && s.anim && r && r.type == "corde" && r.step == "res") return this.cordeStep();
     if (m.t == "skipq" && r && (r.step == "q" || r.step == "prep")) { // sauter la question en cours : personne ne marque, on passe à la suivante
       this.clear(); r.i++; r.teamShown = false; r.step = "intro2"; return this.beginItem();
     }
