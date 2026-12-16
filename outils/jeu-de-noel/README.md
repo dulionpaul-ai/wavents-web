@@ -37,11 +37,48 @@ sitemap.
 
 ## Déployer le serveur
 
-PUT `https://api.cloudflare.com/client/v4/accounts/<id>/workers/scripts/jeu-de-noel`
-en multipart : metadata
-`{"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"SOIREE","class_name":"Soiree"}],"keep_bindings":["secret_text"]}`
-+ le fichier `worker.js` (type `application/javascript+module`). Ne pas
-rejouer la migration `v1`. Toujours vérifier `node --check worker.js` avant.
+Identifiant du compte : `curl -s https://api.cloudflare.com/client/v4/accounts`
+(dans une session Claude avec le connecteur Cloudflare, l'authentification est
+ajoutée par le proxy ; sinon, jeton API avec « Workers Scripts : Edit »).
+
+```sh
+cd outils/jeu-de-noel && node --check worker.js && A=<id du compte> && \
+curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/jeu-de-noel" \
+ -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"SOIREE","class_name":"Soiree"}],"keep_bindings":["secret_text"]};type=application/json' \
+ -F "worker.js=@worker.js;type=application/javascript+module" | grep -o '"success":[a-z]*'
+```
+
+- `keep_bindings: secret_text` garde le secret `HOST_KEY` (clé animateur)
+  déjà enregistré sur le Worker : il n'est jamais renvoyé.
+- La migration `v1` (création de la classe `Soiree` en SQLite) est déjà
+  appliquée : ne pas l'ajouter. Seule une nouvelle classe demanderait une
+  migration `v2`.
+- Vérifier : `node faux-joueurs.mjs --etat maquette` affiche le nombre de
+  joueurs et de prénoms de la salle. Les salles ouvertes gardent l'ancien
+  code tant qu'un appareil y est connecté : faire recharger.
+- Page : copier dans `static/jeu-de-noel/index.html`, commit, push sur `main`.
+
+## Tester
+
+- Salles `maquette` ou `essai` (jamais `famille`).
+- `node faux-joueurs.mjs maquette 60` : 10 faux joueurs (Node 22) qui
+  répondent seuls pendant 60 min ; ouvrir à côté la démo
+  `?salle=maquette&demo=1` et l'animateur sur un téléphone.
+- Pas de wrangler : tout passe par l'API Cloudflare.
+
+## Comment c'est fait (repères)
+
+- Messages client → serveur (`{t:...}`) : `hello` (joueur, `tele:1` pour la
+  télé, `key` pour l'animateur), `ans` (réponse : `c`, `m`, `v`, `s`, `t3`),
+  `vote`, `tap`, `guess`, `ink` ; animateur : `start` (`game`), `next`,
+  `stop`, `skip`, `oral`, `showch`, `pts` / `ptsUndo` (+250), `guests`,
+  `births`, `bonus`, `zero`, `wipe`.
+- Le serveur renvoie à chaque changement `{t:"state"}` calculé pour chaque
+  appareil (`view()` dans `worker.js`) ; la page redessine (`render()`).
+- Prénoms, anniversaires, questions perso : modifiables dans « Réglages de
+  l'animateur » (accueil de l'animateur). Photos et mélanges : envoyés par
+  PUT `/img?salle=…` avec la clé (outil privé de Paul, hors dépôt) ; les
+  largeurs de visage pour Têtes à trois par PUT `/img?salle=…&fw=1`.
 
 ## Jeux
 
@@ -74,7 +111,7 @@ de 3 personnes), partie mixte puis grande finale (haut contre bas).
 - Questions drôles : style aimé = célébrité hors contexte, jeu de mots sur
   la vraie réponse, nombre énorme ; pas de réponse juste fausse ni de phrase.
 
-## Pistes en attente (proposées à Paul)
+## Pistes en attente (proposées à Paul), dans l'ordre
 
 - Quiz : afficher sur la télé combien ont choisi chaque réponse ; bouton
   pour sauter une question.
