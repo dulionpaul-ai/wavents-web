@@ -93,7 +93,7 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
   télé, `key` pour l'animateur), `ans` (réponse : `c`, `m`, `v`, `s`, `t3`),
   `vote`, `tap`, `guess`, `ink` ; animateur : `start` (`game`), `next`,
   `stop`, `skip`, `skipq`, `oral`, `showch`, `pts` / `ptsUndo` (+250), `guests`,
-  `births`, `bonus`, `rename` (`from`, `to` : renomme une personne partout) ; joueurs : `emo` (réaction émoji, relayée à la télé), `pull` (`c` : cumul des clics du tir à la corde), `zero`, `wipe`.
+  `births`, `bonus`, `rename` (`from`, `to` : renomme une personne partout) ; joueurs : `emo` (réaction émoji, relayée à la télé), `pull` (`c` : cumul des clics du tir à la corde), `word` (`txt` : mot du petit bac, réponse `wordr` avec `st` ok / ? / lettre / double) ; animateur pour le bac : `bacv` (`id`, `ok` : valide ou refuse un mot), `bacpt` (`side`, `d` ±1 : point en mode main levée) ; `zero`, `wipe`.
 - Le serveur renvoie à chaque changement `{t:"state"}` calculé pour chaque
   appareil (`view()` dans `worker.js`) ; la page redessine (`render()`).
 - Prénoms, anniversaires, questions perso : modifiables dans « Réglages de
@@ -104,6 +104,7 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
 ## Jeux
 
 - Tir à la corde (`corde`, lancé par l'animateur seulement) : équipes de `makeTeams`, étapes intro → duel (animation) → go (3, 2, 1) → q (15 s de clics) → stop → res ; +500 par joueur gagnant, +150 au « Bras d'or ». Le serveur envoie `{t:"rope"}` toutes les 200 ms. Mécanique réutilisable pour d'autres jeux de clics en équipe.
+- Petit bac éclair (`bac`, lancé par l'animateur seulement) : 3 tours, chacun une catégorie (listes `BAC` : Noël, animal, fruit ou légume, pays, métier, ça se mange, prénom, marque) et une lettre bien fournie. 40 s par tour. Mode téléphone : chaque équipe tape des mots, ceux de la liste sont validés seuls (une faute tolérée dès 5 lettres, pluriel et article ignorés), les autres passent en orange chez l'animateur qui coche ✓ ou ✗ ; score ramené à la taille des équipes. Mode main levée (choisi à l'intro) : l'animateur fait +1 / −1. +500 par joueur gagnant, +100 au meilleur écrivain.
 - Réactions émojis : barre de 6 émojis sur les téléphones hors questions, envol sur la télé (30 à l'écran au plus).
 
 Qui de nous (+ questions perso de Paul), Quiz (1 réponse absurde sur 3),
