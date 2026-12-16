@@ -206,8 +206,10 @@ body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70
 #emobar button:active{transform:scale(1.35);background:rgba(255,255,255,.14)}
 body.emob #app{padding-bottom:72px}body.emob #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
 .epop{position:fixed;font-size:32px;pointer-events:none;z-index:26;animation:epop .9s ease-out forwards}@keyframes epop{to{transform:translateY(-110px) scale(1.4);opacity:0}}
-.efly{position:fixed;bottom:-14vh;z-index:40;pointer-events:none;text-align:center;animation:efly 3.2s ease-out forwards}.efly b{display:block;font-size:10vh;line-height:1.1}.efly i{display:inline-block;font-style:normal;font-size:2.3vh;font-weight:700;color:#fff;background:rgba(0,0,0,.5);border-radius:1vh;padding:.2vh 1vh;white-space:nowrap}
-@keyframes efly{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:1;transform:translateY(-16vh) scale(1.1)}75%{opacity:1}100%{transform:translateY(-64vh) translateX(var(--dx)) scale(1);opacity:0}}
+.efly{position:fixed;bottom:-9vh;z-index:40;pointer-events:none;text-align:center;animation:eup 4.2s linear forwards}.efly .sw{animation:esway var(--p) ease-in-out infinite alternate;animation-delay:var(--d)}.efly b{display:block;font-size:6vh;line-height:1.1;animation:ein .45s ease-out}.efly i{display:inline-block;font-style:normal;font-size:1.6vh;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border-radius:.8vh;padding:.1vh .8vh;white-space:nowrap}
+@keyframes eup{0%{transform:translateY(0);opacity:0}8%{opacity:1}72%{opacity:1}100%{transform:translateY(-72vh);opacity:0}}
+@keyframes esway{from{transform:translateX(calc(var(--a) * -1)) rotate(-14deg)}to{transform:translateX(var(--a)) rotate(14deg)}}
+@keyframes ein{from{transform:scale(.3)}70%{transform:scale(1.15)}to{transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -316,7 +318,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()}
 const REACTS=['😂','😱','👏','🔥','💩','🎅'];
 const emobar=document.createElement('div');emobar.id='emobar';emobar.hidden=true;emobar.innerHTML=REACTS.map(e=>`<button type="button" data-emo="${e}" aria-label="Réaction ${e}">${e}</button>`).join('');document.body.appendChild(emobar);
 emobar.addEventListener('click',ev=>{const b=ev.target.closest('[data-emo]');if(!b)return;send({t:'emo',e:b.dataset.emo});const q=b.getBoundingClientRect(),d=document.createElement('div');d.className='epop';d.textContent=b.dataset.emo;d.style.left=(q.left+q.width/2-16)+'px';d.style.top=(q.top-12)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),900)});
-function emoFly(m){if(!TELE)return;const L=document.querySelectorAll('.efly');if(L.length>=30)L[0].remove();const d=document.createElement('div');d.className='efly';d.style.left=(3+Math.random()*58)+'vw';d.style.setProperty('--dx',(Math.random()*8-4)+'vw');d.innerHTML=`<b>${m.e}</b><i>${esc(m.n)}</i>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
+function emoFly(m){if(!TELE)return;const L=document.querySelectorAll('.efly');if(L.length>=30)L[0].remove();const d=document.createElement('div');d.className='efly';d.style.left=(3+Math.random()*58)+'vw';d.style.setProperty('--a',(1.2+Math.random()*1.6)+'vw');d.style.setProperty('--p',(0.9+Math.random()*0.6)+'s');d.style.setProperty('--d',(-Math.random())+'s');d.innerHTML=`<div class="sw"><b>${m.e}</b><i>${esc(m.n)}</i></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),4300)}
 function on(m){
  if(m.t=='state'){
   if(m.me){pid=m.me;ls.set('jdn-pid',pid);pendingName=null;chosen=null}
