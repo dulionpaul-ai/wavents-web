@@ -381,9 +381,18 @@ function guestList(){
  gl.innerHTML=`<p class="soft" style="margin-top:0">Touche ton prénom :</p><div class="g2">${G.map(g=>`<button type="button" class="b ${g.taken?'K':'Y'}" data-pick="${esc(g.n)}" ${g.taken?'disabled style="opacity:.35"':''}>${esc(g.n)}</button>`).join('')}</div>
  <button type="button" class="b K" data-notinlist style="margin-top:12px">Je ne suis pas dans la liste</button>`;
 }
+let startPick=true;
+function startView(){ // premier écran de l'animateur : deux choix, rien d'autre
+ const n=S.players.length,top=sorted().slice(0,3).filter(p=>p.score);
+ app.innerHTML=`<h1>LE JEU<br>DE NOËL</h1><p class="soft">Salut l'animateur !</p>
+ <div style="display:grid;gap:16px;margin-top:30px">
+ <button class="b Y" data-h="newgame" style="min-height:90px;font-size:28px">🆕 Nouvelle partie</button>
+ <button class="b K" data-h="resume" style="min-height:90px;font-size:22px">▶ Reprendre la partie précédente<br><small style="font-family:Fredoka;font-size:15px;opacity:.85">${n?`${n} joueur${n>1?'s':''}${top.length?' · '+top.map(p=>esc(p.name)+' '+fmt(p.score)).join(', '):''}`:'aucun joueur'}${S.podium?' · podium affiché':''}</small></button></div>`;
+}
 function render(prev){
  const me=meP();
  if(TELE)teleSide();
+ if(S.anim&&!TELE&&startPick){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';stopAudio();return startView()} // à l'ouverture : nouvelle partie ou reprendre
  if(!me&&!TELE&&!S.anim){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}if(r._e==null)r._e=Date.now()+r.left;endAt=r._e}else render.k=null;
@@ -902,7 +911,6 @@ function renderHost(){
   ${S.famOk?'<button class="b Y" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille</button>':''}
   ${S.visN?'<button class="b G" data-h="start" data-g="visages">Visages</button>':''}${S.qeN?'<button class="b P" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V" data-h="start" data-g="enigme">Énigmes</button>${S.qeN>=6?'<button class="b O" data-h="start" data-g="tetes">Têtes à 3</button>':''}
   <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>${PTSO?'':'<button data-h="ptso">➕ Points</button>'}<button data-h="adm">⚙ Réglages</button></div>
-  <button class="b R wide" data-h="newgame" style="min-height:42px;font-size:17px">🆕 Nouvelle partie</button>
 `;
  }
  requestAnimationFrame(()=>{if(drawEl.hidden){document.body.style.paddingBottom='';fitOne()}else{oneOff();document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()}});
@@ -953,7 +961,8 @@ document.addEventListener('click',e=>{
  else if(h=='saveb'){send({t:'births',txt:document.getElementById('btxt').value});b.textContent='Anniversaires enregistrés !'}
  else if(h=='saveg'){send({t:'guests',list:document.getElementById('gtxt').value.split('\n'),kids:[]});b.textContent='Liste enregistrée !'}
  else if(h=='wipe'){if(confirm('Effacer tous les joueurs et les scores ?'))send({t:'wipe'})}
- else if(h=='newgame'){if(confirm('Nouvelle partie ? Tous les joueurs et tous les scores seront effacés (la liste des prénoms et les photos restent).'))send({t:'wipe'})}
+ else if(h=='newgame'){if(confirm('Nouvelle partie ? Tous les joueurs et tous les scores seront effacés (la liste des prénoms et les photos restent).')){startPick=false;send({t:'wipe'})}}
+ else if(h=='resume'){startPick=false;render(S)}
  else if(h=='zero'){if(confirm('Remettre tous les scores à zéro ?'))send({t:'zero'})}
  else send({t:h});
 });
