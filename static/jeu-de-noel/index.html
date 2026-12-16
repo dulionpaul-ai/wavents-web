@@ -298,7 +298,7 @@ function hello(){send(TELE?{t:'hello',tele:1}:KEY?{t:'hello',key:KEY}:{t:'hello'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
 function on(m){
  if(m.t=='state'){
-  if(m.me){pid=m.me;ls.set('jdn-pid',pid);pendingName=null}
+  if(m.me){pid=m.me;ls.set('jdn-pid',pid);pendingName=null;chosen=null}
   else if(pid&&!pendingName){pid=null;ls.set('jdn-pid',null)}
   if(m.now){OFFS.push(m.now-Date.now());if(OFFS.length>30)OFFS.shift();OFF=Math.max(...OFFS)}
   const prev=S;S=m;render(prev);showToast();
@@ -362,14 +362,21 @@ function figPicker(attr){
  return `<div class="figs">${FIGS.map((x,i)=>`<button type="button" ${attr}="${i*8+c}" class="${i==f?'on':''}" aria-label="${x[0]}"><svg viewBox="0 0 48 48">${AV2(x[1],COLS[c])}</svg></button>`).join('')}</div>
  <div class="cols">${COLS.map((x,i)=>`<button type="button" ${attr}="${f*8+i}" style="background:${x}" class="${i==c?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div>`;
 }
+let chosen=null; // 1re page : le prénom ; 2e page : la figurine
 function joinView(){
  app.innerHTML=`<h1 style="margin-top:4vh">LE JEU<br>DE NOËL</h1>
- <div id="jav" style="margin:18px auto 0;width:110px">${av(myCol)}</div>
- <p class="soft">Choisis ta figurine et sa couleur</p><div id="fp">${figPicker('data-col')}</div>
+ <p class="soft" style="font-size:20px;font-weight:700;color:#fff">Qui es-tu ?</p>
  <div id="gl"></div>
  <form id="join" class="g1" hidden><input id="name" maxlength="16" autocomplete="given-name" placeholder="Ton prénom…" aria-label="Ton prénom" required><button class="b Y">JOUER</button></form>`;
  guestList();
- document.getElementById('join').onsubmit=e=>{e.preventDefault();const v=document.getElementById('name').value.trim();if(!v)return;unlock();pendingName=v;ls.set('jdn-col',myCol);hello();e.target.querySelector('button').disabled=true};
+ document.getElementById('join').onsubmit=e=>{e.preventDefault();const v=document.getElementById('name').value.trim();if(!v)return;unlock();chosen=v;figView()};
+}
+function figView(){
+ app.innerHTML=`<div id="figv"><h1 style="margin-top:3vh;font-size:30px">Salut ${esc(chosen)} !</h1>
+ <div id="jav" style="margin:10px auto 0;width:110px">${av(myCol)}</div>
+ <p class="soft">Choisis ta figurine et sa couleur</p><div id="fp">${figPicker('data-col')}</div>
+ <button type="button" class="b Y" data-go style="margin-top:16px;min-height:64px;font-size:24px">C'EST PARTI !</button>
+ <button type="button" class="b K" data-notme style="margin-top:10px;min-height:44px;font-size:16px">← Ce n'est pas moi</button></div>`;
 }
 
 function guestList(){
@@ -403,7 +410,7 @@ function render(prev){
  const me=meP();
  if(TELE)teleSide();
  if(S.anim&&!TELE&&startPick){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';stopAudio();return startPick=='links'?linksView():startView()} // à l'ouverture : nouvelle partie ou reprendre
- if(!me&&!TELE&&!S.anim){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
+ if(!me&&!TELE&&!S.anim){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(chosen){if(!document.getElementById('figv'))figView();return}if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}if(r._e==null)r._e=Date.now()+r.left;endAt=r._e}else render.k=null;
  syncAudio();
@@ -938,7 +945,9 @@ document.addEventListener('click',e=>{
  if(pp){e.preventDefault();sfx.pop();buzz(20);const id=pp.dataset.pid||pp.dataset.pts;send({t:'pts',pid:id});pp.classList.remove('hit');pp.offsetWidth;pp.classList.add('hit');pBadge(pp,id);return}
  if(e.target.closest('[data-ptsc]')){e.preventDefault();PTSO=false;ls.set('jdn-pts','0');renderHost();return}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pick){unlock();pendingName=b.dataset.pick;ls.set('jdn-col',myCol);hello();for(const x of document.querySelectorAll('[data-pick]'))x.disabled=true;return}
+ if(b.dataset.pick){unlock();chosen=b.dataset.pick;figView();scrollTo(0,0);return}
+ if(b.hasAttribute('data-go')){unlock();pendingName=chosen;ls.set('jdn-col',myCol);hello();b.disabled=true;return}
+ if(b.hasAttribute('data-notme')){chosen=null;pendingName=null;joinView();scrollTo(0,0);return}
  if(b.hasAttribute('data-notinlist')){guestList.typing=true;guestList();document.getElementById('name').focus();return}
  if(b.hasAttribute('data-backlist')){guestList.typing=false;guestList();return}
  if(b.dataset.col!=null){myCol=+b.dataset.col;ls.set('jdn-col',myCol);document.getElementById('jav').innerHTML=av(myCol);const fp=document.getElementById('fp');if(fp)fp.innerHTML=figPicker('data-col');return}
