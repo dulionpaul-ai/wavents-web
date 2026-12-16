@@ -870,6 +870,7 @@ const REACTS = ["😂", "😱", "👏", "🔥", "💩", "🎅"];
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
 const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 19000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
+const CORDE = { duel: 9500, go: 3600, q: 15000, stop: 1500, pts: 500, best: 150 }; /* tir à la corde : durées (ms) et points */
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
@@ -1058,6 +1059,7 @@ export class Soiree {
     }
     const p = s.pid && g.players[s.pid]; if (!p && !s.anim) return;
     if (m.t == "emo") { if (p && REACTS.includes(m.e)) for (const x of this.socks.values()) if (x.tele) this.send(x, { t: "emo", e: m.e, n: p.name }); return; } /* réactions : relayées à la télé, rien n'est gardé */
+    if (m.t == "pull") { const r = g.round; if (p && r && r.type == "corde" && (r.step == "q" || r.step == "stop") && r.start) { const lim = ((Math.min(Date.now(), r.start + CORDE.q) - r.start) / 1000) * 22 + 10; r.taps[s.pid] = Math.max(r.taps[s.pid] || 0, Math.min(Math.floor(+m.c || 0), lim)); } return; } /* clics du tir à la corde (cumul), limités à 22 par seconde */
     const r = g.round;
     if (!p && ["col", "vote", "ans", "tap", "guess", "ink", "clear"].includes(m.t)) return; // l'animateur ne joue pas
     if (m.t == "col") { p.col = Math.abs(parseInt(m.col)) % COLORS || 0; this.save(); return this.push(); }
@@ -1125,6 +1127,7 @@ export class Soiree {
     if (m.t == "start" && m.game == "quiest") return this.startRound("quiest");
     if (m.t == "start" && m.game == "tetes") return this.startRound("tetes");
     if (m.t == "start" && m.game == "enigme") return this.startRound("enigme");
+    if (m.t == "start" && m.game == "corde" && s.anim) return this.startRound("corde");
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
       if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "who" || (g.bonus || []).length) && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
@@ -1218,6 +1221,11 @@ export class Soiree {
     if (type == "finale") { // haut du classement contre bas, 3 questions de quiz avec malus pour le haut
       const list = this.pickMix("quiz", 3, QUIZ, (q) => q[3]);
       g.round = { type: "quiz", finale: true, list, i: 0, step: "fintro", ends: 0, fsum: {} };
+      this.save(); return this.push();
+    }
+    if (type == "corde") { /* tir à la corde en équipes */
+      if (this.online().size < 2) return; const team = this.makeTeams(); if (!team || !team.A.length || !team.B.length) return;
+      g.round = { type: "corde", list: [1], i: 0, step: "intro", ends: 0, team, taps: {} }; g.last = "corde";
       this.save(); return this.push();
     }
     if (type == "quiest") {
@@ -1379,6 +1387,7 @@ export class Soiree {
     const g = this.g, r = g.round; if (!r) return;
     this.clear();
     if (r.type == "pause") return this.nextInPlaylist();
+    if (r.type == "corde") return this.cordeStep();
     if (r.step == "intro" || r.step == "team") return this.beginItem();
     if (r.step == "fintro") { r.team = this.finaleTeams(); r.step = "fteams"; this.save(); return this.push(); }
     if (r.step == "fteams") return this.beginItem();
@@ -1493,8 +1502,34 @@ export class Soiree {
     return out.sort((a, b) => a.name.localeCompare(b.name, "fr"));
   }
   animPids() { const a = new Set(); for (const s of this.socks.values()) if (s.anim && s.pid) a.add(s.pid); return a; }
+  cordeStep() {
+    const g = this.g, r = g.round, now = Date.now();
+    if (r.step == "intro") { r.step = "duel"; r.ends = now + CORDE.duel; this.arm(CORDE.duel); }
+    else if (r.step == "duel") { r.step = "go"; r.ends = now + CORDE.go; this.arm(CORDE.go); }
+    else if (r.step == "go") { r.step = "q"; r.taps = {}; r.start = now; r.ends = now + CORDE.q; this.arm(CORDE.q); this.ropeIv = setInterval(() => this.rope(), 200); }
+    else if (r.step == "q") { r.step = "stop"; r.ends = now + CORDE.stop; this.arm(CORDE.stop); } /* « STOP ! » : on attend les derniers clics en route */
+    else if (r.step == "stop") this.cordeEnd();
+    else { this.clear(); g.round = g.playlist && g.playlist.length ? { type: "pause", list: [], i: 0, step: "pause", next: g.playlist[0], ends: 0 } : null; }
+    this.save(); return this.push();
+  }
+  cordeTot(r) { /* totaux par équipe ; l'équipe la moins nombreuse est ramenée à la même taille */
+    const T = r.team, sum = (L) => L.reduce((x, p) => x + (r.taps[p] || 0), 0), ra = sum(T.A), rb = sum(T.B), n = Math.max(T.A.length, T.B.length);
+    return { a: Math.round((ra * n) / Math.max(1, T.A.length)), b: Math.round((rb * n) / Math.max(1, T.B.length)) };
+  }
+  rope() { const r = this.g.round; if (!r || r.type != "corde" || r.step != "q") return; const t = this.cordeTot(r); for (const s of this.socks.values()) this.send(s, { t: "rope", a: t.a, b: t.b }); }
+  cordeEnd() {
+    const g = this.g, r = g.round, T = r.team, t = this.cordeTot(r), win = t.a == t.b ? null : t.a > t.b ? "A" : "B";
+    r.gains = {};
+    const give = (p, n) => { if (!g.players[p] || !n) return; g.players[p].score += n; r.gains[p] = (r.gains[p] || 0) + n; };
+    for (const p of win == "A" ? T.A : win == "B" ? T.B : [...T.A, ...T.B]) give(p, win ? CORDE.pts : CORDE.pts / 2);
+    const best = (L) => { const p = L.filter((x) => g.players[x]).sort((x, y) => (r.taps[y] || 0) - (r.taps[x] || 0))[0]; return p && r.taps[p] ? { n: g.players[p].name, c: r.taps[p], pid: p } : null; };
+    const ba = best(T.A), bb = best(T.B), top = [ba, bb].filter(Boolean).sort((x, y) => y.c - x.c)[0];
+    if (top) give(top.pid, CORDE.best); /* bras d'or : le plus gros cliqueur */
+    r.cres = { a: t.a, b: t.b, win, ba, bb, top: top ? top.n : null, na: T.A.length, nb: T.B.length };
+    r.step = "res"; r.ends = 0;
+  }
   arm(ms) { this.clear(); this.timer = setTimeout(() => this.advance(), Math.max(0, ms)); }
-  clear() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
+  clear() { if (this.timer) clearTimeout(this.timer); this.timer = null; if (this.ropeIv) { clearInterval(this.ropeIv); this.ropeIv = null; } }
 
   bcast(m, except) { const t = JSON.stringify(m); for (const s of this.socks.values()) if (s != except) try { s.ws.send(t); } catch (e) { } }
   push() { for (const s of this.socks.values()) this.send(s, this.view(s)); }
@@ -1509,6 +1544,7 @@ export class Soiree {
     if (r.oral) { v.oral = true; v.hideCh = r.step != "res" && !r.showCh; /* à main levée, choix cachés tant que l'animateur ne les montre pas */ if (r.step == "res" || (s.anim && !s.tele && r.step == "q")) v.oralAns = ansText(r); /* l'animateur connaît la réponse dès la question, pour donner les points (Paul, 16/12) */ v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
     if (r.step == "intro" || r.type == "pause") v.oralOn = r.step == "intro" ? (r.oral == null ? !!g.oralNext : !!r.oral) && ORAL_OK(r) : !!g.oralNext;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
+    if (r.type == "corde") { o.my = (r.taps || {})[s.pid] || 0; o.cres = r.cres || null; if (r.step == "q" || r.step == "stop") o.tot = this.cordeTot(r); if (r.step == "res") o.gain = (r.gains || {})[s.pid] || 0; }
     if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
     if (r.team) {
       const T = r.team, nm = (L) => L.map((p) => (g.players[p] || {}).name).filter(Boolean);
