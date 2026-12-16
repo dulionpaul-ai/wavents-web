@@ -917,7 +917,7 @@ function bonusOf(pid){const t=S&&S.toast;if(t&&t.pid){const o=BON[t.pid];if(!o||
  const o=BON[pid];return o&&Date.now()-o.at<5000&&o.s?`<b class="bon">${o.s>0?'+':''}${fmt(o.s)}</b>`:''}
 function teleSide(){
  teleFit();const sd=document.getElementById('tside');if(!sd)return;
- const L=!S.r&&bigBoard()?[]:sorted().slice(0,S.r?25:6);
+ const L=S.r||bigBoard()?[]:sorted().slice(0,6); /* pendant une manche : pas de classement à la télé, pour garder le suspense (Paul, 16/12) */
  const old={};sd.querySelectorAll('.rank[data-pid]').forEach(e=>old[e.dataset.pid]={y:e.getBoundingClientRect().top,s:+e.dataset.s});
  sd.innerHTML=`${L.length?'<h2>CLASSEMENT</h2>':''}<div class="tsv"><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span>${bonusOf(p.pid)}<span class="sc">${fmt(p.score)}</span></div>`).join('')}</div></div>
  ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">Scannez pour jouer</p>`}`;
