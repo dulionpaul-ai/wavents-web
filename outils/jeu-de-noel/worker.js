@@ -866,6 +866,7 @@ const VER = [
 
 // Questions qui doivent sortir dans la première manche de quiz (choix de Paul, 16/12/2026)
 const QFORCE = ["Chez les jeunes, que veut dire « J'suis en goumin » ?", "Chez les anciens, que voulait dire « C'est bath ! » ?", "Chez les jeunes, que veut dire « La boulangerie est ouverte » ?", "Chez les anciens, que voulait dire « Elle a fait tapisserie » au bal ?"]; /* 2 par manche de quiz ou de rafale, une seule fois ; remises à zéro par « zero » */
+const REACTS = ["😂", "😱", "👏", "🔥", "💩", "🎅"];
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
 const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 19000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
@@ -1056,6 +1057,7 @@ export class Soiree {
       this.save(); return this.push();
     }
     const p = s.pid && g.players[s.pid]; if (!p && !s.anim) return;
+    if (m.t == "emo") { if (p && REACTS.includes(m.e)) for (const x of this.socks.values()) if (x.tele) this.send(x, { t: "emo", e: m.e, n: p.name }); return; } /* réactions : relayées à la télé, rien n'est gardé */
     const r = g.round;
     if (!p && ["col", "vote", "ans", "tap", "guess", "ink", "clear"].includes(m.t)) return; // l'animateur ne joue pas
     if (m.t == "col") { p.col = Math.abs(parseInt(m.col)) % COLORS || 0; this.save(); return this.push(); }
