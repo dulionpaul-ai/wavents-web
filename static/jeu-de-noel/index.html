@@ -200,6 +200,14 @@ body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70
 .tome{font-family:'Lilita One',sans-serif;text-align:center;font-size:24px;line-height:1.15;background:var(--y);color:#3a2300;border-radius:16px;padding:8px;margin:4px 0 6px;animation:tomeP 1s ease-in-out infinite alternate}
 @keyframes tomeP{from{transform:scale(1)}to{transform:scale(1.05)}}
 .x2{background:var(--y);color:#3a2300;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:4px 10px;margin:6px auto 4px;font-size:16px;letter-spacing:.5px;max-width:420px}
+#emobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:2px;background:rgba(20,16,50,.88);border:1px solid rgba(255,255,255,.15);border-radius:30px;padding:4px 8px;box-shadow:0 4px 16px rgba(0,0,0,.35);max-width:calc(100vw - 16px)}
+#emobar[hidden]{display:none}
+#emobar button{border:0;background:none;font-size:min(7vw,28px);width:min(13vw,50px);height:min(13vw,50px);border-radius:50%;cursor:pointer;line-height:1;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .1s}
+#emobar button:active{transform:scale(1.35);background:rgba(255,255,255,.14)}
+body.emob #app{padding-bottom:72px}body.emob #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+.epop{position:fixed;font-size:32px;pointer-events:none;z-index:26;animation:epop .9s ease-out forwards}@keyframes epop{to{transform:translateY(-110px) scale(1.4);opacity:0}}
+.efly{position:fixed;bottom:-14vh;z-index:40;pointer-events:none;text-align:center;animation:efly 3.2s ease-out forwards}.efly b{display:block;font-size:10vh;line-height:1.1}.efly i{display:inline-block;font-style:normal;font-size:2.3vh;font-weight:700;color:#fff;background:rgba(0,0,0,.5);border-radius:1vh;padding:.2vh 1vh;white-space:nowrap}
+@keyframes efly{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:1;transform:translateY(-16vh) scale(1.1)}75%{opacity:1}100%{transform:translateY(-64vh) translateX(var(--dx)) scale(1);opacity:0}}
 </style>
 </head>
 <body>
@@ -305,6 +313,10 @@ const send=m=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))};
 let takeOver=false; // reprendre son prénom quand on a été déconnecté (l'ancien écran est encore ouvert)
 function hello(){send(TELE?{t:'hello',tele:1}:KEY?{t:'hello',key:KEY}:{t:'hello',pid,name:pendingName,col:myCol,key:KEY,take:takeOver?1:0})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
+const REACTS=['😂','😱','👏','🔥','💩','🎅'];
+const emobar=document.createElement('div');emobar.id='emobar';emobar.hidden=true;emobar.innerHTML=REACTS.map(e=>`<button type="button" data-emo="${e}" aria-label="Réaction ${e}">${e}</button>`).join('');document.body.appendChild(emobar);
+emobar.addEventListener('click',ev=>{const b=ev.target.closest('[data-emo]');if(!b)return;send({t:'emo',e:b.dataset.emo});const q=b.getBoundingClientRect(),d=document.createElement('div');d.className='epop';d.textContent=b.dataset.emo;d.style.left=(q.left+q.width/2-16)+'px';d.style.top=(q.top-12)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),900)});
+function emoFly(m){if(!TELE)return;const L=document.querySelectorAll('.efly');if(L.length>=30)L[0].remove();const d=document.createElement('div');d.className='efly';d.style.left=(3+Math.random()*58)+'vw';d.style.setProperty('--dx',(Math.random()*8-4)+'vw');d.innerHTML=`<b>${m.e}</b><i>${esc(m.n)}</i>`;document.body.appendChild(d);setTimeout(()=>d.remove(),3300)}
 function on(m){
  if(m.t=='state'){
   if(m.me){pid=m.me;ls.set('jdn-pid',pid);pendingName=null;chosen=null}
@@ -313,6 +325,7 @@ function on(m){
   const prev=S;S=m;render(prev);showToast();
  } else if(m.t=='ink')inkSeg(m.s);
  else if(m.t=='ink-all'){strokes={};ctxClear();for(const s of m.strokes)inkSeg(s)}
+ else if(m.t=='emo')emoFly(m);
  else if(m.t=='clear'){strokes={};ctxClear()}
 }
 
@@ -429,10 +442,12 @@ function fitTele(){ // télé : tout le jeu tient dans l'écran, réduit si beso
 addEventListener('resize',fitTele);
 function render(prev){
  const me=meP();
+ emobar.hidden=true;document.body.classList.remove('emob');
  if(TELE){teleSide();requestAnimationFrame(fitTele);setTimeout(fitTele,600)}
  if(S.anim&&!TELE&&startPick){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';stopAudio();return startPick=='links'?linksView():startView()} // à l'ouverture : nouvelle partie ou reprendre
  if(!me&&!TELE&&!S.anim){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(chosen){if(!document.getElementById('figv'))figView();return}if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
+ emobar.hidden=!(me&&!TELE&&!S.anim&&!(r&&(r.step=='q'||r.step=='prep'||r.type=='draw'||r.type=='reflexe')));document.body.classList.toggle('emob',!emobar.hidden);
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}if(r._e==null)r._e=Date.now()+r.left;endAt=r._e}else render.k=null;
  syncAudio();
  drawEl.hidden=!(r&&r.type=='draw'&&r.step!='intro');document.body.classList.toggle('drawing',!drawEl.hidden);
