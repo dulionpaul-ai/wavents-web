@@ -1557,7 +1557,7 @@ export class Soiree {
     }
     if (r.type == "draw") {
       o.drawer = r.drawer; o.drawerName = g.players[r.drawer]?.name || "?"; o.drawerCol = g.players[r.drawer]?.col || 0;
-      const see = r.step == "res" || s.pid == r.drawer || s.pid in r.found;
+      const see = r.step == "res" || s.pid == r.drawer || s.pid in r.found || (s.anim && !s.tele); // l'animateur connaît le mot
       o.word = see ? r.word : null;
       o.hint = r.word.split(" ").map((w) => w.replace(/[^\s'-]/g, "_")).join("   ");
       o.feed = r.feed; o.found = Object.keys(r.found).length; o.foundMe = s.pid in r.found;

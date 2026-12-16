@@ -168,6 +168,7 @@ body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:no
 #tside .tsv{overflow:hidden}.tbig .rank{font-size:26px;padding:8px 16px}.tbig .rank svg,.tbig .rank .fa{width:44px;height:44px}.tbig .rank .sc{font-size:28px;color:var(--y)}#tside .tsl .rank{font-size:24px;padding:6px 14px;gap:12px;margin-top:7px}#tside .tsl .rank .fa,#tside .tsl .rank svg{width:40px;height:40px;flex:none}#tside .tsl .rank .sc{font-size:26px;color:var(--y)}#tside .tsl.roll{animation:troll 24s ease-in-out infinite}@keyframes troll{0%,45%{transform:none}60%,78%{transform:translateY(var(--d))}93%,100%{transform:none}}
 #tside .rank.bump{background:#38d97a55;box-shadow:0 0 0 2px var(--g);transition:background .4s}
 body.tele #toast{left:auto!important;right:2vw;bottom:3vh;transform:none;max-width:30vw}
+#tside .tfeed .rank{font-size:22px;padding:6px 12px;gap:10px;margin-top:7px}#tside .tfeed .rank svg,#tside .tfeed .rank .fa{width:38px;height:38px}#tside .tfeed .ft{margin-left:auto;color:#ffd9a8;font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}#tside .tfeed .fok{background:#38d97a44;box-shadow:0 0 0 2px var(--g)}#tside .tfeed .fok .ft{color:var(--g)}
 #tside h2{font-family:'Lilita One';margin:0 0 6px;text-align:center;font-size:26px;color:var(--y)}
 body.tele #app button{pointer-events:none}body.tele #app form{display:none} /* la télé ne joue pas : pas de case à remplir */
 #tgo{position:fixed;inset:0;z-index:40;background:#160f3dee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lilita One';font-size:5vh;text-align:center;gap:3vh;cursor:pointer}
@@ -831,12 +832,14 @@ function draw(r,me,prev){
  } else if(mine){
   if(newTurn){buzz([200,100,200]);sfx.intro()}
   app.innerHTML=top+`<div class="tome">✏️ À TOI DE DESSINER : ${esc(r.word.toUpperCase())}<small style="display:block;font-family:Fredoka;font-weight:700;font-size:14px">avec ton doigt, sans écrire de lettres</small></div>${FL}`;
+ } else if(S.anim&&!TELE){
+  app.innerHTML=top+`<p style="margin:0;font-weight:700;text-align:center">C'est <b style="color:var(--y)">${esc(r.drawerName)}</b> qui dessine. Le mot : <b style="font-family:'Lilita One';font-size:22px;color:var(--y)">${esc((r.word||'?').toUpperCase())}</b></p>${FL}`;
  } else {
   app.innerHTML=top+`${r.foundMe?`<p style="margin:0;font-weight:700;text-align:center;color:var(--g)">TROUVÉ : <b style="font-family:'Lilita One';font-size:22px">${esc(r.word.toUpperCase())}</b></p>`:`<p style="margin:0;font-weight:700;text-align:center">C'est <b style="color:var(--y)">${esc(r.drawerName)}</b> qui dessine : devine le mot !</p>`}${FL}`;
  }
  document.getElementById('pal').hidden=!(mine&&!res);
  requestAnimationFrame(()=>requestAnimationFrame(fitCv));
- document.getElementById('gform').hidden=mine||res||r.foundMe;
+ document.getElementById('gform').hidden=mine||res||r.foundMe||S.anim||TELE; // l'animateur ne répond pas (il donne des points bonus en bas)
 ;
  if(prev&&prev.r&&prev.r.type=='draw'&&!prev.r.foundMe&&r.foundMe){sfx.good();confetti(40);buzz([40,60,40])}
  if(prev&&prev.r&&prev.r.feed&&r.feed&&r.feed.length&&prev.r.feed.length!=r.feed.length&&r.feed[r.feed.length-1].ok&&!r.foundMe)sfx.pop();
@@ -917,6 +920,9 @@ function bonusOf(pid){const t=S&&S.toast;if(t&&t.pid){const o=BON[t.pid];if(!o||
  const o=BON[pid];return o&&Date.now()-o.at<5000&&o.s?`<b class="bon">${o.s>0?'+':''}${fmt(o.s)}</b>`:''}
 function teleSide(){
  teleFit();const sd=document.getElementById('tside');if(!sd)return;
+ if(S.r&&S.r.type=='draw'&&(S.r.step=='q'||S.r.step=='res')){ // dessin : à droite, les propositions de chacun (Paul, 16/12)
+  const col=n=>(S.players.find(p=>p.name==n)||{}).col||0;
+  sd.innerHTML=`<h2>PROPOSITIONS</h2><div class="tfeed">${(S.r.feed||[]).slice().reverse().map((f,k)=>`<div class="rank ${f.ok?'fok':''}" style="${k?'':'animation:bnc .5s'}">${face(f.n,col(f.n))}<span>${esc(f.n)}</span><span class="ft">${f.ok?`✔ trouvé ! +${fmt(f.pts||0)}`:f.hot?'🔥 brûle !':esc(f.txt)}</span></div>`).join('')||'<p class="soft" style="text-align:center">Les réponses de chacun s\'afficheront ici</p>'}</div>`;return}
  const L=S.r||bigBoard()?[]:sorted().slice(0,6); /* pendant une manche : pas de classement à la télé, pour garder le suspense (Paul, 16/12) */
  const old={};sd.querySelectorAll('.rank[data-pid]').forEach(e=>old[e.dataset.pid]={y:e.getBoundingClientRect().top,s:+e.dataset.s});
  sd.innerHTML=`${L.length?'<h2>CLASSEMENT</h2>':''}<div class="tsv"><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span>${bonusOf(p.pid)}<span class="sc">${fmt(p.score)}</span></div>`).join('')}</div></div>
