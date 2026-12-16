@@ -865,7 +865,7 @@ const VER = [
 ];
 
 // Questions qui doivent sortir dans la première manche de quiz (choix de Paul, 16/12/2026)
-const QFORCE = ["Chez les jeunes, que veut dire « J'suis en goumin » ?", "Chez les anciens, que voulait dire « C'est bath ! » ?", "Chez les jeunes, que veut dire « La boulangerie est ouverte » ?", "Chez les anciens, que voulait dire « Elle a fait tapisserie » au bal ?"]; /* 2 par manche de quiz */
+const QFORCE = ["Chez les jeunes, que veut dire « J'suis en goumin » ?", "Chez les anciens, que voulait dire « C'est bath ! » ?", "Chez les jeunes, que veut dire « La boulangerie est ouverte » ?", "Chez les anciens, que voulait dire « Elle a fait tapisserie » au bal ?"]; /* 2 par manche de quiz ou de rafale, une seule fois ; remises à zéro par « zero » */
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
 const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 19000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
@@ -985,11 +985,16 @@ export class Soiree {
   online() { const o = new Set(); for (const s of this.socks.values()) if (s.pid && this.g.players[s.pid]) o.add(s.pid); return o; }
   send(s, m) { try { s.ws.send(JSON.stringify(m)); } catch (e) { } }
   // Tirage qui mélange les publics : une question de chaque groupe à tour de rôle (sans répétition dans la soirée)
+  forced() { /* 2 questions imposées pas encore sorties (index dans QUIZ), une seule fois chacune */
+    const done = this.g.used.qforce || (this.g.used.qforce = []), out = [];
+    for (const t of QFORCE) { const i = QUIZ.findIndex((q) => q[0] == t); if (i >= 0 && !done.includes(t) && out.length < 2) { out.push(i); done.push(t); } }
+    return out;
+  }
   pickMix(kind, n, items, tagOf) {
     const used = this.g.used[kind] || (this.g.used[kind] = []);
     const groups = {}; items.forEach((x, i) => (groups[tagOf(x)] = groups[tagOf(x)] || []).push(i));
     const tags = shuffle(Object.keys(groups)), out = [];
-    if (kind == "quiz" && n > 3) for (const t of QFORCE) { const i = items.findIndex((q) => q[0] == t); if (i >= 0 && !used.includes(i) && out.length < 2) { out.push(i); used.push(i); } }
+    if (kind == "quiz") { out.push(...(n > 3 ? this.forced() : [])); for (const t of QFORCE) { const i = items.findIndex((q) => q[0] == t); for (const G of Object.values(groups)) { const at = G.indexOf(i); if (at >= 0) G.splice(at, 1); } } } /* imposées : jamais tirées au hasard */
     for (let k = 0; out.length < n && k < n * 4; k++) {
       const G = groups[tags[k % tags.length]];
       let free = G.filter((i) => !used.includes(i) && !out.includes(i));
@@ -1162,7 +1167,7 @@ export class Soiree {
     if (m.t == "ose") { g.ose = !!m.on; this.save(); return this.push(); }
     if (m.t == "stop") { this.clear(); g.round = null; g.playlist = []; g.mixLoop = false; g.podium = false; this.save(); return this.push(); }
     if (m.t == "podium") { this.clear(); g.round = null; g.podium = true; this.save(); return this.push(); }
-    if (m.t == "zero") { for (const q of Object.values(g.players)) { q.score = 0; q.streak = 0; } g.podium = false; this.save(); return this.push(); }
+    if (m.t == "zero") { for (const q of Object.values(g.players)) { q.score = 0; q.streak = 0; } g.used.qforce = []; g.podium = false; this.save(); return this.push(); }
     if (m.t == "wipe") { this.clear(); g.players = {}; g.photosOut = false; g.round = null; g.podium = false; g.drawn = []; g.targets = []; this.save(); return this.push(); }
     if (m.t == "kick" && g.players[m.pid]) { delete g.players[m.pid]; this.save(); return this.push(); }
   }
@@ -1259,7 +1264,8 @@ export class Soiree {
       for (let k = 0; k < 2; k++) { const v = VF[one("vf", VF)]; it.push({ k: "vf", q: v[0], choices: ["Vrai", "Faux"], ok: v[1] }); }
       for (let k = 0; k < 3; k++) { const v = CULT[one("cult", CULT)]; it.push({ k: "cult", q: v[0], choices: v[1], ok: v[2] }); }
       for (const i of this.pick("proche", 2, PROCHE.length)) { const pr = PROCHE[i]; it.push({ k: "proche", q: pr[0], ans: pr[1], unit: pr[2] }); } // 2 « le plus proche » (Paul aime bien)
-      list = shuffle(it);
+      const fq = this.forced().map((i) => ({ k: "cult", q: QUIZ[i][0], choices: QUIZ[i][1], ok: QUIZ[i][2] }));
+      list = shuffle([...fq, ...shuffle(it).slice(0, (count || it.length) - fq.length)]);
     }
     if (type == "reflexe") { const ks = shuffle(["vert", "noel", "chrono"]), off = [0, 0, 0].map(() => Math.floor(Math.random() * 12)); list = Array.from({ length: count || PER.reflexe }, (_, k) => reflexItem(ks[k % 3], off[k % 3] + Math.floor(k / 3))); }
     if (type == "music") list = this.pickMix("music", count || PER.music, MUSIC, (m) => m[3]);
