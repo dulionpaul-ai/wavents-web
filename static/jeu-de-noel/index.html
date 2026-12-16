@@ -389,10 +389,20 @@ function startView(){ // premier écran de l'animateur : deux choix, rien d'autr
  <button class="b Y" data-h="newgame" style="min-height:90px;font-size:28px">🆕 Nouvelle partie</button>
  <button class="b K" data-h="resume" style="min-height:90px;font-size:22px">▶ Reprendre la partie précédente<br><small style="font-family:Fredoka;font-size:15px;opacity:.85">${n?`${n} joueur${n>1?'s':''}`:'aucun joueur'}</small></button></div>`;
 }
+function linksView(){ // après « Nouvelle partie » : les liens à envoyer et le QR code
+ const jl=LINK+'?salle='+encodeURIComponent(SALLE),tl=jl+'&tele=1';
+ const box=(t,u,k)=>`<div class="panel" style="margin-top:8px;padding:10px 12px"><p style="margin:0 0 2px;font-weight:700;font-size:15px">${t}</p><p style="margin:0 0 6px;word-break:break-all;color:var(--y);font-weight:700;font-size:13px">${u}</p><button class="b C" data-copy="${u}" style="min-height:40px;font-size:16px;padding:4px">📋 Copier ce lien</button></div>`;
+ app.innerHTML=`<h1 style="font-size:26px;margin:4px 0">NOUVELLE PARTIE</h1>
+ ${box('1. Pour les joueurs (conversation de groupe)',jl)}
+ ${box('2. Pour l\'ordinateur de la télé',tl)}
+ <div class="panel" style="margin-top:8px;padding:8px 12px;text-align:center"><p style="margin:0;font-weight:700;font-size:15px">3. À faire scanner avec le téléphone</p><div class="qr" style="width:min(170px,42vw);padding:8px;margin:6px auto 0">${qrSvgU(jl)}</div></div>
+ <button class="b Y" data-h="golinks" style="margin-top:10px;min-height:56px;font-size:22px">▶ Continuer</button>`;
+}
+function qrSvgU(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+u+'</p>'}}
 function render(prev){
  const me=meP();
  if(TELE)teleSide();
- if(S.anim&&!TELE&&startPick){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';stopAudio();return startView()} // à l'ouverture : nouvelle partie ou reprendre
+ if(S.anim&&!TELE&&startPick){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';stopAudio();return startPick=='links'?linksView():startView()} // à l'ouverture : nouvelle partie ou reprendre
  if(!me&&!TELE&&!S.anim){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}if(r._e==null)r._e=Date.now()+r.left;endAt=r._e}else render.k=null;
@@ -945,6 +955,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.kick){if(confirm('Retirer ce joueur ?'))send({t:'kick',pid:b.dataset.kick});return}
  if(b.dataset.pts){sfx.pop();send({t:'pts',pid:b.dataset.pts});return}
  if(b.dataset.ptsteam){sfx.pop();send({t:'pts',team:b.dataset.ptsteam});return}
+ if(b.dataset.copy){const u=b.dataset.copy,ok=()=>{b.textContent='✔ Copié !';setTimeout(()=>b.textContent='📋 Copier ce lien',1800)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,()=>prompt('Copie ce lien :',u));else prompt('Copie ce lien :',u);return}
  const h=b.dataset.h;if(!h)return;
  if(h=='ptso'){PTSO=true;ls.set('jdn-pts','1');renderHost();return}
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
@@ -961,8 +972,8 @@ document.addEventListener('click',e=>{
  else if(h=='saveb'){send({t:'births',txt:document.getElementById('btxt').value});b.textContent='Anniversaires enregistrés !'}
  else if(h=='saveg'){send({t:'guests',list:document.getElementById('gtxt').value.split('\n'),kids:[]});b.textContent='Liste enregistrée !'}
  else if(h=='wipe'){if(confirm('Effacer tous les joueurs et les scores ?'))send({t:'wipe'})}
- else if(h=='newgame'){if(confirm('Nouvelle partie ? Tous les joueurs et tous les scores seront effacés (la liste des prénoms et les photos restent).')){startPick=false;send({t:'wipe'})}}
- else if(h=='resume'){startPick=false;render(S)}
+ else if(h=='newgame'){if(confirm('Nouvelle partie ? Tous les joueurs et tous les scores seront effacés (la liste des prénoms et les photos restent).')){startPick='links';send({t:'wipe'})}}
+ else if(h=='resume'||h=='golinks'){startPick=false;render(S)}
  else if(h=='zero'){if(confirm('Remettre tous les scores à zéro ?'))send({t:'zero'})}
  else send({t:h});
 });
