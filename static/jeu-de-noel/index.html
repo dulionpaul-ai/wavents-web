@@ -302,7 +302,8 @@ function connect(){
  ws.onerror=()=>{try{ws.close()}catch(e){}};
 }
 const send=m=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))};
-function hello(){send(TELE?{t:'hello',tele:1}:KEY?{t:'hello',key:KEY}:{t:'hello',pid,name:pendingName,col:myCol,key:KEY})}
+let takeOver=false; // reprendre son prénom quand on a été déconnecté (l'ancien écran est encore ouvert)
+function hello(){send(TELE?{t:'hello',tele:1}:KEY?{t:'hello',key:KEY}:{t:'hello',pid,name:pendingName,col:myCol,key:KEY,take:takeOver?1:0})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
 function on(m){
  if(m.t=='state'){
@@ -401,7 +402,7 @@ function guestList(){
  if(!G.length){gl.innerHTML='';f.hidden=false;return}
  if(guestList.typing){gl.innerHTML=`<button type="button" class="b K" data-backlist style="margin-bottom:12px">← Revenir à la liste</button>`;f.hidden=false;return}
  f.hidden=true;
- gl.innerHTML=`<p class="soft" style="margin-top:0">Touche ton prénom :</p><div class="g2">${G.map(g=>`<button type="button" class="b ${g.taken?'K':'Y'}" data-pick="${esc(g.n)}" ${g.taken?'disabled style="opacity:.35"':''}>${esc(g.n)}</button>`).join('')}</div>
+ gl.innerHTML=`<p class="soft" style="margin-top:0">Touche ton prénom :</p><div class="g2">${G.map(g=>`<button type="button" class="b ${g.taken?'K':'Y'}" data-pick="${esc(g.n)}" ${g.taken?'data-taken style="opacity:.5"':''}>${esc(g.n)}</button>`).join('')}</div>
  <button type="button" class="b K" data-notinlist style="margin-top:12px">Je ne suis pas dans la liste</button>`;
 }
 let startPick=true;
@@ -991,7 +992,7 @@ document.addEventListener('click',e=>{
  if(pp){e.preventDefault();sfx.pop();buzz(20);const id=pp.dataset.pid||pp.dataset.pts;send({t:'pts',pid:id});pp.classList.remove('hit');pp.offsetWidth;pp.classList.add('hit');pBadge(pp,id);return}
  if(e.target.closest('[data-ptsc]')){e.preventDefault();PTSO=false;ls.set('jdn-pts','0');renderHost();return}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.pick){unlock();chosen=b.dataset.pick;figView();scrollTo(0,0);return}
+ if(b.dataset.pick){if(b.hasAttribute('data-taken')&&!confirm(b.dataset.pick+' est déjà connecté·e sur un autre écran. C\'est bien toi ? (l\'autre écran sera déconnecté)'))return;takeOver=b.hasAttribute('data-taken');unlock();chosen=b.dataset.pick;figView();scrollTo(0,0);return}
  if(b.hasAttribute('data-go')){unlock();pendingName=chosen;ls.set('jdn-col',myCol);hello();b.disabled=true;return}
  if(b.hasAttribute('data-notme')){chosen=null;pendingName=null;joinView();scrollTo(0,0);return}
  if(b.hasAttribute('data-notinlist')){guestList.typing=true;guestList();document.getElementById('name').focus();return}

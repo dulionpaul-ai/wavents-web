@@ -1005,8 +1005,8 @@ export class Soiree {
       const name = String(m.name || "").trim().replace(/\s+/g, " ").slice(0, 16);
       const col = Math.abs(parseInt(m.col)) % COLORS || 0;
       if (!pid && name) { // déconnecté (téléphone changé, page effacée…) : on retrouve son joueur et ses points par son prénom
-        const on = this.online(), back = Object.entries(g.players).find(([id, p]) => p.name.toLowerCase() == name.toLowerCase() && !on.has(id));
-        if (back) pid = back[0];
+        const on = this.online(), back = Object.entries(g.players).find(([id, p]) => p.name.toLowerCase() == name.toLowerCase() && (!on.has(id) || m.take));
+        if (back) { pid = back[0]; for (const o of this.socks.values()) if (o !== s && o.pid == pid) o.pid = null; } // l'ancien écran revient à « Qui es-tu ? »
       }
       if (!pid && name) {
         pid = rid(); let n = name, k = 2;
