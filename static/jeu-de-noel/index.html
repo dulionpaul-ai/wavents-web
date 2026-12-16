@@ -110,6 +110,8 @@ body.one #app{flex:1 1 auto;min-height:0;overflow:hidden;width:100%;box-sizing:b
 body.one #host{position:static;flex:none;padding-top:8px}
 /* animateur : les réponses possibles, à lire à voix haute (sans dire laquelle est la bonne) */
 .hch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.hch div{border-radius:12px;padding:7px 8px;font-weight:700;font-size:17px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+/* réglages ouverts : ils prennent tout l'écran, le titre reste en haut pour les fermer */
+body.one.adm #host{display:none}body.one.adm #adm>summary{position:sticky;top:0;z-index:3;background:#160f3d;border-bottom:2px solid var(--line)}body.one.adm #adm>summary::after{content:' · toucher pour fermer';font-weight:400}
 /* interrupteur gauche-droite : sur téléphone / à main levée */
 #host .sw2{grid-column:1/-1;display:flex;gap:4px;padding:4px;border-radius:16px;background:#ffffff1a;border:1.5px solid var(--line)}#host .sw2 button{flex:1;border:0;border-radius:12px;background:none;color:var(--soft);font:700 17px Fredoka,sans-serif;min-height:46px;cursor:pointer;opacity:.7}#host .sw2 button.on{opacity:1;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#host .sw2 .tel{background:var(--c);color:#08283a}#host .sw2 .oral{background:var(--v)}
 body.one #host .b{min-height:46px;font-size:16px;padding:6px 8px}body.one #host .hmain{min-height:56px;font-size:20px}
@@ -899,15 +901,15 @@ function renderHost(){
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
   ${S.famOk?'<button class="b Y" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille</button>':''}
   ${S.visN?'<button class="b G" data-h="start" data-g="visages">Visages</button>':''}${S.qeN?'<button class="b P" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V" data-h="start" data-g="enigme">Énigmes</button>${S.qeN>=6?'<button class="b O" data-h="start" data-g="tetes">Têtes à 3</button>':''}
-  <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>${PTSO?'':'<button data-h="ptso">➕ Points</button>'}</div>
+  <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>${PTSO?'':'<button data-h="ptso">➕ Points</button>'}<button data-h="adm">⚙ Réglages</button></div>
 `;
  }
  requestAnimationFrame(()=>{if(drawEl.hidden){document.body.style.paddingBottom='';fitOne()}else{oneOff();document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()}});
 }
 function oneOff(){document.body.classList.remove('one');app.style.zoom=''}
-function fitOne(){document.body.classList.add('one');app.style.zoom='';app.style.overflowY='';const adm=document.getElementById('adm');if(adm&&adm.open){app.style.overflowY='auto';return} // réglages ouverts : taille normale, on peut faire défiler
+function fitOne(){document.body.classList.add('one');app.style.zoom='';app.style.overflowY='';const adm=document.getElementById('adm');document.body.classList.toggle('adm',!!(adm&&adm.open));if(adm&&adm.open){app.style.overflowY='auto';return} // réglages ouverts : taille normale, on peut faire défiler
  const a=app.clientHeight,n=app.scrollHeight;if(n<=a+2)return;const z=Math.max(.6,a/n);app.style.zoom=z.toFixed(3);if(app.scrollHeight>app.clientHeight+2)app.style.overflowY='auto'} // tout tient dans l'écran : le jeu est réduit si besoin (jamais trop petit)
-document.addEventListener('toggle',e=>{if(e.target.id=='adm'&&document.body.classList.contains('one'))fitOne()},true);
+document.addEventListener('toggle',e=>{if(e.target.id!='adm')return;document.body.classList.toggle('adm',e.target.open);if(document.body.classList.contains('one'))fitOne()},true);
 addEventListener('resize',()=>{if(document.body.classList.contains('one'))fitOne()});
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
@@ -939,6 +941,7 @@ document.addEventListener('click',e=>{
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='skip')send({t:'skip'});
+ else if(h=='adm'){const d=document.getElementById('adm');if(d){d.open=true;app.scrollTop=0;d.scrollIntoView()}}
  else if(h=='skipq'){if(confirm('Sauter cette question ? Personne ne marque de points.'))send({t:'skipq'})}
  else if(h=='teamq')send({t:'teamq'});
  else if(h=='finale'){if(confirm('Lancer la grande finale maintenant ?'))send({t:'finale'})}
