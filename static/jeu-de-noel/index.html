@@ -54,6 +54,7 @@ button.av:active svg{transform:scale(.92)}
 .ch .b.mine{outline:4px solid #fff;outline-offset:2px}
 .ch .b.dim{opacity:.3}
 .ch .b.ok{outline:4px solid #fff;outline-offset:2px;opacity:1}
+.tcnt .res{grid-template-columns:minmax(0,14em) 1fr 2em;font-size:22px;margin:6px 0}
 .res{display:grid;grid-template-columns:minmax(0,7em) 1fr 2em;gap:8px;align-items:center;font-weight:700;margin:9px 0}
 .bar{height:20px;border-radius:12px;background:rgba(255,255,255,.13);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:12px}
@@ -402,6 +403,8 @@ function render(prev){
   const h=`<div class="panel"><h2 style="text-align:center">${nb} bonne${nb>1?'s':''} réponse${nb>1?'s':''}</h2><div class="rost res">${r.roster.map(p=>{const x=T[p.pid];return `<div class="${x?(x.gain?'ok':'ko'):''}">${face(p.name,p.col)}<span>${esc(p.name)}</span>${x?`<small>${x.gain?'+'+fmt(x.gain)+' · ':''}${secs(x.ms)}</small>`:''}</div>`}).join('')}</div></div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
  else if(TELE&&r.step=='res'&&r.times){
 const pn=app.querySelector('.panel');const h=`<div class="panel"><h2 style="text-align:center">Points de la question</h2>${r.times.slice(0,8).map(x=>`<div class="rank">${face(x.name,x.col)}<span>${esc(x.name)}</span><span class="sc">${x.gain?`<b style="color:var(--g)">+${fmt(x.gain)}</b>`:'<span style="color:var(--r)">raté</span>'} · ${secs(x.ms)}</span></div>`).join('')||'<p class="soft">Personne n\'a répondu.</p>'}</div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
+ if(TELE&&r.step=='res'&&r.counts){const mx=Math.max(1,...r.counts),pn=app.querySelector('.panel'); /* quiz : combien ont choisi chaque réponse, la bonne en vert */
+  const h=`<div class="panel tcnt">${r.choices.map((c,i)=>`<div class="res" style="${i==r.ok?'color:var(--g)':'opacity:.75'}"><span>${i==r.ok?'✔ ':''}${esc(Array.isArray(c)?c.join(' · '):c)}</span><div class="bar"><i style="width:${100*r.counts[i]/mx}%;background:${i==r.ok?'var(--g)':'var(--'+BTN[i].toLowerCase()+')'}"></i></div><span>${r.counts[i]}</span></div>`).join('')}</div>`;if(pn)pn.insertAdjacentHTML('beforebegin',h);else app.insertAdjacentHTML('beforeend',h)}
  if(!TELE&&!S.anim&&r.step=='res'&&r.myMs!=null){const pt=app.querySelector('.splash .pts')||app.querySelector('.splash .ti');if(pt)pt.insertAdjacentHTML('afterend',`<p class="soft" style="margin:0">Répondu en ${secs(r.myMs)}</p>`)}
  if(TELE&&r.step=='res'){const t=app.querySelector('.splash .ti');if(t&&/TROP TARD|RATÉ/.test(t.textContent)){t.textContent='LA RÉPONSE';t.style.color='var(--y)'}} // la télé ne joue pas
  if(r.step=='res'&&r.why){const w=`<p class="why">💡 ${esc(r.why)}</p>`,pn=app.querySelector('.panel');if(pn)pn.insertAdjacentHTML('beforebegin',w);else app.insertAdjacentHTML('beforeend',w)}
@@ -878,6 +881,7 @@ function renderHost(){
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
    +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)
    +(mixOn&&!r.finale?`<button class="b K" data-h="skip">⏭ Sauter ${r.type=='pause'?'« '+esc(GNAME[r.next]||'')+' »':'ce jeu'}</button>`:'')
+   +((r.step=='q'||r.step=='prep')&&r.type!='pause'?'<button class="b K" data-h="skipq">⏭ Sauter cette question</button>':'')
    +(r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:'')
    +`<div class="hsmall wide">${fin?'':'<button data-h="finale">🏁 Étape finale</button>'}<button data-h="${mixOn?'stopall':'stop'}">⏹ Tout arrêter</button></div>`;
  } else {
@@ -923,6 +927,7 @@ document.addEventListener('click',e=>{
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='skip')send({t:'skip'});
+ else if(h=='skipq'){if(confirm('Sauter cette question ? Personne ne marque de points.'))send({t:'skipq'})}
  else if(h=='teamq')send({t:'teamq'});
  else if(h=='finale'){if(confirm('Lancer la grande finale maintenant ?'))send({t:'finale'})}
  else if(h=='tour')send({t:'tour'});
