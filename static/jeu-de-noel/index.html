@@ -125,6 +125,18 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 .pod div{flex:1;max-width:130px;border-radius:16px 16px 0 0;text-align:center;font-family:"Lilita One";font-size:17px;padding:8px 4px;overflow-wrap:anywhere;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2)}
 .pod svg{width:48px;height:48px;display:block;margin:0 auto 4px}
 .cf{position:fixed;top:-20px;width:10px;height:16px;z-index:20;pointer-events:none;animation:fall 2.4s linear forwards}
+.fa{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.7);background:#fff2}
+.pod img.fa{width:62px;height:62px;display:block;margin:-40px auto 4px;border:3px solid #fff;box-shadow:0 4px 10px #0006}
+.pod .Y img.fa{width:80px;height:80px;margin-top:-52px;border-color:#ffd23f}
+.pod>div{position:relative;opacity:0;transform-origin:bottom;animation:podin .7s cubic-bezier(.3,1.5,.5,1) forwards}
+.pod .pc{position:absolute;left:50%;top:-86px;transform:translateX(-50%);font-size:34px;animation:bob 1.2s ease-in-out infinite}
+@keyframes podin{from{opacity:0;transform:translateY(60px) scale(.5)}to{opacity:1;transform:none}}
+.bigface{width:170px;height:170px;border-radius:50%;object-fit:cover;display:block;margin:6px auto 0;border:6px solid var(--y);box-shadow:0 0 0 6px #ffd23f44,0 0 36px #ffd23f99;animation:bnc .9s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bnc{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.08)}100%{transform:none}}
+#ttc{width:min(62vw,250px);display:block;margin:4px auto 6px;border-radius:14px}
+.tt{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px;align-items:center;margin-top:6px}
+.tt>b{grid-row:span 2;font-family:"Lilita One";font-size:15px;color:var(--soft);writing-mode:vertical-rl;transform:rotate(180deg)}
+.tt .b{min-height:44px;font-size:15px;padding:6px}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
@@ -173,8 +185,8 @@ if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
-const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',finale:'LA GRANDE FINALE',visages:'Visages mélangés',quiest:'Qui est-ce ?',enigme:'Énigmes',verite:'Vrai ou pas ?',bonus:'Question bonus'};
-const GRULE={enigme:'Une devinette : écris ta réponse avec tes mots. « peigne », « un peigne », « des peignes » : tout est accepté, même avec une petite faute. Tu peux la changer jusqu\'à la fin du chrono !',who:'Une question sur quelqu\'un de la famille : vote pour la bonne personne ! Bonne réponse : +1 000.',quiz:'Des questions de culture générale, 4 réponses au choix. Plus tu réponds vite, plus tu marques !',music:'Écoute bien l\'extrait : trouve qui chante, ou en quelle année la chanson est sortie !',draw:'Chacun son tour, quelqu\'un dessine un mot en secret. Les autres doivent deviner ce que c\'est !',rafale:'Des questions éclair à la suite : calcul, culture, énigmes… Il faut aller très vite !',reflexe:'Une couleur, un personnage ou un chrono caché : la consigne change à chaque fois, lis-la bien avant de toucher !',famille:'Anniversaires, âges, célébrités nées le même jour… Est-ce que tu connais vraiment ta famille ?',visages:'On a mélangé les visages de deux personnes de la famille. À toi de deviner qui se cache dans le mélange : coche les 2 bonnes personnes !',quiest:'Une photo floue qui se dévoile petit à petit, ou des indices qui arrivent un par un : trouve le plus vite possible de qui il s\'agit !',bonus:'Une seule question, une seule bonne réponse : +1 000 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, et les autres devinent sa réponse. +1 000 si tu as vu juste !'};
+const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',finale:'LA GRANDE FINALE',visages:'Visages mélangés',quiest:'Qui est-ce ?',enigme:'Énigmes',tetes:'Têtes à trois',verite:'Vrai ou pas ?',bonus:'Question bonus'};
+const GRULE={tetes:'Un visage fait de 3 morceaux : le haut, les yeux, le bas, chacun pris chez une personne différente. Pour chaque morceau, touche le bon prénom. Les trois bons = gros bonus !',enigme:'Une devinette : écris ta réponse avec tes mots. « peigne », « un peigne », « des peignes » : tout est accepté, même avec une petite faute. Tu peux la changer jusqu\'à la fin du chrono !',who:'Une question sur quelqu\'un de la famille : vote pour la bonne personne ! Bonne réponse : +1 000.',quiz:'Des questions de culture générale, 4 réponses au choix. Plus tu réponds vite, plus tu marques !',music:'Écoute bien l\'extrait : trouve qui chante, ou en quelle année la chanson est sortie !',draw:'Chacun son tour, quelqu\'un dessine un mot en secret. Les autres doivent deviner ce que c\'est !',rafale:'Des questions éclair à la suite : calcul, culture, énigmes… Il faut aller très vite !',reflexe:'Une couleur, un personnage ou un chrono caché : la consigne change à chaque fois, lis-la bien avant de toucher !',famille:'Anniversaires, âges, célébrités nées le même jour… Est-ce que tu connais vraiment ta famille ?',visages:'On a mélangé les visages de deux personnes de la famille. À toi de deviner qui se cache dans le mélange : coche les 2 bonnes personnes !',quiest:'Une photo floue qui se dévoile petit à petit, ou des indices qui arrivent un par un : trouve le plus vite possible de qui il s\'agit !',bonus:'Une seule question, une seule bonne réponse : +1 000 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, et les autres devinent sa réponse. +1 000 si tu as vu juste !'};
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -209,6 +221,9 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 function tone(f,t0,d,type='square',v=.06){return;if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}
 const sfx={good(){tone(660,0,.12);tone(880,.1,.12);tone(1320,.2,.25)},bad(){tone(220,0,.25,'sawtooth',.05);tone(165,.2,.35,'sawtooth',.05)},tick(){tone(1000,0,.05,'square',.03)},intro(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.18))},pop(){tone(740,0,.08,'triangle',.08)}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const nrmN=s=>String(s).normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
+function phOf(n){const P=(S&&S.photos)||{},k=Object.keys(P),x=nrmN(n||'');if(!x)return null;const f=k.find(p=>nrmN(p)==x)||k.find(p=>nrmN(p).startsWith(x)||x.startsWith(nrmN(p)));return f?P[f]:null}
+const face=(n,col,cls='fa')=>{const id=phOf(n);return id?`<img class="${cls}" src="${IMG(id)}" alt="">`:av(col)};
 function confetti(n=60){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=COLS[i%8];d.style.animationDelay=Math.random()*.6+'s';d.style.animationDuration=(1.8+Math.random()*1.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
 
 /* ---------- connexion ---------- */
@@ -256,7 +271,7 @@ function pause(r){
 function ranking(n,mode){
  const L=sorted(),i=L.findIndex(p=>p.pid==S.me),B=mode=='round'?roundSnap:mode=='q'?qSnap:null;
  const row=(p,k)=>{const was=B&&B.r[p.pid]!=null?B.r[p.pid]:k,d=was-k,from=B&&B.s[p.pid]!=null?B.s[p.pid]:p.score;
-  return `<div class="rank ${p.pid==S.me?'me':''}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${av(p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B?from:p.score)}</span></div>`};
+  return `<div class="rank ${p.pid==S.me?'me':''}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B?from:p.score)}</span></div>`};
  let lead='';if(B){const old=Object.entries(B.r).find(([,k])=>k==0);if(L[0]&&L[0].score>0&&old&&old[0]!=L[0].pid)lead=`<div class="lead">${esc(L[0].name)} prend la tête !</div>`}
  if(B)requestAnimationFrame(animRanks);
  const sp=mode=='q'&&S.r&&/^(quiz|music|rafale)$/.test(S.r.type)?'<p class="speed" style="margin:0 0 6px">⚡ Plus tu réponds vite, plus ça rapporte !</p>':'';
@@ -317,7 +332,7 @@ function render(prev){
  drawEl.hidden=!(r&&r.type=='draw'&&r.step!='intro');document.body.classList.toggle('drawing',!drawEl.hidden);
  if(!(r&&r.type=='reflexe'&&r.step=='q')){rxClear();RX.n=null}
  renderHost();
- if(S.podium){if(!prev||!prev.podium)setTimeout(()=>{confetti(120);sfx.intro()},100);return podium()}
+ if(S.podium){if(!prev||!prev.podium){PODK='';setTimeout(()=>{confetti(140);sfx.intro()},2900)}return podium()}
  if(!r)return lobby(me);
  document.body.classList.toggle('tA',!!(r&&r.team&&r.team.mine=='A'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
  document.body.classList.toggle('tB',!!(r&&r.team&&r.team.mine=='B'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
@@ -435,7 +450,7 @@ function burstTxt(type){
  return out;
 }
 function intro(r){
- app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',quiest:'#ff6fd8',enigme:'#9b6bff',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="64" fill="#ffc928"/>${burstTxt(r.type)}</svg>
+ app.innerHTML=`<div class="splash"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4l16 40 38-22-8 44 44 6-34 30 34 30-44 6 8 44-38-22-16 40-16-40-38 22 8-44-44-6 34-30-34-30 44-6-8-44 38 22z" fill="${{who:'#ff4d6d',quiz:'#1ec8e8',music:'#9b6bff',draw:'#38d97a',rafale:'#ff8a2b',reflexe:'#ff6fd8',famille:'#ffc928',visages:'#38d97a',quiest:'#ff6fd8',enigme:'#9b6bff',tetes:'#ff8a2b',verite:'#1ec8e8',bonus:'#ff4d6d'}[r.type]}"/><circle cx="100" cy="100" r="64" fill="#ffc928"/>${burstTxt(r.type)}</svg>
  <p style="font-size:19px;font-weight:600;max-width:22em;margin:0">${GRULE[r.type]}</p>${/^(quiz|music|rafale|visages|famille|quiest)$/.test(r.type)?'<p class="speed">⚡ Plus tu réponds vite, plus ça rapporte !</p>':''}${S.anim?'':'<p class="soft" style="margin-top:14px">L\'animateur lance la manche…</p>'}</div>`;
 }
 
@@ -448,7 +463,7 @@ function who(r,me){
  } else {
   const max=Math.max(1,...r.res.map(x=>x.n)),top=r.res.filter(x=>x.n==max&&x.n>0);
   app.innerHTML=`<div class="hud"><span class="pill">Qui de nous · ${r.n}/${r.of}</span></div><div class="q" style="font-size:20px;color:var(--soft)">${esc(r.q)}</div>
-  ${r.answer!=null?`<div class="big" style="color:var(--y)">${esc(r.answer.toUpperCase())} !</div>${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:'<p class="soft" style="font-size:18px;margin:0 0 8px">Raté pour toi…</p>'}`:top.length?`<div style="display:flex;justify-content:center;gap:10px">${top.map(x=>`<div style="width:90px">${av(x.col)}</div>`).join('')}</div><div class="big" style="color:var(--y)">${esc(top.map(x=>x.name).join(' et ').toUpperCase())} !</div>`:'<div class="big">PERSONNE…</div>'}
+  ${r.answer!=null?`${phOf(r.answer)?face(r.answer,0,'bigface'):''}<div class="big" style="color:var(--y)">${phOf(r.answer)?'C\'était ':''}${esc(phOf(r.answer)?r.answer:r.answer.toUpperCase())} !</div>${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:'<p class="soft" style="font-size:18px;margin:0 0 8px">Raté pour toi…</p>'}`:top.length?`<div style="display:flex;justify-content:center;gap:10px">${top.map(x=>`<div style="width:90px">${av(x.col)}</div>`).join('')}</div><div class="big" style="color:var(--y)">${esc(top.map(x=>x.name).join(' et ').toUpperCase())} !</div>`:'<div class="big">PERSONNE…</div>'}
   ${r.res.map(x=>`<div class="res"><span>${esc(x.name)}</span><div class="bar"><i style="width:${100*x.n/max}%;background:${COLS[x.col%8]}"></i></div><span>${x.n}</span></div>`).join('')}`;
  }
 }
@@ -526,8 +541,12 @@ function quiz(r,me){
  ${res?'':`<p class="soft">${ans?'Réponse enregistrée (tu peux encore changer). ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`}`;
 }
 
-let MQ=null,MS=[],QT=null;
-const KIND={txt:'Énigme',calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
+let MQ=null,MS=[],QT=null,T3=[-1,-1,-1],T3K=null;
+// Têtes à trois : on recolle 3 bandes (haut, yeux, bas) de 3 portraits alignés, avec un petit espace entre elles
+const TB=[0,115,178,300],TGAP=8;
+function drawTete(ims){const c=document.getElementById('ttc');if(!c)return;const x=c.getContext('2d');x.fillStyle='#0000';x.clearRect(0,0,c.width,c.height);
+ ims.forEach((id,i)=>{const im=new Image();im.onload=()=>{if(!c.isConnected)return;x.drawImage(im,0,TB[i]*im.naturalHeight/300,im.naturalWidth,(TB[i+1]-TB[i])*im.naturalHeight/300,0,TB[i]+i*TGAP,300,TB[i+1]-TB[i])};im.src=IMG(id)})}
+const KIND={tete:'Têtes à trois',txt:'Énigme',calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 // Qui est-ce ? en pixels : 10 étapes, une toutes les 2 secondes, en petits pas réguliers
 const QEL=[5,8,12,16,30],QES=[0,3,7,11,18],QIMG={}; // étapes moins nombreuses, longue étape « presque sûr » (16) de 11 à 18 s
 const qeSt=(el)=>{let k=0;while(k<QES.length-1&&el>=QES[k+1])k++;return k};
@@ -538,7 +557,16 @@ function qeDraw(src,n){const cv=document.getElementById('qecv');if(!cv)return;le
  if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go,{once:true})}
 function rafale(r,me){
  const res=r.step=='res',ans=r.mine!=null,me2=meP();
- const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':r.sub=='quiest'?'Qui est-ce ?':r.sub=='enigme'?'Énigmes':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis||r.qe?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
+ const top=`<div class="hud"><span class="pill"> ${r.sub=='famille'?'Famille tout court':r.sub=='visages'?'Visages mélangés':r.sub=='quiest'?'Qui est-ce ?':r.sub=='enigme'?'Énigmes':r.sub=='tetes'?'Têtes à trois':'Rafale'} · ${r.n}/${r.of}</span>${!res?ring('#ff8a2b'):''}</div>${r.vis||r.qe||r.kind=='tete'?'':`<div style="text-align:center"><span class="kind">${KIND[r.kind]}</span></div>`}`;
+ if(r.kind=='tete'){
+  const LB=['Haut','Yeux','Bas'],k='tt'+r.n;
+  if(T3K!==k){T3K=k;T3=Array.isArray(r.mine)?r.mine.slice():[-1,-1,-1]}
+  const btns=()=>r.groups.map((gr,b)=>`<div class="tt"><b>${LB[b]}</b>${gr.map((n,i)=>{const ok=res&&r.oks[b]==i,mine=T3[b]==i;return `<button class="b ${res?(ok?'G':mine?'R':'K'):mine?'Y mine':'K'}" ${res?'disabled':`data-t3="${b},${i}"`}>${mine&&!res?'✔ ':''}${esc(n)}</button>`}).join('')}</div>`).join('');
+  const foot=res?`${r.gain?`<div class="pts" style="color:var(--g);margin:6px 0 0">+${fmt(r.gain)}</div>`:'<p class="soft" style="margin:6px 0 0">Raté pour toi…</p>'}<p style="margin:4px 0;font-weight:700">${r.names.map((n,b)=>LB[b]+' : <b style="color:var(--y)">'+esc(n)+'</b>').join(' · ')}</p><div class="panel">${ranking(3,'q')}</div>`:`<p class="soft" id="ttd">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
+  if(!res&&document.getElementById(k)){document.getElementById('ttb').innerHTML=btns();document.getElementById('ttd').textContent=`${r.done} réponse${r.done>1?'s':''} sur ${r.total}`;return}
+  app.innerHTML=top+`<canvas id="ttc" width="300" height="${300+2*TGAP}"></canvas><div id="${res?'':k}"></div><div id="ttb">${btns()}</div>${foot}`;
+  drawTete(r.ims);return;
+ }
  if(r.kind=='txt'){ // énigme à réponse libre : on écrit, on peut changer jusqu'à la fin
   if(!res){
    const key='tx'+r.n,cur=r.mine!=null?`Ta réponse : <b style="color:var(--y)">${esc(r.mine)}</b> (tu peux la changer)`:'Écris ta réponse, puis appuie sur Envoyer.';
@@ -696,10 +724,12 @@ function fitCv(){
  const w=Math.max(Math.min(W,vh-top-below),Math.min(W,240));cv.style.width=Math.floor(w)+'px';
 }
 addEventListener('resize',()=>fitCv());if(window.visualViewport)visualViewport.addEventListener('resize',()=>fitCv());
+let PODK='';
 function podium(){
- const L=sorted(),t=L.slice(0,3),cl=['Y','C','O'];
- app.innerHTML=`<h1>PODIUM</h1>${t.length?`<div class="pod">${[1,0,2].map(i=>t[i]?`<div class="${cl[i]}" style="height:${[100,72,52][i]}%">${av(t[i].col)}${esc(t[i].name)}<br>${fmt(t[i].score)}</div>`:'').join('')}</div>`:''}
- <div class="panel">${L.slice(3).map((p,k)=>`<div class="rank ${p.pid==S.me?'me':''}">${av(p.col)}<span>${k+4}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')||'<p class="soft" style="margin:0">Bravo à tous !</p>'}</div>
+ const L=sorted(),t=L.slice(0,3),cl=['Y','C','O'],key=JSON.stringify(L.map(p=>[p.pid,p.score,p.pid==S.me]));
+ if(key==PODK&&app.querySelector('.pod'))return;PODK=key; // pas de re-rendu : l'apparition 3e → 2e → 1er ne recommence pas
+ app.innerHTML=`<h1>PODIUM</h1>${t.length?`<div class="pod" style="margin-top:70px">${[1,0,2].map(i=>t[i]?`<div class="${cl[i]}" style="height:${[100,72,52][i]}%;animation-delay:${[2.4,1.2,.2][i]}s">${i==0?'<span class="pc">👑</span>':''}${face(t[i].name,t[i].col)}${esc(t[i].name)}<br>${fmt(t[i].score)}</div>`:'').join('')}</div>`:''}
+ <div class="panel">${L.slice(3).map((p,k)=>`<div class="rank ${p.pid==S.me?'me':''}">${face(p.name,p.col)}<span>${k+4}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')||'<p class="soft" style="margin:0">Bravo à tous !</p>'}</div>
  <button class="b G" style="margin-top:16px" data-confetti>JOYEUX NOËL !</button>`;
 }
 
@@ -724,7 +754,7 @@ function renderHost(){
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
   ${S.famOk?'<button class="b Y" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille</button>':''}
-  ${S.visN?'<button class="b G" data-h="start" data-g="visages">Visages</button>':''}${S.qeN?'<button class="b P" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V" data-h="start" data-g="enigme">Énigmes</button>
+  ${S.visN?'<button class="b G" data-h="start" data-g="visages">Visages</button>':''}${S.qeN?'<button class="b P" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V" data-h="start" data-g="enigme">Énigmes</button>${S.qeN>=6?'<button class="b O" data-h="start" data-g="tetes">Têtes à 3</button>':''}
   <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button></div>
 `;
  }
@@ -743,6 +773,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.vote){sfx.pop();send({t:'vote',target:b.dataset.vote});return}
  if(b.dataset.sel!=null){sfx.pop();send({t:'vote',c:+b.dataset.sel});return}
  if(b.hasAttribute('data-joker')){send({t:'vote',joker:1});return}
+ if(b.dataset.t3!=null){sfx.pop();const [x,i]=b.dataset.t3.split(',').map(Number);T3[x]=T3[x]==i?-1:i;send({t:'ans',t3:T3});S.r.mine=T3.slice();render(S);return}
  if(b.dataset.mul!=null&&!b.disabled){sfx.pop();const i=+b.dataset.mul;MS=MS.includes(i)?MS.filter(x=>x!=i):[...MS,i];if(b.dataset.max&&MS.length>+b.dataset.max)MS=MS.slice(-b.dataset.max);send({t:'ans',m:MS});S.r.mine=MS.length?MS.slice().sort():null;render(S);return} // chaque appui enregistre : plus de bouton Valider
  if(b.dataset.ans!=null&&!b.disabled){sfx.pop();send({t:'ans',c:+b.dataset.ans});S.r.mine=+b.dataset.ans;render(S);return}
  if(b.hasAttribute('data-play')){send({t:'next'});return}
