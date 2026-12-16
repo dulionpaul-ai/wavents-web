@@ -4,6 +4,19 @@ Jeu privé : chacun joue sur son téléphone, Paul anime depuis le sien, et un P
 branché à la télé affiche le jeu en grand. Page noindex, hors menu et hors
 sitemap.
 
+## Consignes de Paul (à lire avant tout)
+
+- Tout en français, y compris les messages pendant le travail.
+- Paul ne code pas et lit sur téléphone : réponses courtes, listes
+  numérotées, pas de tableaux.
+- Proposer d'abord, puis attendre son accord avant une nouvelle
+  fonctionnalité. Une fois validé, aller jusqu'au bout sans redemander.
+- Montrer une maquette ou des captures avant un changement d'affichage.
+- Attendre la fin de la publication GitHub (environ 2 min) avant de dire
+  « c'est en ligne », et rappeler de recharger la page (Ctrl+F5).
+- Une seule session Claude à la fois sur le jeu, sinon les modifications
+  se marchent dessus.
+
 ## Où est quoi
 
 - Page (téléphones, télé, animateur) : `static/jeu-de-noel/index.html`
