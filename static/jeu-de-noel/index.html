@@ -217,7 +217,7 @@ body.emob #app{padding-bottom:72px}body.emob #toast{bottom:calc(76px + env(safe-
 .ctm.a{background:#ff4d9d}.ctm.b{background:#2f8cff}
 .ctm span{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ctm b{display:block;font-size:38px;line-height:1;font-weight:400}
 .cvs{align-self:center;font-family:'Lilita One',sans-serif;font-size:24px;color:var(--y)}
-.cz g{transform-box:fill-box}
+.cz .lean,.cz .armF,.cz .armB,.cz .legF,.cz .legB,.cz .bic{transform-box:fill-box}
 .cz .sl,.cz .sr,.cz .tug{transition:transform .3s ease-out}
 .cz .lean{transform-origin:50% 100%;transition:transform .4s}
 .cz .armF,.cz .armB{transform-origin:0 50%;transition:transform .35s}
@@ -387,8 +387,12 @@ function cordeScene(r){const T=r.team||{a:'Équipe rose',b:'Équipe bleue',A:[],
   <g class="sr"><g transform="translate(424,300) scale(-1,1)">${cordeMan('#2f8cff','mB')}</g></g>
  </g></svg><div id="cov"></div></div>`}
 function cordeShift(a,b){const t=document.getElementById('ctug');if(!t)return;const s=Math.max(-120,Math.min(120,(a-b)/(a+b+30)*150));t.style.transform=`translateX(${-s}px)`}
-function cordeLive(m){CZ.a=m.a;CZ.b=m.b;const A=document.getElementById('cta'),B=document.getElementById('ctb');if(A)A.textContent=m.a;if(B)B.textContent=m.b;cordeShift(m.a,m.b);
- const pa=document.getElementById('cpa');if(pa)pa.textContent=`${m.a} – ${m.b}`}
+function cordeLive(m){CZ.a=m.a;CZ.b=m.b;if(m.p){CZ.p=m.p;if(TELE)cordeSide()}const A=document.getElementById('cta'),B=document.getElementById('ctb');if(A)A.textContent=m.a;if(B)B.textContent=m.b;cordeShift(m.a,m.b);
+ const pa=document.getElementById('cpa'),T=S&&S.r&&S.r.team;if(pa&&T)pa.textContent=`${T.a} ${m.a} – ${m.b} ${T.b}`}
+function cordeSide(){const sd=document.getElementById('tside'),r=S&&S.r;if(!sd||!r||r.type!='corde'||!r.team)return;const T=r.team,P=CZ.p||{},col=n=>(S.players.find(p=>p.name==n)||{}).col||0;
+ const best=Math.max(1,...Object.values(P));
+ const L=(names,c,cl)=>`<h2 style="color:${c}">${esc(cl)}</h2><div class="tfeed">${names.slice().sort((x,y)=>(P[y]||0)-(P[x]||0)).map(n=>`<div class="rank">${face(n,col(n))}<span>${esc(n)}</span><span class="ft">${P[n]!=null?P[n]+(P[n]==best&&r.step!='duel'&&r.step!='go'?' 💪':''):''}</span></div>`).join('')}</div>`;
+ sd.innerHTML=L(T.A,'#ff7fb8',T.a)+'<div style="height:14px"></div>'+L(T.B,'#7fb6ff',T.b)}
 function cordeOv(h){const o=document.getElementById('cov');if(o)o.innerHTML=h}
 const cLoud=()=>TELE||(S.anim&&!S.teleOn);
 function cordeTV(r){ /* télé et animateur : la scène */
@@ -409,7 +413,7 @@ function cordeTV(r){ /* télé et animateur : la scène */
  } else if(r.step=='res'){const c=r.cres||{},T=r.team;z.className='cz ph-res '+(c.win=='A'?'wA':c.win=='B'?'wB':'');cordeShift(c.a||0,c.b||0);cordeOv('');
   document.getElementById('cta').textContent=c.a;document.getElementById('ctb').textContent=c.b;if(cLoud())sfx.good();
   const wn=c.win=='A'?T.a:c.win=='B'?T.b:null;
-  document.getElementById('cextra').innerHTML=`<div class="cres"><h2>${wn?'🏆 '+esc(wn)+' gagnent !':'🤝 Égalité parfaite !'}</h2><p style="font-size:24px"><b>${c.a}</b> clics contre <b>${c.b}</b></p><p>${wn?'+500 points pour chaque joueur de l\'équipe':'+250 points pour tout le monde'}</p>${c.top?`<p>💪 Bras d'or : <b>${esc(c.top)}</b> avec ${Math.max(c.ba?c.ba.c:0,c.bb?c.bb.c:0)} clics (+150)</p>`:''}${c.na!=c.nb?'<p class="soft" style="font-size:14px">Équipes de tailles différentes : les clics sont ramenés à la même taille.</p>':''}</div>`;
+  document.getElementById('cextra').innerHTML=`<div class="cres"><h2>${wn?'🏆 Victoire : '+esc(wn)+' !':'🤝 Égalité parfaite !'}</h2><p style="font-size:24px"><b>${c.a}</b> clics contre <b>${c.b}</b></p><p>${wn?'+500 points pour chaque joueur de l\'équipe':'+250 points pour tout le monde'}</p>${c.top?`<p>💪 Bras d'or : <b>${esc(c.top)}</b> avec ${Math.max(c.ba?c.ba.c:0,c.bb?c.bb.c:0)} clics (+150)</p>`:''}${c.na!=c.nb?'<p class="soft" style="font-size:14px">Équipes de tailles différentes : les clics sont ramenés à la même taille.</p>':''}</div>`;
  }}
 function cordePhone(r){ /* joueur */
  const T=r.team,mine=T&&T.mine,cl=mine=='A'?'a':'b',tn=mine=='A'?T.a:mine=='B'?T.b:'';
@@ -418,7 +422,7 @@ function cordePhone(r){ /* joueur */
  if(r.step=='q'){if(CT.k!='q'+r.n){CT.k='q'+r.n;CT.c=0;CT.sent=0;clearInterval(CT.iv);CT.iv=setInterval(()=>{if(CT.c!=CT.sent){CT.sent=CT.c;send({t:'pull',c:CT.c})}},150)}
   if(!mine){app.innerHTML='<div class="cteam" style="background:#3a2f6b"><h2>Tir à la corde</h2><p>La partie a commencé sans toi : regarde la télé !</p></div>';return}
   if(document.getElementById('ctapb'))return;
-  app.innerHTML=`<div class="ctap"><p class="soft" style="margin:0">${esc(tn)} · <span id="cpa">${r.tot?r.tot.a+' – '+r.tot.b:''}</span></p><div class="cnum" id="cnum">${CT.c}</div><button type="button" id="ctapb" class="${cl}">TAPE !</button><p class="soft" style="margin:0">Avec plusieurs doigts, ça compte aussi !</p></div>`;
+  app.innerHTML=`<div class="ctap"><p class="soft" style="margin:0">Tu es <b>${esc(tn)}</b></p><p style="margin:0;font-weight:700" id="cpa">${r.tot?esc(T.a)+' '+r.tot.a+' – '+r.tot.b+' '+esc(T.b):''}</p><div class="cnum" id="cnum">${CT.c}</div><button type="button" id="ctapb" class="${cl}">TAPE !</button><p class="soft" style="margin:0">Avec plusieurs doigts, ça compte aussi !</p></div>`;
   const b=document.getElementById('ctapb'),n=document.getElementById('cnum');
   b.addEventListener('pointerdown',ev=>{ev.preventDefault();CT.c++;n.textContent=CT.c},{passive:false});
   b.addEventListener('contextmenu',ev=>ev.preventDefault());
@@ -1059,6 +1063,7 @@ function bonusOf(pid){const t=S&&S.toast;if(t&&t.pid){const o=BON[t.pid];if(!o||
  const o=BON[pid];return o&&Date.now()-o.at<5000&&o.s?`<b class="bon">${o.s>0?'+':''}${fmt(o.s)}</b>`:''}
 function teleSide(){
  teleFit();const sd=document.getElementById('tside');if(!sd)return;
+ if(S.r&&S.r.type=='corde'&&S.r.step!='intro'){if(S.r.step=='res'&&S.r.cres&&S.r.cres.p)CZ.p=S.r.cres.p;return cordeSide()}
  if(S.r&&S.r.type=='draw'&&(S.r.step=='q'||S.r.step=='res')){ // dessin : à droite, les propositions de chacun (Paul, 16/12)
   const col=n=>(S.players.find(p=>p.name==n)||{}).col||0;
   if(S.r.step=='res'){const R=S.r;sd.innerHTML=`<h2>RÉSULTATS</h2><div class="tfeed">${(R.finders||[]).map(f=>`<div class="rank fok">${face(f.name,f.col)}<span>${esc(f.name)}</span><span class="ft">+${fmt(f.pts)}</span></div>`).join('')}<div class="rank">${face(R.drawerName,R.drawerCol)}<span>${esc(R.drawerName)} ✏️</span><span class="ft">+${fmt(R.drawerPts||0)}</span></div>${(R.finders||[]).length?'':'<p class="soft" style="text-align:center">Personne n\'a trouvé…</p>'}</div>`;return}

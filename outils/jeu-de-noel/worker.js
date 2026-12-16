@@ -1516,7 +1516,8 @@ export class Soiree {
     const T = r.team, sum = (L) => L.reduce((x, p) => x + (r.taps[p] || 0), 0), ra = sum(T.A), rb = sum(T.B), n = Math.max(T.A.length, T.B.length);
     return { a: Math.round((ra * n) / Math.max(1, T.A.length)), b: Math.round((rb * n) / Math.max(1, T.B.length)) };
   }
-  rope() { const r = this.g.round; if (!r || r.type != "corde" || r.step != "q") return; const t = this.cordeTot(r); for (const s of this.socks.values()) this.send(s, { t: "rope", a: t.a, b: t.b }); }
+  rope() { const r = this.g.round; if (!r || r.type != "corde" || r.step != "q") return; const t = this.cordeTot(r), pp = this.cordeP(r); for (const s of this.socks.values()) this.send(s, s.tele ? { t: "rope", a: t.a, b: t.b, p: pp } : { t: "rope", a: t.a, b: t.b }); }
+  cordeP(r) { const g = this.g, o = {}; for (const p of [...r.team.A, ...r.team.B]) if (g.players[p]) o[g.players[p].name] = r.taps[p] || 0; return o; }
   cordeEnd() {
     const g = this.g, r = g.round, T = r.team, t = this.cordeTot(r), win = t.a == t.b ? null : t.a > t.b ? "A" : "B";
     r.gains = {};
@@ -1525,7 +1526,7 @@ export class Soiree {
     const best = (L) => { const p = L.filter((x) => g.players[x]).sort((x, y) => (r.taps[y] || 0) - (r.taps[x] || 0))[0]; return p && r.taps[p] ? { n: g.players[p].name, c: r.taps[p], pid: p } : null; };
     const ba = best(T.A), bb = best(T.B), top = [ba, bb].filter(Boolean).sort((x, y) => y.c - x.c)[0];
     if (top) give(top.pid, CORDE.best); /* bras d'or : le plus gros cliqueur */
-    r.cres = { a: t.a, b: t.b, win, ba, bb, top: top ? top.n : null, na: T.A.length, nb: T.B.length };
+    r.cres = { a: t.a, b: t.b, win, ba, bb, top: top ? top.n : null, na: T.A.length, nb: T.B.length, p: this.cordeP(r) };
     r.step = "res"; r.ends = 0;
   }
   arm(ms) { this.clear(); this.timer = setTimeout(() => this.advance(), Math.max(0, ms)); }
