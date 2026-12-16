@@ -1019,6 +1019,12 @@ export class Soiree {
       g.guests = clean(m.list); g.kids = clean(m.kids); if (Array.isArray(m.absents)) g.absents = clean(m.absents); // absents : réponses possibles, mais pas dans la liste des joueurs
       this.save(); return this.push();
     }
+    if (m.t == "rename" && s.anim && typeof m.from == "string" && typeof m.to == "string") {
+      /* renomme une personne partout : liste, anniversaires, photos, questions bonus, joueurs */
+      const a = m.from.trim(), b = m.to.trim().slice(0, 16); if (!a || !b) return;
+      const re = new RegExp("(?<![\\p{L}\\p{N}])" + a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\p{N}])", "gu");
+      this.g = JSON.parse(JSON.stringify(this.g).replace(re, b.replace(/["\\]/g, ""))); this.save(); return this.push();
+    }
     if (m.t == "births" && s.anim && typeof m.txt == "string") {
       const b = {};
       for (const line of m.txt.split("\n").slice(0, 80)) { const i = line.indexOf(":"); if (i < 1) continue; const name = line.slice(0, i).trim().slice(0, 16); const d = parseBirth(line.slice(i + 1)); if (name && d) b[name] = d; }
