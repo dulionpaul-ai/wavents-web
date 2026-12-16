@@ -930,7 +930,7 @@ function teleSide(){
  sd.innerHTML=`${L.length?'<h2>CLASSEMENT</h2>':''}<div class="tsv"><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span>${bonusOf(p.pid)}<span class="sc">${fmt(p.score)}</span></div>`).join('')}</div></div>
  ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">Scannez pour jouer</p>`}`;
  // jusqu'à 20 joueurs : la liste se réduit pour tenir ; quand des points arrivent, les lignes glissent et les scores montent en douceur
- const box=sd.querySelector('.tsl'),vw=sd.querySelector('.tsv'),room=sd.clientHeight-vw.offsetTop-(S.r?110:10);vw.style.height=(L.length?room:0)+'px';const over=L.length?box.scrollHeight-room+12:0;
+ const box=sd.querySelector('.tsl'),vw=sd.querySelector('.tsv'),room=sd.clientHeight-vw.offsetTop-(S.r?110:290);vw.style.height=(L.length?Math.min(room,box.scrollHeight+12):0)+'px'; /* accueil : on garde la place du QR code sous le classement */const over=L.length?box.scrollHeight-room+12:0;
  if(over>0){box.classList.add('roll');box.style.setProperty('--d',-over+'px');box.style.animationDelay=-(Date.now()%24000)+'ms'} // l'animation continue sans à-coup quand la liste est redessinée
  box.querySelectorAll('.rank').forEach(el=>{const o=old[el.dataset.pid];if(!o)return;const r=el.getBoundingClientRect(),sc=r.height/el.offsetHeight||1,dy=(o.y-r.top)/sc,to=+el.dataset.s;
   if(Math.abs(dy)>1){el.style.transform=`translateY(${dy}px)`;el.offsetWidth;el.style.transition='transform 1s cubic-bezier(.25,.9,.3,1)';el.style.transform=''}
