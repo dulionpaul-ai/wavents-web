@@ -206,6 +206,7 @@ const IMG=id=>WS.replace(/^ws/,'http').replace(/\/ws$/,'/img')+'?salle='+encodeU
 const LINK='https://wavents.fr/jeu-de-noel/';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 if(P.get('anim')){ls.set('jdn-key',P.get('anim'));const keep=new URLSearchParams();for(const k of ['ws','salle'])if(P.get(k))keep.set(k,P.get(k));history.replaceState(null,'',location.pathname+(keep.toString()?'?'+keep:''))}
+if(P.get('joueur')!=null)ls.set('jdn-key',null); // lien « joueur » : oublie la clé d'animateur gardée par ce navigateur
 const KEY=ls.get('jdn-key');
 const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8','#7ee0ff'];
 const BTN=['R','C','G','O'];
