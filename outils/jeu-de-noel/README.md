@@ -14,8 +14,11 @@ sitemap.
 - Montrer une maquette ou des captures avant un changement d'affichage.
 - Attendre la fin de la publication GitHub (environ 2 min) avant de dire
   « c'est en ligne », et rappeler de recharger la page (Ctrl+F5).
-- Une seule session Claude à la fois sur le jeu, sinon les modifications
-  se marchent dessus.
+- Plusieurs sessions Claude peuvent travailler en même temps, chacune sur
+  un jeu différent. Toujours `git pull` avant de travailler et avant de
+  déployer, enregistrer sur `main`, et déployer le serveur depuis `main`
+  à jour (jamais depuis une vieille copie : ça effacerait le travail de
+  l'autre).
 
 ## Où est quoi
 
@@ -90,7 +93,7 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
   télé, `key` pour l'animateur), `ans` (réponse : `c`, `m`, `v`, `s`, `t3`),
   `vote`, `tap`, `guess`, `ink` ; animateur : `start` (`game`), `next`,
   `stop`, `skip`, `skipq`, `oral`, `showch`, `pts` / `ptsUndo` (+250), `guests`,
-  `births`, `bonus`, `zero`, `wipe`.
+  `births`, `bonus`, `rename` (`from`, `to` : renomme une personne partout), `zero`, `wipe`.
 - Le serveur renvoie à chaque changement `{t:"state"}` calculé pour chaque
   appareil (`view()` dans `worker.js`) ; la page redessine (`render()`).
 - Prénoms, anniversaires, questions perso : modifiables dans « Réglages de
