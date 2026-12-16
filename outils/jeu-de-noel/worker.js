@@ -1482,7 +1482,7 @@ export class Soiree {
     const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], photosOut: !!g.photosOut, oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
     if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ") + (x.w ? " // " + x.w : "")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
-    if (r.oral) { v.oral = true; v.hideCh = r.step != "res" && !r.showCh; /* à main levée, choix cachés tant que l'animateur ne les montre pas */ if (r.step == "res") v.oralAns = ansText(r); /* l'animateur découvre la réponse en même temps que tout le monde */ v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
+    if (r.oral) { v.oral = true; v.hideCh = r.step != "res" && !r.showCh; /* à main levée, choix cachés tant que l'animateur ne les montre pas */ if (r.step == "res" || (s.anim && !s.tele && r.step == "q")) v.oralAns = ansText(r); /* l'animateur connaît la réponse dès la question, pour donner les points (Paul, 16/12) */ v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
     if (r.step == "intro" || r.type == "pause") v.oralOn = r.step == "intro" ? (r.oral == null ? !!g.oralNext : !!r.oral) && ORAL_OK(r) : !!g.oralNext;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
@@ -1524,7 +1524,7 @@ export class Soiree {
         o.ok = r.step == "res" ? r.choices.indexOf(r.good) : null;
         o.hasAudio = !!r.audio;
         o.t0 = r.t0 || null;
-        if ((!s.anim && g.sonTous) || s.tele) o.audio = r.audio; // la télé joue toujours la chanson
+        if (!s.anim && g.sonTous) o.audio = r.audio; // « tous les téléphones » : joueurs + télé ; sinon seul l'animateur (Paul, 16/12)
         if (s.anim) { o.audio = r.audio; if (!r.audio) { o.play = t[0] + " – " + t[1]; o.ok = r.choices.indexOf(r.good); } }
       }
       if (r.answers) { o.done = Object.keys(r.answers).length; o.mine = r.answers[s.pid] ? r.answers[s.pid].c : null; }
@@ -1586,7 +1586,7 @@ export class Soiree {
       };
       const src = r.type == "who" ? r.votes || {} : r.answers || {}, on = this.online();
       o.board = Object.entries(g.players).filter(([pid]) => on.has(pid) || src[pid]).map(([pid, p]) => ({ pid, name: p.name, col: p.col || 0, a: txt(src[pid]), ms: src[pid] && src[pid].ms != null ? src[pid].ms : null, hp: (r.hp || {})[pid] || 0, ok: r.step == "res" ? ((r.gains || {})[pid] || 0) : null })).sort((x, y) => x.name.localeCompare(y.name, "fr"));
-      if (r.type != "who" && r.step == "res") o.hostAns = ansText(r);
+      if (r.type != "who") o.hostAns = ansText(r); // l'animateur voit la bonne réponse dès la question
     }
     v.r = o; return v;
   }

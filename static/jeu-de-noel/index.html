@@ -25,6 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .b:disabled{cursor:default}
 .Y{background:var(--y);color:#3a2300}.R{background:var(--r)}.C{background:var(--c);color:#06283a}.G{background:var(--g);color:#06351b}.O{background:var(--o)}.V{background:var(--v)}.K{background:rgba(255,255,255,.13);box-shadow:none}.P{background:#ff6fd8;color:#3d0630}
 #rx{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:'Lilita One';color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#rx.hostrx{inset:0 0 auto 0;height:42vh;padding:10px 14px;pointer-events:none;border-radius:0 0 18px 18px}#rx.hostrx .w{font-size:40px}#rx.hostrx p{font-size:14px}#rx.hostrx div[style*='font-size']{font-size:70px!important}#rx .cons{font-family:Fredoka;font-weight:700;font-size:17px;background:rgba(0,0,0,.45);border-radius:12px;padding:6px 10px;margin-bottom:8px;color:#fff}
 #rx .w{font-size:clamp(48px,16vw,96px);line-height:1}#rx p{font-family:Fredoka;font-weight:600;font-size:18px;margin:10px 0 0}
 .kind{display:inline-block;background:var(--o);border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px}
 input{font:inherit;font-size:18px;font-weight:600;width:100%;padding:13px 14px;border-radius:18px;border:3px solid var(--line);background:#0d0930;color:#fff}
@@ -334,9 +335,10 @@ function pause(r){
 // Classement : mode 'q' (depuis la dernière question) ou 'round' (depuis le début du jeu) = animé
 function qRank(n){ // fin de question : le classement de CETTE question (points gagnés, temps), pas le classement général
  const B=qSnap,T=Object.fromEntries(((S.r&&S.r.times)||[]).map(x=>[x.pid,x]));
- const L=S.players.map(p=>({p,d:B&&B.s[p.pid]!=null?Math.max(0,p.score-B.s[p.pid]):(T[p.pid]?T[p.pid].gain:0),t:T[p.pid]})).sort((a,b)=>b.d-a.d||((a.t?a.t.ms:1e9)-(b.t?b.t.ms:1e9))||a.p.name.localeCompare(b.p.name,'fr'));
+ if(S.r&&Array.isArray(S.r.taps))for(const t of S.r.taps){const p=S.players.find(q=>q.name==t.name);if(p)T[p.pid]={ms:t.ms,early:t.early,gain:t.pts}} // réflexe
+ const L=S.players.map(p=>({p,d:B&&B.s[p.pid]!=null?Math.max(0,p.score-B.s[p.pid]):(T[p.pid]?T[p.pid].gain:0),t:T[p.pid]})).sort((a,b)=>(b.t&&b.t.early?-150:b.d)-(a.t&&a.t.early?-150:a.d)||((a.t&&a.t.ms!=null?a.t.ms:1e9)-(b.t&&b.t.ms!=null?b.t.ms:1e9))||a.p.name.localeCompare(b.p.name,'fr'));
  const i=L.findIndex(x=>x.p.pid==S.me);
- const row=(x,k)=>`<div class="rank qrow ${x.p.pid==S.me?'me':''}" data-pid="${x.p.pid}">${face(x.p.name,x.p.col)}<span>${k+1}. ${esc(x.p.name)}</span><span class="qt">${x.d&&x.t&&x.t.ms!=null?secs(x.t.ms):''}</span><span class="sc" style="color:${x.d?'var(--g)':'var(--r)'}">+${fmt(x.d)}</span></div>`;
+ const row=(x,k)=>`<div class="rank qrow ${x.p.pid==S.me?'me':''}" data-pid="${x.p.pid}">${face(x.p.name,x.p.col)}<span>${k+1}. ${esc(x.p.name)}</span><span class="qt">${x.t&&x.t.early?'trop tôt':x.d&&x.t&&x.t.ms!=null?(S.r.rk=='chrono'?secs(x.t.ms)+' d\'écart':secs(x.t.ms)):''}</span><span class="sc" style="color:${x.d?'var(--g)':'var(--r)'}">${x.t&&x.t.early?'−150':'+'+fmt(x.d)}</span></div>`;
  return `<h2 style="text-align:center;margin:0 0 4px;font-size:20px">Sur cette question</h2>`+L.slice(0,n).map(row).join('')+(i>=n?row(L[i],i):'');
 }
 function ranking(n,mode){
@@ -621,7 +623,6 @@ function stopAudio(){clearTimeout(auT);if(AUsrc){try{AU.pause()}catch(e){}AUsrc=
 function syncAudio(){
  clearTimeout(auT);const r=S&&S.r;
  if(!(r&&r.type=='music'&&(r.step=='prep'||r.step=='q'||r.step=='res')&&r.audio)){stopAudio();return}
- if(S.anim&&S.teleOn&&!TELE){stopAudio();return} // une télé est branchée : la chanson sort de la télé, pas du téléphone de l'animateur
  karaMode(!!r.kara);
  if(AUsrc!==r.audio){AUsrc=r.audio;AU.muted=false;AU.src=r.audio;try{AU.load()}catch(e){}}
  if(r.step=='prep'||!r.t0){if(!AU.paused)AU.pause();return}
@@ -640,7 +641,7 @@ function quiz(r,me){
  if(r.step=='prep'){
   if(S.anim){
    app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.kara?KARA:''}${r.audio
-    ?`<div class="splash" style="min-height:50vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:19px;font-weight:600;margin:0">${S.sonTous?'Le son sortira de tous les téléphones.<br>Tout le monde monte le volume, puis :':'Posez votre téléphone au milieu de la table,<br>volume à fond, puis :'}</p><button class="b Y" data-play style="font-size:24px;padding:20px">LANCER L'EXTRAIT</button><p class="soft">Vous jouez aussi : vous ne voyez pas le titre.</p></div>`
+    ?`<div class="splash" style="min-height:50vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p style="font-size:19px;font-weight:600;margin:0">${S.sonTous?'Le son sortira de tous les téléphones.<br>Tout le monde monte le volume, puis :':'Posez votre téléphone au milieu de la table,<br>volume à fond, puis :'}</p><button class="b Y" data-play style="font-size:24px;padding:20px">LANCER L'EXTRAIT</button><p class="soft">La bonne réponse s'affichera chez vous dès que l'extrait démarre.</p></div>`
     :r.hasAudio===false&&r.play?`<div class="panel" style="text-align:center"><p style="margin:0">L'extrait n'a pas pu être chargé. Lancez cette chanson vous-même :</p><div class="big" style="font-size:30px;color:var(--y)">${esc(r.play)}</div><p class="soft">Puis touchez « C'est lancé ! » en bas. Vous ne jouez pas cette question.</p></div>`
     :`<div class="splash" style="min-height:50vh"><p class="soft">Chargement de l'extrait…</p></div>`}`;
   } else app.innerHTML=`<div class="hud"><span class="pill">${lbl} · ${r.n}/${r.of}</span></div>${r.kara?KARA:''}<div class="splash" style="min-height:60vh"><div class="eq stop"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="big">OUVREZ GRAND LES OREILLES…</div>${S.sonTous?`<p style="font-size:19px;font-weight:600">Monte le volume : la chanson va sortir de ton téléphone !</p>${AUok?'<p class="soft">Son activé ✔</p>':'<button class="b Y" style="max-width:320px">ACTIVER LE SON</button>'}`:'<p class="soft">La chanson va démarrer.</p>'}</div>`;
@@ -772,6 +773,9 @@ function rxClear(){RX.timers.forEach(t=>t&&t.iv?clearInterval(t.iv):clearTimeout
 const sec=ms=>(ms/1000).toFixed(2).replace('.',',')+'\u00a0s';
 function rxPaint(){
  let e=document.getElementById('rx');if(!e){e=document.createElement('div');e.id='rx';e.setAttribute('role','button');document.body.appendChild(e);e.addEventListener('pointerdown',rxTap)}
+ if(S&&S.anim){rxPaint0(e);e.classList.add('hostrx');e.insertAdjacentHTML('afterbegin',`<div class="cons">CONSIGNE : ${RX.rk=='chrono'?'toucher quand le chrono arrive à 0':RX.rk=='noel'?'toucher seulement quand '+esc(RX.tn)+' apparaît':"toucher dès que l'écran devient "+esc(RX.cv.n.toLowerCase())}</div>`);return}
+ rxPaint0(e)}
+function rxPaint0(e){
  e.style.color='';
  if(RX.rk=='chrono'){
   if(RX.result){e.style.background='#0f4d2a';e.innerHTML=`<div class="w">${(RX.result.ms/1000).toFixed(2).replace('.',',')} s</div><p>d'écart avec le zéro. En attente des autres…</p>`;return}
@@ -788,7 +792,7 @@ function rxPaint(){
  const [bg,w,t]=P[RX.phase]||P.wait;e.style.background=bg;e.style.color=dark(bg)?'#160f3d':'';e.innerHTML=`<div class="w">${w}</div>${t?`<p>${t}</p>`:''}`;
 }
 function rxTap(ev){
- ev.preventDefault();if(RX.result||!S||!S.r||S.r.type!='reflexe'||S.r.step!='q')return;
+ ev.preventDefault();if(!S||S.anim||TELE)return; /* l'animateur et la télé ne jouent pas */if(RX.result||!S||!S.r||S.r.type!='reflexe'||S.r.step!='q')return;
  if(performance.now()-RX.t0<RX.calm)return; // début calme : on ignore la touche
  if(RX.rk=='chrono'){const ms=Math.round(Math.abs(performance.now()-RX.t0-RX.go));RX.result={ms};send({t:'tap',ms});sfx.good();buzz(30);rxPaint();return}
  if(RX.phase=='go'){const ms=Math.round(performance.now()-RX.goAt);RX.result={ms};send({t:'tap',ms});sfx.good();buzz(30)}
@@ -813,7 +817,7 @@ function reflexe(r,me){
  rxClear();RX.n=null;
  app.innerHTML=`<div class="hud"><span class="pill">Réflexe · ${r.n}/${r.of}</span></div>
  ${r.gain?`<div class="pts" style="color:var(--g)">+${r.gain}</div>`:r.mine&&r.mine.early?'<div class="ti" style="font-size:32px;color:var(--r);text-align:center">RATÉ ! −150</div>':''}
- <div class="panel">${r.taps.map((t,k)=>`<div class="rank ${t.name==meP().name?'me':''}">${av(t.col)}<span>${t.early?'':(k+1)+'. '}${esc(t.name)}</span><span class="sc">${t.early?'trop tôt':r.rk=='chrono'?(t.ms/1000).toFixed(2).replace('.',',')+' s d\'écart':sec(t.ms)}${t.pts?' · +'+t.pts:''}</span></div>`).join('')||'<p class="soft" style="margin:0">Personne n\'a touché…</p>'}</div>`;
+ <div class="panel">${qRank(5)}</div>`;
 }
 
 function draw(r,me,prev){
@@ -942,18 +946,18 @@ function renderHost(){
   const lab=r.step=='fintro'?'▶ Voir les équipes':r.step=='fteams'?'▶ Question 1':r.step=='team'?'▶ C\'est parti !':r.step=='fbilan'?'🏆 Fin : le podium':r.finale&&r.step=='res'&&r.n>=r.of?'▶ Voir le bilan':r.step=='pause'?(r.next=='finale'?'▶ Lancer la GRANDE FINALE':'▶ Lancer : '+(GNAME[r.next]||'')):r.step=='intro'?'▶ Commencer : '+gn:r.step=='prep'?(r.audio?'▶ Passer sans le son':'▶ C\'est lancé !'):r.step=='q'?'▶ Voir la réponse':r.n<r.of?`▶ Question suivante (${r.n+1}/${r.of})`:mixOn?'▶ Fin de « '+gn+' » : classement':'▶ Fin de la manche';
   const fin=r.finale||r.next=='finale';
   const gk=r.type=='pause'?r.next:(r.sub||r.type),pre=r.step=='intro'||r.type=='pause';
-  hostIn.classList.remove('idle');hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
+  hostIn.classList.remove('idle');hostIn.innerHTML=(r.step=='prep'&&r.audio?'':`<button class="b Y wide hmain" data-h="next">${lab}</button>`) /* blind test : on lance avec « LANCER L'EXTRAIT », pas de bouton « passer sans le son » */
    +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
    +(pre&&ORALG.includes(gk)?`<div class="sw2" role="radiogroup" aria-label="Comment on répond"><button class="${S.oralOn?'':'on tel'}" ${S.oralOn?'data-h="oral"':''} role="radio" aria-checked="${!S.oralOn}">📱 Sur téléphone</button><button class="${S.oralOn?'on oral':''}" ${S.oralOn?'':'data-h="oral"'} role="radio" aria-checked="${!!S.oralOn}">🙋 À main levée</button></div>`:'')
    +(S.oral&&S.hideCh&&r.step=='q'?'<button class="b C wide" data-h="showch">👀 Personne ne trouve ? Afficher les choix</button>':'')
-   +(S.oral&&S.oralAns?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
+   +(S.oral&&S.oralAns&&!(r.board&&r.type!='draw')?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
    +(r.board&&r.type!='draw'?(r.team?`<div class="pg"><button class="tA" data-ptsteam="A">${esc(r.team.a)} +250</button><button class="tB" data-ptsteam="B">${esc(r.team.b)} +250</button></div>`:''):ptsGrid())
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
    +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)
    +(mixOn&&!r.finale?`<button class="b K" data-h="skip">⏭ Sauter ${r.type=='pause'?'« '+esc(GNAME[r.next]||'')+' »':'ce jeu'}</button>`:'')
    +((r.step=='q'||r.step=='prep')&&r.type!='pause'?'<button class="b K" data-h="skipq">⏭ Sauter cette question</button>':'')
    +(r.step=='res'&&!r.finale&&r.type!='pause'?'<button class="b K" data-h="endround">⏭ Passer à la manche suivante</button>':'')
-   +(r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:'')
+   +(r.type=='music'&&(r.step=='prep'||r.step=='q')?`<div class="sw2" role="radiogroup" aria-label="Où sort le son"><button class="${S.sonTous?'':'on tel'}" ${S.sonTous?'data-son="0"':''} role="radio" aria-checked="${!S.sonTous}">🔈 Mon téléphone seul</button><button class="${S.sonTous?'on oral':''}" ${S.sonTous?'':'data-son="1"'} role="radio" aria-checked="${!!S.sonTous}">🔊 Tous les téléphones</button></div>`:'')
    +`<div class="hsmall wide">${fin?'':'<button data-h="finale">🏁 Étape finale</button>'}<button data-h="${mixOn?'stopall':'stop'}">⏹ Tout arrêter</button></div>`;
  } else {
   hostIn.classList.add('idle');hostIn.innerHTML=(PTSO?`<div class="wide">${ptsGrid()}</div>`:'')+`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide">Tous les jeux puis la finale. Ou un seul jeu :</p>
