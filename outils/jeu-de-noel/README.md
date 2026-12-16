@@ -71,7 +71,7 @@ curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts
 - Messages client → serveur (`{t:...}`) : `hello` (joueur, `tele:1` pour la
   télé, `key` pour l'animateur), `ans` (réponse : `c`, `m`, `v`, `s`, `t3`),
   `vote`, `tap`, `guess`, `ink` ; animateur : `start` (`game`), `next`,
-  `stop`, `skip`, `oral`, `showch`, `pts` / `ptsUndo` (+250), `guests`,
+  `stop`, `skip`, `skipq`, `oral`, `showch`, `pts` / `ptsUndo` (+250), `guests`,
   `births`, `bonus`, `zero`, `wipe`.
 - Le serveur renvoie à chaque changement `{t:"state"}` calculé pour chaque
   appareil (`view()` dans `worker.js`) ; la page redessine (`render()`).
@@ -111,10 +111,16 @@ de 3 personnes), partie mixte puis grande finale (haut contre bas).
 - Questions drôles : style aimé = célébrité hors contexte, jeu de mots sur
   la vraie réponse, nombre énorme ; pas de réponse juste fausse ni de phrase.
 
+## Fait le 16/12/2026 (suite)
+
+- Quiz et Blind test : à la réponse, la télé montre combien ont choisi
+  chaque réponse (barres, la bonne en vert). Les téléphones ne le voient pas.
+- Animateur : bouton « ⏭ Sauter cette question » pendant une question (tous
+  les jeux), avec confirmation ; personne ne marque, on passe à la suivante
+  (message `skipq`).
+
 ## Pistes en attente (proposées à Paul), dans l'ordre
 
-- Quiz : afficher sur la télé combien ont choisi chaque réponse ; bouton
-  pour sauter une question.
 - Revoir chaque jeu un par un avec Paul (Blind test ensuite), dessin en
   grand sur la télé.
 - Samedi : ajouter les anecdotes de dernière minute, remettre les scores à

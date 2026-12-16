@@ -1128,6 +1128,9 @@ export class Soiree {
     if (m.t == "tour" && r && r.step == "fbilan") { this.clear(); g.mixLoop = false; g.playlist = this.tourList(); return this.nextInPlaylist(); } // nouveau tour après la finale
     if (m.t == "absents" && Array.isArray(m.list)) { g.absents = m.list.map((x) => String(x).trim().slice(0, 30)).filter(Boolean); this.save(); return this.push(); }
     if (m.t == "teaminfo") { g.couples = (m.couples || []).filter((c) => Array.isArray(c) && c.length == 2).map((c) => c.map((x) => String(x).slice(0, 30))); g.filles = (m.filles || []).map((x) => String(x).slice(0, 30)); g.garcons = (m.garcons || []).map((x) => String(x).slice(0, 30)); this.save(); return this.push(); }
+    if (m.t == "skipq" && r && (r.step == "q" || r.step == "prep")) { // sauter la question en cours : personne ne marque, on passe à la suivante
+      this.clear(); r.i++; r.teamShown = false; r.step = "intro2"; return this.beginItem();
+    }
     if (m.t == "skip" && r) { // partie mixte : sauter le jeu en cours (ou le prochain, depuis la pause) sans arrêter la partie
       this.clear(); if (r.type == "pause" && g.playlist) g.playlist.shift();
       this.refill();
@@ -1518,6 +1521,7 @@ export class Soiree {
         if (s.anim) { o.audio = r.audio; if (!r.audio) { o.play = t[0] + " – " + t[1]; o.ok = r.choices.indexOf(r.good); } }
       }
       if (r.answers) { o.done = Object.keys(r.answers).length; o.mine = r.answers[s.pid] ? r.answers[s.pid].c : null; }
+      if (s.tele && r.step == "res" && r.answers && !r.oral) o.counts = o.choices.map((_, k) => Object.values(r.answers).filter((x) => x.c == k).length); // la télé montre combien ont choisi chaque réponse
       if (r.step == "res") { o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0; }
     }
     if (r.type == "rafale") {
