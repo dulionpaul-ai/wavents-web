@@ -910,6 +910,7 @@ export class Soiree {
     }
     if (req.method != "PUT" || !this.env.HOST_KEY || req.headers.get("x-key") !== this.env.HOST_KEY) return new Response("refusé", { status: 403 });
     if (u.searchParams.get("reset") == "1") { await this.state.storage.delete([...f.morphs.map((x) => "img:" + x.id), ...Object.values(f.photos).map((x) => "img:" + x)]); g.faces = { morphs: [], photos: {} }; this.save(); return new Response("vidé"); }
+    if (u.searchParams.get("fw") == "1") { f.fw = JSON.parse(await req.text()); this.save(); return new Response(Object.keys(f.fw).length + " largeurs"); } // largeur et centre de chaque visage (Têtes à trois)
     if (u.searchParams.get("fav") == "1") { // mélanges préférés de Paul : ils sortent en premier
       const L = JSON.parse(await req.text()).map((x) => x.slice().sort().join("|"));
       for (const x of f.morphs) x.fav = L.includes([x.a, x.b].sort().join("|")) ? 1 : 0;
@@ -1117,7 +1118,7 @@ export class Soiree {
       let free = pn.filter((x) => !used.includes(x)); if (free.length < 3) { used.length = 0; free = pn.slice(); this.wrapped = true; }
       const three = shuffle(free).slice(0, 3); used.push(...three);
       const groups = three.map((n) => shuffle([n, ...shuffle(pn.filter((x) => x != n)).slice(0, 3)]));
-      out.push({ k: "tete", q: "Têtes à trois : à qui sont ces morceaux ?", ims: three.map((n) => P[n]), names: three, groups, oks: groups.map((gr, i) => gr.indexOf(three[i])) });
+      out.push({ k: "tete", q: "Têtes à trois : à qui sont ces morceaux ?", ims: three.map((n) => P[n]), fw: three.map((n) => ((g.faces.fw || {})[n] || null)), names: three, groups, oks: groups.map((gr, i) => gr.indexOf(three[i])) });
     }
     return out;
   }
@@ -1483,7 +1484,7 @@ export class Soiree {
       if (it.qe) { o.qe = it.qe; o.img = it.qe == "photo" ? it.img : null; o.fx = it.fx; o.fy = it.fy; o.clues = it.clues || null; if (r.step == "res") { o.who = it.who; o.whoImg = it.qe == "photo" ? it.img : it.pimg || null; o.date = it.date || null; } }
       if (r.step == "res") o.why = it.why || EXPL[it.q] || null;
       o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : it.k == "multi" ? a.mm : it.k == "txt" ? a.s : it.k == "tete" ? a.t3 : a.c) : null;
-      if (it.k == "tete") { o.ims = it.ims; o.groups = it.groups; if (r.step == "res") o.names = it.names; }
+      if (it.k == "tete") { o.ims = it.ims; o.fw = it.fw; o.groups = it.groups; if (r.step == "res") o.names = it.names; }
       if (r.step == "res") {
         o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0;
         if (it.k == "proche") { o.ans = it.ans; o.prox = r.prox.map((x) => ({ name: g.players[x.pid]?.name || "?", col: g.players[x.pid]?.col || 0, v: x.v, pts: r.gains[x.pid] || 0 })); }

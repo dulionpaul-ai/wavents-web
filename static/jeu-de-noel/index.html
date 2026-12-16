@@ -133,7 +133,7 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 @keyframes podin{from{opacity:0;transform:translateY(60px) scale(.5)}to{opacity:1;transform:none}}
 .bigface{width:170px;height:170px;border-radius:50%;object-fit:cover;display:block;margin:6px auto 0;border:6px solid var(--y);box-shadow:0 0 0 6px #ffd23f44,0 0 36px #ffd23f99;animation:bnc .9s cubic-bezier(.3,1.7,.5,1)}
 @keyframes bnc{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.08)}100%{transform:none}}
-#ttc{width:min(62vw,250px);display:block;margin:4px auto 6px;border-radius:14px}
+#ttc{width:min(52vw,210px);display:block;margin:4px auto 6px;border-radius:14px}
 .tt{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px;align-items:center;margin-top:6px}
 .tt>b{grid-row:span 2;font-family:"Lilita One";font-size:15px;color:var(--soft);writing-mode:vertical-rl;transform:rotate(180deg)}
 .tt .b{min-height:44px;font-size:15px;padding:6px}
@@ -544,8 +544,11 @@ function quiz(r,me){
 let MQ=null,MS=[],QT=null,T3=[-1,-1,-1],T3K=null;
 // Têtes à trois : on recolle 3 bandes (haut, yeux, bas) de 3 portraits alignés, avec un petit espace entre elles
 const TB=[0,115,178,300],TGAP=8;
-function drawTete(ims){const c=document.getElementById('ttc');if(!c)return;const x=c.getContext('2d');x.fillStyle='#0000';x.clearRect(0,0,c.width,c.height);
- ims.forEach((id,i)=>{const im=new Image();im.onload=()=>{if(!c.isConnected)return;x.drawImage(im,0,TB[i]*im.naturalHeight/300,im.naturalWidth,(TB[i+1]-TB[i])*im.naturalHeight/300,0,TB[i]+i*TGAP,300,TB[i+1]-TB[i])};im.src=IMG(id)})}
+// Chaque visage est mis à la même largeur (joue à joue = 176 px) et recentré, autour des yeux (150, 135)
+function drawTete(ims,fw){const c=document.getElementById('ttc');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ ims.forEach((id,i)=>{const im=new Image();im.onload=()=>{if(!c.isConnected)return;const f=(fw||[])[i],k=f?176/f[0]:1,cx=f?f[1]:150,u=im.naturalWidth/300,y0=TB[i],y1=TB[i+1],dy=y0+i*TGAP;
+  x.save();x.beginPath();x.rect(0,dy,240,y1-y0);x.clip();x.fillStyle='#1a1440';x.fillRect(0,dy,240,y1-y0);
+  x.drawImage(im,0,0,im.naturalWidth,im.naturalHeight,120-cx*k,dy+(0-135)*k+(135-y0),300*k,300*k);x.restore()};im.src=IMG(id)})}
 const KIND={tete:'Têtes à trois',txt:'Énigme',calc:'Calcul',vf:'Vrai ou faux',cult:'Culture',enig:'Énigme',proche:'Le plus proche',fam:'Famille',multi:'Plusieurs réponses'};
 // Qui est-ce ? en pixels : 10 étapes, une toutes les 2 secondes, en petits pas réguliers
 const QEL=[5,8,12,16,30],QES=[0,3,7,11,18],QIMG={}; // étapes moins nombreuses, longue étape « presque sûr » (16) de 11 à 18 s
@@ -564,8 +567,8 @@ function rafale(r,me){
   const btns=()=>r.groups.map((gr,b)=>`<div class="tt"><b>${LB[b]}</b>${gr.map((n,i)=>{const ok=res&&r.oks[b]==i,mine=T3[b]==i;return `<button class="b ${res?(ok?'G':mine?'R':'K'):mine?'Y mine':'K'}" ${res?'disabled':`data-t3="${b},${i}"`}>${mine&&!res?'✔ ':''}${esc(n)}</button>`}).join('')}</div>`).join('');
   const foot=res?`${r.gain?`<div class="pts" style="color:var(--g);margin:6px 0 0">+${fmt(r.gain)}</div>`:'<p class="soft" style="margin:6px 0 0">Raté pour toi…</p>'}<p style="margin:4px 0;font-weight:700">${r.names.map((n,b)=>LB[b]+' : <b style="color:var(--y)">'+esc(n)+'</b>').join(' · ')}</p><div class="panel">${ranking(3,'q')}</div>`:`<p class="soft" id="ttd">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
   if(!res&&document.getElementById(k)){document.getElementById('ttb').innerHTML=btns();document.getElementById('ttd').textContent=`${r.done} réponse${r.done>1?'s':''} sur ${r.total}`;return}
-  app.innerHTML=top+`<canvas id="ttc" width="300" height="${300+2*TGAP}"></canvas><div id="${res?'':k}"></div><div id="ttb">${btns()}</div>${foot}`;
-  drawTete(r.ims);return;
+  app.innerHTML=top+`<canvas id="ttc" width="240" height="${300+2*TGAP}"></canvas><div id="${res?'':k}"></div><div id="ttb">${btns()}</div>${foot}`;
+  drawTete(r.ims,r.fw);return;
  }
  if(r.kind=='txt'){ // énigme à réponse libre : on écrit, on peut changer jusqu'à la fin
   if(!res){
