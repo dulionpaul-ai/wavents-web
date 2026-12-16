@@ -38,7 +38,7 @@ input::placeholder{color:#8f86d9}
 .q{font-family:"Lilita One";font-size:clamp(22px,6vw,28px);text-align:center;line-height:1.15;margin:10px 0 14px}
 .avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 6px;margin-top:10px}
 .av{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-size:15px;text-align:center;border-radius:16px;padding:6px 2px}
-.av svg{width:54px;height:54px}
+.av svg,.av .fa{width:54px;height:54px}
 .av span{max-width:100%;overflow-wrap:anywhere;padding:0 6px;border-radius:8px}
 .av.on span{background:var(--y);color:#3a2300}
 .av.on svg{transform:scale(1.12)}
@@ -477,7 +477,7 @@ function lobby(me){
  const on=S.players.filter(p=>p.on).length,any=S.players.some(p=>p.score>0);
  app.innerHTML=`<h1 style="font-size:clamp(34px,10vw,48px)">SALUT ${esc(me.name.toUpperCase())} !</h1>
  <p class="soft">${S.anim?'Vous animez : lancez une manche en bas.':'La prochaine manche arrive…'}</p>
- <div class="avs">${S.players.map(p=>`<div class="av ${p.pid==S.me?'on':''} ${p.on?'':'off'}" data-pid="${p.pid}">${av(p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div>
+ <div class="avs">${S.players.map(p=>`<div class="av ${p.pid==S.me?'on':''} ${p.on?'':'off'}" data-pid="${p.pid}">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div>
  <p class="soft">${on} joueur${on>1?'s':''} dans la salle</p>
  ${S.anim&&showQR?`<div class="qr">${qrSvg()}</div><p class="soft">${LINK.replace('https://','')}</p>`:''}
  ${any?`<div class="panel"><h2>Classement</h2>${ranking(5)}</div>`:''}
