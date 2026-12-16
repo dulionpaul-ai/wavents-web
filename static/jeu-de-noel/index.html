@@ -61,8 +61,9 @@ button.av:active svg{transform:scale(.92)}
 .res span:last-child{text-align:right}
 .rank{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:6px 12px;font-weight:700;margin-top:7px}
 .rank svg{width:30px;height:30px;flex:none}
+.rank.qrow .qt{margin-left:auto;color:var(--soft);font-weight:600;font-size:.9em}.rank.qrow .sc{margin-left:14px;min-width:3.6em;text-align:right}
 .rank .sc{margin-left:auto;font-variant-numeric:tabular-nums}
-.rank.me{background:var(--y);color:#3a2300}
+.rank .bon{margin-left:auto;background:var(--g);color:#06351b;border-radius:10px;padding:1px 8px;font-family:'Lilita One';animation:bnc .5s}.rank .bon+.sc{margin-left:10px}.rank.me{background:var(--y);color:#3a2300}
 .rank{position:relative}.crown{position:absolute;left:4px;top:-15px;font-size:20px;animation:bob 1.2s ease-in-out infinite}
 .gain{position:absolute;right:10px;top:-11px;font:400 16px 'Lilita One';color:var(--g);background:#0d3b22;border-radius:10px;padding:0 8px;animation:gpop 5s ease-out both}
 .lead{font:400 22px 'Lilita One';color:var(--y);text-align:center;margin:4px 0 2px;animation:zoom .7s .9s cubic-bezier(.3,1.6,.5,1) both}
@@ -163,18 +164,18 @@ body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:no
 #tleft{position:fixed;left:0;top:0;transform-origin:0 0;width:600px;overflow:hidden}
 #tside{position:fixed;right:0;top:0;transform-origin:100% 0;width:380px;padding:18px 18px 0 0}
 /* classement télé : grandes lignes lisibles ; s'il y a trop de monde, la liste descend doucement puis remonte (on voit surtout le haut) */
-#tside .tsv{overflow:hidden}#tside .tsl .rank{font-size:24px;padding:6px 14px;gap:12px;margin-top:7px}#tside .tsl .rank .fa,#tside .tsl .rank svg{width:40px;height:40px;flex:none}#tside .tsl .rank .sc{font-size:26px;color:var(--y)}#tside .tsl.roll{animation:troll 24s ease-in-out infinite}@keyframes troll{0%,45%{transform:none}60%,78%{transform:translateY(var(--d))}93%,100%{transform:none}}
+#tside .tsv{overflow:hidden}.tbig .rank{font-size:26px;padding:8px 16px}.tbig .rank svg,.tbig .rank .fa{width:44px;height:44px}.tbig .rank .sc{font-size:28px;color:var(--y)}#tside .tsl .rank{font-size:24px;padding:6px 14px;gap:12px;margin-top:7px}#tside .tsl .rank .fa,#tside .tsl .rank svg{width:40px;height:40px;flex:none}#tside .tsl .rank .sc{font-size:26px;color:var(--y)}#tside .tsl.roll{animation:troll 24s ease-in-out infinite}@keyframes troll{0%,45%{transform:none}60%,78%{transform:translateY(var(--d))}93%,100%{transform:none}}
 #tside .rank.bump{background:#38d97a55;box-shadow:0 0 0 2px var(--g);transition:background .4s}
 body.tele #toast{left:auto!important;right:2vw;bottom:3vh;transform:none;max-width:30vw}
 #tside h2{font-family:'Lilita One';margin:0 0 6px;text-align:center;font-size:26px;color:var(--y)}
-body.tele #app button{pointer-events:none}
+body.tele #app button{pointer-events:none}body.tele #app form{display:none} /* la télé ne joue pas : pas de case à remplir */
 #tgo{position:fixed;inset:0;z-index:40;background:#160f3dee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lilita One';font-size:5vh;text-align:center;gap:3vh;cursor:pointer}
 .bd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .bdr{font:inherit;color:inherit;border:0;text-align:left;cursor:pointer;display:flex;align-items:center;gap:7px;background:#ffffff14;border-radius:12px;padding:5px 7px;font-size:14px;line-height:1.15;opacity:.55}
 .bdr .fa,.bdr svg{width:30px;height:30px;flex:none}.bdr div{flex:1;overflow:hidden}.bdr span{color:var(--soft)}.bdr i{font-style:normal;font-weight:700;color:var(--g)}
 .bdr:active{transform:scale(.95)}.bdr.in{opacity:1;background:#ffffff26}.bdr.ok{opacity:1;background:#38d97a40}.bdr.ko{opacity:1;background:#ff4d6d33}
 body.host [data-pid]{cursor:pointer}.hit{animation:hit .5s}@keyframes hit{30%{transform:scale(.93);box-shadow:0 0 0 4px var(--g)}}
-.rost{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rost div{width:76px;text-align:center;font-size:13px;font-weight:700;opacity:.3;filter:grayscale(1);transition:.3s}.rost div.on{opacity:1;filter:none;transform:scale(1.06)}.rost .fa,.rost svg{width:52px;height:52px;display:block;margin:0 auto 2px}.rost.res div{opacity:1;filter:grayscale(1) brightness(.7);border-radius:12px;padding:4px 2px}.rost.res div.ok{filter:none;background:#22c55e;color:#06230f;transform:scale(1.06)}.rost.res div.ko{filter:none;background:#f4a7b0;color:#4a1220}.rost small{display:block;font-size:11px}
+.rost{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rost div{width:76px;text-align:center;font-size:13px;font-weight:700;opacity:.3;filter:grayscale(1);transition:.3s}.rost div.on{opacity:1;filter:none;transform:scale(1.06)}.rost .fa,.rost svg{width:52px;height:52px;display:block;margin:0 auto 2px}.rost.res div{opacity:1;filter:grayscale(1) brightness(.7);border-radius:12px;padding:4px 2px}.rost.res div.ok{filter:none;transform:scale(1.06)}.rost.res div.ok small{color:var(--g)}.rost.res div.ko{filter:none;opacity:.8}.rost.res div.ko small{color:var(--r)}.rost small{display:block;font-size:13px;font-weight:700}
 .rost span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
@@ -331,10 +332,17 @@ function pause(r){
  <div class="panel"><h2>Classement</h2>${ranking(99,'round')}</div><p class="soft">${r.mixLeft>1?`Encore ${r.mixLeft-1} jeu${r.mixLeft>2?'x':''} avant la grande finale.`:''}</p>`;
 }
 // Classement : mode 'q' (depuis la dernière question) ou 'round' (depuis le début du jeu) = animé
+function qRank(n){ // fin de question : le classement de CETTE question (points gagnés, temps), pas le classement général
+ const B=qSnap,T=Object.fromEntries(((S.r&&S.r.times)||[]).map(x=>[x.pid,x]));
+ const L=S.players.map(p=>({p,d:B&&B.s[p.pid]!=null?Math.max(0,p.score-B.s[p.pid]):(T[p.pid]?T[p.pid].gain:0),t:T[p.pid]})).sort((a,b)=>b.d-a.d||((a.t?a.t.ms:1e9)-(b.t?b.t.ms:1e9))||a.p.name.localeCompare(b.p.name,'fr'));
+ const i=L.findIndex(x=>x.p.pid==S.me);
+ const row=(x,k)=>`<div class="rank qrow ${x.p.pid==S.me?'me':''}" data-pid="${x.p.pid}">${face(x.p.name,x.p.col)}<span>${k+1}. ${esc(x.p.name)}</span><span class="qt">${x.d&&x.t&&x.t.ms!=null?secs(x.t.ms):''}</span><span class="sc" style="color:${x.d?'var(--g)':'var(--r)'}">+${fmt(x.d)}</span></div>`;
+ return `<h2 style="text-align:center;margin:0 0 4px;font-size:20px">Sur cette question</h2>`+L.slice(0,n).map(row).join('')+(i>=n?row(L[i],i):'');
+}
 function ranking(n,mode){
  const L=sorted(),i=L.findIndex(p=>p.pid==S.me),B=mode=='round'?roundSnap:mode=='q'?qSnap:null;
  const row=(p,k)=>{const was=B&&B.r[p.pid]!=null?B.r[p.pid]:k,d=was-k,from=B&&B.s[p.pid]!=null?B.s[p.pid]:p.score;
-  return `<div class="rank ${p.pid==S.me?'me':''}" data-pid="${p.pid}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B&&from<p.score?from:p.score)}</span></div>`};
+  return `<div class="rank ${p.pid==S.me?'me':''}" data-pid="${p.pid}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span>${bonusOf(p.pid)}<span class="sc">${fmt(B&&from<p.score?from:p.score)}</span></div>`};
  let lead='';if(B){const old=Object.entries(B.r).find(([,k])=>k==0);if(L[0]&&L[0].score>0&&old&&old[0]!=L[0].pid)lead=`<div class="lead">${esc(L[0].name)} prend la tête !</div>`}
  if(B)requestAnimationFrame(animRanks);
  const sp=mode=='q'&&S.r&&/^(quiz|music|rafale)$/.test(S.r.type)?'<p class="speed" style="margin:0 0 6px">⚡ Plus tu réponds vite, plus ça rapporte !</p>':'';
@@ -444,7 +452,7 @@ function render(prev){
  if(TELE&&r.step=='q'&&r.roster){const A=new Set(r.answered||[]),n=r.roster.filter(p=>A.has(p.pid)).length; /* la télé montre qui a répondu, pas quoi */
   app.insertAdjacentHTML('beforeend',`<div class="panel"><h2 style="text-align:center">Ont répondu : ${n} sur ${r.roster.length}</h2><div class="rost">${r.roster.map(p=>`<div class="${A.has(p.pid)?'on':''}">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div></div>`)}
  if(TELE&&r.step=='res'&&r.times&&r.roster){const T=Object.fromEntries(r.times.map(x=>[x.pid,x])),pn=app.querySelector('.panel'),nb=r.times.filter(x=>x.gain).length; /* à la réponse : vert = juste, rouge pastel = faux, gris = pas répondu */
-  const h=`<div class="panel"><h2 style="text-align:center">${nb} bonne${nb>1?'s':''} réponse${nb>1?'s':''}</h2><div class="rost res">${r.roster.map(p=>{const x=T[p.pid];return `<div class="${x?(x.gain?'ok':'ko'):''}">${face(p.name,p.col)}<span>${esc(p.name)}</span>${x?(x.gain?`<small>+${fmt(x.gain)} · ${secs(x.ms)}</small>`:'<small>+0</small>'):''}</div>`}).join('')}</div></div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
+  const h=`<div class="panel"><h2 style="text-align:center">${nb} bonne${nb>1?'s':''} réponse${nb>1?'s':''}</h2><div class="rost res">${r.roster.slice().sort((p,q)=>{const x=T[p.pid],y=T[q.pid],gx=x&&x.gain?0:1,gy=y&&y.gain?0:1;return gx-gy||(gx==0?(x.ms-y.ms):0)}).map(p=>{const x=T[p.pid];return `<div class="${x?(x.gain?'ok':'ko'):''}">${face(p.name,p.col)}<span>${esc(p.name)}</span>${x?(x.gain?`<small>+${fmt(x.gain)} · ${secs(x.ms)}</small>`:'<small>+0</small>'):''}</div>`}).join('')}</div></div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
  else if(TELE&&r.step=='res'&&r.times){
 const pn=app.querySelector('.panel');const h=`<div class="panel"><h2 style="text-align:center">Points de la question</h2>${r.times.slice(0,8).map(x=>`<div class="rank">${face(x.name,x.col)}<span>${esc(x.name)}</span><span class="sc">${x.gain?`<b style="color:var(--g)">+${fmt(x.gain)}</b> · ${secs(x.ms)}`:'<b style="color:var(--r)">+0</b>'}</span></div>`).join('')||'<p class="soft">Personne n\'a répondu.</p>'}</div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
  if(TELE&&r.step=='res'&&r.counts){const mx=Math.max(1,...r.counts),pn=app.querySelector('.panel'); /* quiz : combien ont choisi chaque réponse, la bonne en vert */
@@ -467,7 +475,7 @@ const pn=app.querySelector('.panel');const h=`<div class="panel"><h2 style="text
 
 function fx(r,prev){
  const k=r.type+r.n+r.step;if(k==lastFx)return;lastFx=k;
- if(r.step=='intro'||r.step=='fintro'){roundSnap=snap();sfx.intro();buzz(80)}
+ if(r.step=='intro'||r.step=='fintro'){roundSnap=snap();lobbyAnim=false;sfx.intro();buzz(80)}
  if(r.step=='team'||r.step=='fteams'){sfx.intro();buzz([60,60,60])}
  if(r.step=='fbilan'){sfx.good();confetti(60)}
  if(r.step=='q'){snapRanks();buzz(40)}
@@ -643,7 +651,7 @@ function quiz(r,me){
   const okTxt=Array.isArray(r.choices[r.ok])?r.choices[r.ok].join(' · '):r.choices[r.ok];
   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
   <p style="margin:0;font-weight:600">La réponse : <b style="color:var(--y)">${esc(r.songTxt||okTxt)}</b></p></div>
-  <div class="panel">${ranking(5,'q')}</div>`;
+  <div class="panel">${qRank(5)}</div>`;
   return;
  }
  const ML=r.malus=='let'&&!res,LT=(i,t)=>ML?letSpans(r,i,t):esc(t);
@@ -677,7 +685,7 @@ function rafale(r,me){
   const LB=['Haut','Yeux','Bas'],k='tt'+r.n;
   if(T3K!==k){T3K=k;T3=Array.isArray(r.mine)?r.mine.slice():[-1,-1,-1]}
   const btns=()=>r.groups.map((gr,b)=>`<div class="tt"><b>${LB[b]}</b>${gr.map((n,i)=>{const ok=res&&r.oks[b]==i,mine=T3[b]==i;return `<button class="b ${res?(ok?'G':mine?'R':'K'):mine?'Y mine':'K'}" ${res?'disabled':`data-t3="${b},${i}"`}>${mine&&!res?'✔ ':''}${esc(n)}</button>`}).join('')}</div>`).join('');
-  const foot=res?`${r.gain?`<div class="pts" style="color:var(--g);margin:6px 0 0">+${fmt(r.gain)}</div>`:'<p class="soft" style="margin:6px 0 0">Raté pour toi…</p>'}<p style="margin:4px 0;font-weight:700">${r.names.map((n,b)=>LB[b]+' : <b style="color:var(--y)">'+esc(n)+'</b>').join(' · ')}</p><div class="panel">${ranking(3,'q')}</div>`:`<p class="soft" id="ttd">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
+  const foot=res?`${r.gain?`<div class="pts" style="color:var(--g);margin:6px 0 0">+${fmt(r.gain)}</div>`:'<p class="soft" style="margin:6px 0 0">Raté pour toi…</p>'}<p style="margin:4px 0;font-weight:700">${r.names.map((n,b)=>LB[b]+' : <b style="color:var(--y)">'+esc(n)+'</b>').join(' · ')}</p><div class="panel">${qRank(3)}</div>`:`<p class="soft" id="ttd">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
   if(!res&&document.getElementById(k)){document.getElementById('ttb').innerHTML=btns();document.getElementById('ttd').textContent=`${r.done} réponse${r.done>1?'s':''} sur ${r.total}`;return}
   app.innerHTML=top+`<canvas id="ttc" width="240" height="${300+2*TGAP}"></canvas><div id="${res?'':k}"></div><div id="ttb">${btns()}</div>${foot}`;
   drawTete(r.ims,r.fw);return;
@@ -690,7 +698,7 @@ function rafale(r,me){
    const f=document.getElementById(key),i=document.getElementById('txi');setTimeout(()=>i.focus(),50);f.onsubmit=e=>{e.preventDefault();const v=String(i.value).trim();if(!v)return;sfx.pop();send({t:'ans',s:v});S.r.mine=v;i.value='';render(S)};
   } else {
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.ans)}</b></p>${r.mine!=null&&!r.gain?`<p class="soft" style="margin:4px 0 0">Tu as écrit : ${esc(r.mine)}</p>`:''}<p class="soft" style="margin:4px 0 0">${r.found&&r.found.length?'Trouvé par '+esc(r.found.join(', ')):'Personne n\'a trouvé !'}</p></div><div class="panel">${ranking(3,'q')}</div>`;
+   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.ans)}</b></p>${r.mine!=null&&!r.gain?`<p class="soft" style="margin:4px 0 0">Tu as écrit : ${esc(r.mine)}</p>`:''}<p class="soft" style="margin:4px 0 0">${r.found&&r.found.length?'Trouvé par '+esc(r.found.join(', ')):'Personne n\'a trouvé !'}</p></div><div class="panel">${qRank(3)}</div>`;
   }
   return;
  }
@@ -698,8 +706,8 @@ function rafale(r,me){
   if(!res){
    const key='px'+r.n;
    if(document.getElementById(key)&&!ans){const d=document.getElementById('pxd');if(d)d.textContent=`${r.done} réponse${r.done>1?'s':''} sur ${r.total}`;return}
-   app.innerHTML=top+`<div class="q">${esc(r.q)}</div>${ans?`<div class="big" style="color:var(--y)">${fmt(r.mine)} ${esc(r.unit)}</div><p class="soft">Réponse envoyée !</p>`:`<form id="${key}" class="g1"><input id="pxi" type="number" inputmode="decimal" step="any" placeholder="Ton estimation${r.unit?' ('+esc(r.unit)+')':''}" aria-label="Ton estimation"><button class="b O">VALIDER</button></form>`}<p class="soft" id="pxd">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
-   const f=document.getElementById(key);if(f){const i=document.getElementById('pxi');setTimeout(()=>i.focus(),50);f.onsubmit=e=>{e.preventDefault();const v=parseFloat(String(i.value).replace(',','.'));if(!isFinite(v))return;sfx.pop();send({t:'ans',v});S.r.mine=v;render(S)}}
+   app.innerHTML=top+`<div class="q">${esc(r.q)}</div>${ans?`<div class="big" style="color:var(--y)">${fmt(r.mine)} ${esc(r.unit)}</div><p class="soft">Réponse envoyée !</p>`:`<form id="${key}" class="g1"><input id="pxi" type="text" inputmode="decimal" autocomplete="off" placeholder="Ton estimation${r.unit?' ('+esc(r.unit)+')':''}" aria-label="Ton estimation"><button class="b O">VALIDER</button></form>`}<p class="soft" id="pxd">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
+   const f=document.getElementById(key);if(f){const i=document.getElementById('pxi');setTimeout(()=>i.focus(),50);i.oninput=()=>{const A={'&':'1','é':'2','"':'3',"'":'4','(':'5','-':'6','è':'7','_':'8','ç':'9','à':'0'};const v=i.value.split('').map(c=>A[c]||c).join('').replace(/[^0-9.,]/g,'');if(v!=i.value)i.value=v}; /* clavier AZERTY sans Maj : on écrit quand même des chiffres */f.onsubmit=e=>{e.preventDefault();const v=parseFloat(String(i.value).replace(',','.'));if(!isFinite(v))return;sfx.pop();send({t:'ans',v});S.r.mine=v;render(S)}}
   } else {
    app.innerHTML=top+`<div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q)}</div><div class="big" style="color:var(--y)">${fmt(r.ans)} ${esc(r.unit)}</div>
    ${r.gain?`<div class="pts" style="color:var(--g);font-size:48px">+${fmt(r.gain)}</div>`:''}
@@ -717,7 +725,7 @@ function rafale(r,me){
    app.innerHTML=top+head+`<p class="soft" style="margin:0 0 8px">${done?'Réponse enregistrée (tu peux encore changer).':'Touche le bon prénom (tu peux changer d\'avis, mais le temps compte)'}</p><div class="g3n">${r.choices.map((c,i)=>`<button class="b ${r.mine===i?'Y mine':'K'}" data-ans="${i}">${esc(c)}</button>`).join('')}</div><p class="soft">${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
   } else {
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:4px 0">${r.gain?`<div class="ti" style="font-size:28px;color:var(--g)">BRAVO !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:28px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-   ${r.whoImg?`<img class="mix" style="width:min(50vw,200px)" src="${IMG(r.whoImg)}" alt="">`:''}<div class="big" style="font-size:30px;color:var(--y);margin:0">C'était ${esc(r.who)} !</div>${r.date?`<p class="soft" style="margin:4px 0 0">Né·e le ${esc(r.date)}</p>`:''}</div><div class="panel">${ranking(3,'q')}</div>`;
+   ${r.whoImg?`<img class="mix" style="width:min(50vw,200px)" src="${IMG(r.whoImg)}" alt="">`:''}<div class="big" style="font-size:30px;color:var(--y);margin:0">C'était ${esc(r.who)} !</div>${r.date?`<p class="soft" style="margin:4px 0 0">Né·e le ${esc(r.date)}</p>`:''}</div><div class="panel">${qRank(3)}</div>`;
   }
   return;
  }
@@ -730,7 +738,7 @@ function rafale(r,me){
   } else {
    const nf=r.mine?r.mine.filter(i=>r.oks.includes(i)).length:0;
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:4px 0">${r.gain?`<div class="ti" style="font-size:28px;color:var(--g)">${nf==2?'LES DEUX !':'UN SUR DEUX !'}</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>`:`<div class="ti" style="font-size:28px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-   <div class="rev"><figure><img src="${IMG(r.reveal[0][1])}" alt="">${esc(r.reveal[0][0])}</figure><figure><img src="${IMG(r.img)}" alt="">=</figure><figure><img src="${IMG(r.reveal[1][1])}" alt="">${esc(r.reveal[1][0])}</figure></div></div><div class="panel">${ranking(3,'q')}</div>`;
+   <div class="rev"><figure><img src="${IMG(r.reveal[0][1])}" alt="">${esc(r.reveal[0][0])}</figure><figure><img src="${IMG(r.img)}" alt="">=</figure><figure><img src="${IMG(r.reveal[1][1])}" alt="">${esc(r.reveal[1][0])}</figure></div></div><div class="panel">${qRank(3)}</div>`;
   }
   return;
  }
@@ -743,13 +751,13 @@ function rafale(r,me){
    <p class="soft">${done?'Réponse enregistrée. ':''}${r.done} réponse${r.done>1?'s':''} sur ${r.total}</p>`;
   } else {
    app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.oks.map(i=>r.choices[i]).join(' et '))}</b></p></div><div class="panel">${ranking(3,'q')}</div>`;
+   <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.oks.map(i=>r.choices[i]).join(' et '))}</b></p></div><div class="panel">${qRank(3)}</div>`;
   }
   return;
  }
  if(res){
   app.innerHTML=top+`<div class="splash" style="min-height:0;padding:8px 0">${r.gain?`<div class="ti" style="font-size:30px;color:var(--g)">BONNE RÉPONSE !</div><div class="pts" style="color:var(--g)">+${fmt(r.gain)}</div>${r.bonus?`<p class="soft" style="margin:0">dont +${r.bonus} de série</p>`:''}`:`<div class="ti" style="font-size:30px;color:var(--r)">${r.mine==null?'TROP TARD !':'RATÉ !'}</div>`}
-  <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.choices[r.ok])}</b></p></div><div class="panel">${ranking(3,'q')}</div>`;
+  <p style="margin:0;font-weight:600">${esc(r.q)} <b style="color:var(--y)">${esc(r.choices[r.ok])}</b></p></div><div class="panel">${qRank(3)}</div>`;
   return;
  }
  const vf=r.kind=='vf';
@@ -865,7 +873,7 @@ function oralRes(r){
  app.innerHTML=`<div class="oban">🙋 À MAIN LEVÉE</div><div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span></div><div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q||'')}</div>
  <div class="ti" style="text-align:center;font-size:22px;margin-top:8px">LA RÉPONSE</div><div class="big" style="color:var(--y);font-size:clamp(28px,8vw,44px)">${esc(S.oralAns||'')}</div>
  ${og.length?`<div class="avs">${og.map(x=>{const p=S.players.find(q=>q.pid==x.pid)||{};return `<div class="av on" data-pid="${x.pid}">${face(x.name,p.col||0)}<span>${esc(x.name)} <b style="color:var(--g)">+${fmt(x.pts)}</b></span></div>`}).join('')}</div>`:'<p class="soft">Pas encore de points donnés.</p>'}
- <div class="panel">${ranking(5,'q')}</div>`;
+ <div class="panel">${qRank(5)}</div>`;
  app.querySelectorAll('.speed').forEach(x=>x.remove());
 }
 // Petit badge « +250 » dans le coin de la case touchée (écran de l'animateur) ; les appuis rapprochés s'additionnent
@@ -899,21 +907,27 @@ function teleFit(){
  sd.style.transform=`scale(${k2})`;sd.style.height=(H/k2)+'px';
 }
 addEventListener('resize',()=>{teleFit();if(S)render(S)});
+const BON={}; // points donnés par l'animateur : affichés 5 s dans la ligne du joueur (cumulés : 3 appuis = +750)
+function bonusOf(pid){const t=S&&S.toast;if(t&&t.pid){const o=BON[t.pid];if(!o||o.id!=t.id||o.s!=t.sum){BON[t.pid]={id:t.id,s:t.sum,at:Date.now()};clearTimeout(bonusOf.k);bonusOf.k=setTimeout(()=>{if(S)render(S)},5100)}}
+ const o=BON[pid];return o&&Date.now()-o.at<5000&&o.s?`<b class="bon">${o.s>0?'+':''}${fmt(o.s)}</b>`:''}
 function teleSide(){
  teleFit();const sd=document.getElementById('tside');if(!sd)return;
- const L=sorted().slice(0,S.r?25:6);
+ const L=!S.r&&bigBoard()?[]:sorted().slice(0,S.r?25:6);
  const old={};sd.querySelectorAll('.rank[data-pid]').forEach(e=>old[e.dataset.pid]={y:e.getBoundingClientRect().top,s:+e.dataset.s});
- sd.innerHTML=`<h2>CLASSEMENT</h2><div class="tsv"><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')}</div></div>
+ sd.innerHTML=`${L.length?'<h2>CLASSEMENT</h2>':''}<div class="tsv"><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span>${bonusOf(p.pid)}<span class="sc">${fmt(p.score)}</span></div>`).join('')}</div></div>
  ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">Scannez pour jouer</p>`}`;
  // jusqu'à 20 joueurs : la liste se réduit pour tenir ; quand des points arrivent, les lignes glissent et les scores montent en douceur
- const box=sd.querySelector('.tsl'),vw=sd.querySelector('.tsv'),room=sd.clientHeight-vw.offsetTop-(S.r?110:10);vw.style.height=room+'px';const over=box.scrollHeight-room+12;
+ const box=sd.querySelector('.tsl'),vw=sd.querySelector('.tsv'),room=sd.clientHeight-vw.offsetTop-(S.r?110:10);vw.style.height=(L.length?room:0)+'px';const over=L.length?box.scrollHeight-room+12:0;
  if(over>0){box.classList.add('roll');box.style.setProperty('--d',-over+'px');box.style.animationDelay=-(Date.now()%24000)+'ms'} // l'animation continue sans à-coup quand la liste est redessinée
  box.querySelectorAll('.rank').forEach(el=>{const o=old[el.dataset.pid];if(!o)return;const r=el.getBoundingClientRect(),sc=r.height/el.offsetHeight||1,dy=(o.y-r.top)/sc,to=+el.dataset.s;
   if(Math.abs(dy)>1){el.style.transform=`translateY(${dy}px)`;el.offsetWidth;el.style.transition='transform 1s cubic-bezier(.25,.9,.3,1)';el.style.transform=''}
   if(to!=o.s){const t=el.querySelector('.sc'),t0=performance.now();el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),1200);const f=n=>{const x=Math.min(1,(n-t0)/1000);t.textContent=fmt(Math.round(o.s+(to-o.s)*(1-Math.pow(1-x,3))));if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)}});
 }
+let lobbyAnim=false; // fin de manche sur la télé : le classement s'anime une fois, puis reste affiché
+function bigBoard(){return !!(roundSnap&&S.players.some(p=>p.score>0))}
 function teleLobby(){
  const on=S.players.filter(p=>p.on);
+ if(bigBoard()){if(!lobbyAnim)animKey=undefined;app.innerHTML=`<h1 style="margin-top:10px;font-size:52px">CLASSEMENT</h1><div class="panel tbig">${ranking(25,lobbyAnim?null:'round')}</div>`;if(!lobbyAnim)setTimeout(()=>{lobbyAnim=true},9000);return}
  app.innerHTML=`<h1 style="margin-top:30px;font-size:56px">LE JEU<br>DE NOËL</h1><p class="soft" style="font-size:22px">Scannez le QR code à droite avec votre téléphone pour jouer !</p>
  <div class="avs">${on.map(p=>`<div class="av">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div><p class="soft">${on.length} joueur${on.length>1?'s':''} connecté${on.length>1?'s':''}</p>`;
 }
@@ -937,6 +951,7 @@ function renderHost(){
    +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)
    +(mixOn&&!r.finale?`<button class="b K" data-h="skip">⏭ Sauter ${r.type=='pause'?'« '+esc(GNAME[r.next]||'')+' »':'ce jeu'}</button>`:'')
    +((r.step=='q'||r.step=='prep')&&r.type!='pause'?'<button class="b K" data-h="skipq">⏭ Sauter cette question</button>':'')
+   +(r.step=='res'&&!r.finale&&r.type!='pause'?'<button class="b K" data-h="endround">⏭ Passer à la manche suivante</button>':'')
    +(r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:'')
    +`<div class="hsmall wide">${fin?'':'<button data-h="finale">🏁 Étape finale</button>'}<button data-h="${mixOn?'stopall':'stop'}">⏹ Tout arrêter</button></div>`;
  } else {
@@ -990,6 +1005,7 @@ document.addEventListener('click',e=>{
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='skip')send({t:'skip'});
  else if(h=='adm'){const d=document.getElementById('adm');if(d){d.open=true;app.scrollTop=0;d.scrollIntoView()}}
+ else if(h=='endround'){if(confirm('Terminer cette manche maintenant et passer à la suite ?'))send({t:'endround'})}
  else if(h=='skipq'){if(confirm('Sauter cette question ? Personne ne marque de points.'))send({t:'skipq'})}
  else if(h=='teamq')send({t:'teamq'});
  else if(h=='finale'){if(confirm('Lancer la grande finale maintenant ?'))send({t:'finale'})}

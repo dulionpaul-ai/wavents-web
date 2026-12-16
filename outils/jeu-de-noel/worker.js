@@ -1110,6 +1110,7 @@ export class Soiree {
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
+    if (m.t == "endround" && s.anim && r && !r.finale && r.type != "pause" && r.step == "res") { this.clear(); r.i = r.list.length; r.teamShown = false; return this.beginItem(); } // l'animateur termine la manche entre deux questions
     if (m.t == "oral" && s.anim) { // bouton « à main levée / sur téléphone » de la manche qui vient
       if (r && r.step == "intro" && ORAL_OK(r)) { r.oral = !(r.oral == null ? !!g.oralNext : r.oral); g.oralNext = false; } else g.oralNext = !g.oralNext;
       this.save(); return this.push();
