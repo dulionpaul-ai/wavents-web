@@ -1387,7 +1387,7 @@ export class Soiree {
       }
     }
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
-    const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
+    const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 26000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
     if (r.oral == null) { r.oral = !!g.oralNext && ORAL_OK(r); g.oralNext = false; }
     r.og = {}; r.hp = {}; r.showCh = false; if (r.oral) r.ends = 0; // à main levée : pas de chrono, l'animateur décide quand montrer la réponse
@@ -1459,7 +1459,7 @@ export class Soiree {
         L.forEach(([pid, t]) => { const pts = SPD(BASE(r), 3000, t.ms || 3000); r.gains[pid] = pts; g.players[pid].score += pts; });
       } else if (r.type == "quiz" || r.type == "music" || r.type == "rafale") {
         const ok = r.type == "rafale" ? r.list[r.i].ok : r.type == "quiz" ? QUIZ[r.list[r.i]][2] : r.choices.indexOf(r.good);
-        const D = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : DUR[r.type];
+        const D = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 26000 : RT[r.list[r.i].k]) : DUR[r.type];
         r.gains = {}; r.bonus = {};
         const on = this.online();
         for (const [pid, pl] of Object.entries(g.players)) {
