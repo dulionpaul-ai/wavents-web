@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#160f3d">
-<title>Noël en famille</title>
+<title>Le jeu de Noël</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -189,7 +189,7 @@ body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70
 <symbol id="a" viewBox="0 0 48 48"><circle cx="24" cy="26" r="20"/><circle cx="17" cy="23" r="5" fill="#fff"/><circle cx="31" cy="23" r="5" fill="#fff"/><circle cx="18" cy="24" r="2.4" fill="#160f3d"/><circle cx="32" cy="24" r="2.4" fill="#160f3d"/><path d="M17 33q7 6 14 0" stroke="#160f3d" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M10 14q14-16 28 0z" fill="#ff4d6d"/><path d="M9 14h30" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="10" r="4" fill="#fff"/></symbol>
 </defs></svg>
 <div id="net" hidden>Connexion…</div>
-<main class="wrap" id="app"><h1>NOËL<br>EN FAMILLE</h1><p class="soft">Chargement…</p></main>
+<main class="wrap" id="app"><h1>LE JEU<br>DE NOËL</h1><p class="soft">Chargement…</p></main>
 <section id="draw" hidden>
   <canvas id="cv" width="600" height="600" aria-label="Dessin"></canvas>
   <div class="pal" id="pal" hidden></div>
@@ -222,6 +222,18 @@ const GRULE={tetes:'Un visage fait de 3 morceaux : le haut, les yeux, le bas, ch
 const HDESC={quiz:'Culture générale, 4 réponses au choix.',music:'Un extrait de chanson : trouver qui chante (ou l\'année).',rafale:'Questions éclair : calcul, vrai ou faux, culture, le plus proche.',reflexe:'Toucher l\'écran le plus vite possible au signal.',draw:'Une personne dessine un mot, les autres devinent.',who:'Une question sur la famille : on vote pour la bonne personne.',famille:'Questions sur la famille : âges, anniversaires, anecdotes.',visages:'Deux visages mélangés : retrouver les deux personnes.',quiest:'Photo floutée ou indices : deviner qui c\'est.',enigme:'Devinettes, réponse libre.',tetes:'Un visage en 3 morceaux de 3 personnes : qui est qui ?',finale:'Le haut du classement contre le bas, 3 questions.',verite:'Vrai ou pas ? On devine si la personne dit vrai.'};
 const ORALG=['quiz','music','rafale','famille','visages','quiest','enigme','tetes'];
 const TELE=P.get('tele')!=null;let PTSO=ls.get('jdn-pts')==='1',lastToast=null;
+// Flocons de neige légers en fond : vrais flocons à 6 branches, peu nombreux, qui tombent doucement
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||P.get('demo')!=null)return;
+ const c=document.createElement('canvas');c.id='snow';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1';document.body.prepend(c);
+ const x=c.getContext('2d');let W,H,F=[];const N=TELE?45:22;
+ const rs=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};rs();addEventListener('resize',rs);
+ const mk=(y)=>({x:Math.random()*W,y:y??-20,r:(TELE?6:4)+Math.random()*(TELE?10:7),v:.25+Math.random()*.5,a:Math.random()*6.28,s:(Math.random()-.5)*.01,o:.35+Math.random()*.45,p:Math.random()*6.28});
+ for(let i=0;i<N;i++)F.push(mk(Math.random()*H));
+ const flake=f=>{x.save();x.translate(f.x,f.y);x.rotate(f.a);x.globalAlpha=f.o;x.strokeStyle='#fff';x.lineWidth=Math.max(1,f.r/7);x.lineCap='round';x.beginPath();
+  for(let k=0;k<6;k++){x.rotate(Math.PI/3);x.moveTo(0,0);x.lineTo(0,-f.r);x.moveTo(0,-f.r*.5);x.lineTo(-f.r*.25,-f.r*.72);x.moveTo(0,-f.r*.5);x.lineTo(f.r*.25,-f.r*.72)}x.stroke();x.restore()};
+ let last=0;const tick=t=>{requestAnimationFrame(tick);if(document.hidden||t-last<33)return;last=t;x.clearRect(0,0,W,H);
+  for(const f of F){f.y+=f.v;f.p+=.012;f.x+=Math.sin(f.p)*.35;f.a+=f.s;if(f.y>H+20)Object.assign(f,mk());flake(f)}};
+ requestAnimationFrame(tick)})();
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -342,7 +354,7 @@ function figPicker(attr){
  <div class="cols">${COLS.map((x,i)=>`<button type="button" ${attr}="${f*8+i}" style="background:${x}" class="${i==c?'on':''}" aria-label="Couleur ${i+1}"></button>`).join('')}</div>`;
 }
 function joinView(){
- app.innerHTML=`<h1 style="margin-top:4vh">NOËL<br>EN FAMILLE</h1>
+ app.innerHTML=`<h1 style="margin-top:4vh">LE JEU<br>DE NOËL</h1>
  <div id="jav" style="margin:18px auto 0;width:110px">${av(myCol)}</div>
  <p class="soft">Choisis ta figurine et sa couleur</p><div id="fp">${figPicker('data-col')}</div>
  <div id="gl"></div>
@@ -845,7 +857,7 @@ function teleSide(){
 }
 function teleLobby(){
  const on=S.players.filter(p=>p.on);
- app.innerHTML=`<h1 style="margin-top:30px;font-size:56px">NOËL<br>EN FAMILLE</h1><p class="soft" style="font-size:22px">Scannez le QR code à droite avec votre téléphone pour jouer !</p>
+ app.innerHTML=`<h1 style="margin-top:30px;font-size:56px">LE JEU<br>DE NOËL</h1><p class="soft" style="font-size:22px">Scannez le QR code à droite avec votre téléphone pour jouer !</p>
  <div class="avs">${on.map(p=>`<div class="av">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div><p class="soft">${on.length} joueur${on.length>1?'s':''} connecté${on.length>1?'s':''}</p>`;
 }
 function renderHost(){
