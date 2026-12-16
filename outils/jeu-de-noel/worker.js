@@ -1139,7 +1139,7 @@ export class Soiree {
     if (m.t == "stop") { this.clear(); g.round = null; g.playlist = []; g.mixLoop = false; g.podium = false; this.save(); return this.push(); }
     if (m.t == "podium") { this.clear(); g.round = null; g.podium = true; this.save(); return this.push(); }
     if (m.t == "zero") { for (const q of Object.values(g.players)) { q.score = 0; q.streak = 0; } g.podium = false; this.save(); return this.push(); }
-    if (m.t == "wipe") { this.clear(); g.players = {}; g.round = null; g.podium = false; g.drawn = []; g.targets = []; this.save(); return this.push(); }
+    if (m.t == "wipe") { this.clear(); g.players = {}; g.photosOut = false; g.round = null; g.podium = false; g.drawn = []; g.targets = []; this.save(); return this.push(); }
     if (m.t == "kick" && g.players[m.pid]) { delete g.players[m.pid]; this.save(); return this.push(); }
   }
 
@@ -1183,6 +1183,7 @@ export class Soiree {
 
   startRound(type, count) {
     const g = this.g; this.clear(); g.podium = false;
+    if (["visages", "quiest", "tetes"].includes(type)) g.photosOut = true; // surprise : les photos ne se montrent qu'à partir du premier jeu avec photos
     if (type == "finale") { // haut du classement contre bas, 3 questions de quiz avec malus pour le haut
       const list = this.pickMix("quiz", 3, QUIZ, (q) => q[3]);
       g.round = { type: "quiz", finale: true, list, i: 0, step: "fintro", ends: 0, fsum: {} };
@@ -1468,7 +1469,7 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
-    const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
+    const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], photosOut: !!g.photosOut, oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
     if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ") + (x.w ? " // " + x.w : "")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
     if (r.oral) { v.oral = true; v.hideCh = r.step != "res" && !r.showCh; /* à main levée, choix cachés tant que l'animateur ne les montre pas */ if (r.step == "res") v.oralAns = ansText(r); /* l'animateur découvre la réponse en même temps que tout le monde */ v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
