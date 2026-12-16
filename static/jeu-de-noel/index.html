@@ -905,7 +905,9 @@ function renderHost(){
  requestAnimationFrame(()=>{if(drawEl.hidden){document.body.style.paddingBottom='';fitOne()}else{oneOff();document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()}});
 }
 function oneOff(){document.body.classList.remove('one');app.style.zoom=''}
-function fitOne(){document.body.classList.add('one');app.style.zoom='';const a=app.clientHeight,n=app.scrollHeight;if(n>a+2)app.style.zoom=Math.max(.45,a/n).toFixed(3)} // tout tient dans l'écran : le jeu est réduit si besoin
+function fitOne(){document.body.classList.add('one');app.style.zoom='';app.style.overflowY='';const adm=document.getElementById('adm');if(adm&&adm.open){app.style.overflowY='auto';return} // réglages ouverts : taille normale, on peut faire défiler
+ const a=app.clientHeight,n=app.scrollHeight;if(n<=a+2)return;const z=Math.max(.6,a/n);app.style.zoom=z.toFixed(3);if(app.scrollHeight>app.clientHeight+2)app.style.overflowY='auto'} // tout tient dans l'écran : le jeu est réduit si besoin (jamais trop petit)
+document.addEventListener('toggle',e=>{if(e.target.id=='adm'&&document.body.classList.contains('one'))fitOne()},true);
 addEventListener('resize',()=>{if(document.body.classList.contains('one'))fitOne()});
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
