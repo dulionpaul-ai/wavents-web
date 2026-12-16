@@ -153,9 +153,10 @@ body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:no
 body.tele #app button{pointer-events:none}
 #tgo{position:fixed;inset:0;z-index:40;background:#160f3dee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lilita One';font-size:5vh;text-align:center;gap:3vh;cursor:pointer}
 .bd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.bdr{display:flex;align-items:center;gap:7px;background:#ffffff14;border-radius:12px;padding:5px 7px;font-size:14px;line-height:1.15;opacity:.55}
+.bdr{font:inherit;color:inherit;border:0;text-align:left;cursor:pointer;display:flex;align-items:center;gap:7px;background:#ffffff14;border-radius:12px;padding:5px 7px;font-size:14px;line-height:1.15;opacity:.55}
 .bdr .fa,.bdr svg{width:30px;height:30px;flex:none}.bdr div{flex:1;overflow:hidden}.bdr span{color:var(--soft)}.bdr i{font-style:normal;font-weight:700;color:var(--g)}
-.bdr.in{opacity:1;background:#ffffff26}.bdr.ok{opacity:1;background:#38d97a40}.bdr.ko{opacity:1;background:#ff4d6d33}
+.bdr:active{transform:scale(.95)}.bdr.in{opacity:1;background:#ffffff26}.bdr.ok{opacity:1;background:#38d97a40}.bdr.ko{opacity:1;background:#ff4d6d33}
+body.host [data-pid]{cursor:pointer}.hit{animation:hit .5s}@keyframes hit{30%{transform:scale(.93);box-shadow:0 0 0 4px var(--g)}}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
@@ -208,7 +209,7 @@ const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafa
 const GRULE={tetes:'Un visage fait de 3 morceaux : le haut, les yeux, le bas, chacun pris chez une personne différente. Pour chaque morceau, touche le bon prénom. Les trois bons = gros bonus !',enigme:'Une devinette : écris ta réponse avec tes mots. « peigne », « un peigne », « des peignes » : tout est accepté, même avec une petite faute. Tu peux la changer jusqu\'à la fin du chrono !',who:'Une question sur quelqu\'un de la famille : vote pour la bonne personne ! Bonne réponse : +1 000.',quiz:'Des questions de culture générale, 4 réponses au choix. Plus tu réponds vite, plus tu marques !',music:'Écoute bien l\'extrait : trouve qui chante, ou en quelle année la chanson est sortie !',draw:'Chacun son tour, quelqu\'un dessine un mot en secret. Les autres doivent deviner ce que c\'est !',rafale:'Des questions éclair à la suite : calcul, culture, énigmes… Il faut aller très vite !',reflexe:'Une couleur, un personnage ou un chrono caché : la consigne change à chaque fois, lis-la bien avant de toucher !',famille:'Anniversaires, âges, célébrités nées le même jour… Est-ce que tu connais vraiment ta famille ?',visages:'On a mélangé les visages de deux personnes de la famille. À toi de deviner qui se cache dans le mélange : coche les 2 bonnes personnes !',quiest:'Une photo floue qui se dévoile petit à petit, ou des indices qui arrivent un par un : trouve le plus vite possible de qui il s\'agit !',bonus:'Une seule question, une seule bonne réponse : +1 000 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, et les autres devinent sa réponse. +1 000 si tu as vu juste !'};
 const HDESC={quiz:'Culture générale, 4 réponses au choix.',music:'Un extrait de chanson : trouver qui chante (ou l\'année).',rafale:'Questions éclair : calcul, vrai ou faux, culture, le plus proche.',reflexe:'Toucher l\'écran le plus vite possible au signal.',draw:'Une personne dessine un mot, les autres devinent.',who:'Une question sur la famille : on vote pour la bonne personne.',famille:'Questions sur la famille : âges, anniversaires, anecdotes.',visages:'Deux visages mélangés : retrouver les deux personnes.',quiest:'Photo floutée ou indices : deviner qui c\'est.',enigme:'Devinettes, réponse libre.',tetes:'Un visage en 3 morceaux de 3 personnes : qui est qui ?',finale:'Le haut du classement contre le bas, 3 questions.',verite:'Vrai ou pas ? On devine si la personne dit vrai.'};
 const ORALG=['quiz','music','rafale','famille','visages','quiest','enigme','tetes'];
-const TELE=P.get('tele')!=null;let PTSO=ls.get('jdn-pts')!=='0',lastToast=null;
+const TELE=P.get('tele')!=null;let PTSO=ls.get('jdn-pts')==='1',lastToast=null;
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -293,7 +294,7 @@ function pause(r){
 function ranking(n,mode){
  const L=sorted(),i=L.findIndex(p=>p.pid==S.me),B=mode=='round'?roundSnap:mode=='q'?qSnap:null;
  const row=(p,k)=>{const was=B&&B.r[p.pid]!=null?B.r[p.pid]:k,d=was-k,from=B&&B.s[p.pid]!=null?B.s[p.pid]:p.score;
-  return `<div class="rank ${p.pid==S.me?'me':''}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B?from:p.score)}</span></div>`};
+  return `<div class="rank ${p.pid==S.me?'me':''}" data-pid="${p.pid}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B?from:p.score)}</span></div>`};
  let lead='';if(B){const old=Object.entries(B.r).find(([,k])=>k==0);if(L[0]&&L[0].score>0&&old&&old[0]!=L[0].pid)lead=`<div class="lead">${esc(L[0].name)} prend la tête !</div>`}
  if(B)requestAnimationFrame(animRanks);
  const sp=mode=='q'&&S.r&&/^(quiz|music|rafale)$/.test(S.r.type)?'<p class="speed" style="margin:0 0 6px">⚡ Plus tu réponds vite, plus ça rapporte !</p>':'';
@@ -354,12 +355,12 @@ function render(prev){
  syncAudio();
  drawEl.hidden=!(r&&r.type=='draw'&&r.step!='intro');document.body.classList.toggle('drawing',!drawEl.hidden);
  if(!(r&&r.type=='reflexe'&&r.step=='q')){rxClear();RX.n=null}
- renderHost();
+ renderHost();document.body.classList.toggle('host',!!S.anim);
  document.body.classList.remove('oral');if(S.podium){if(!prev||!prev.podium){PODK='';setTimeout(()=>{confetti(140);sfx.intro()},2900)}return podium()}
  if(!r)return TELE?teleLobby():lobby(me||{name:'l\'animateur',col:0});
  document.body.classList.toggle('oral',!!(S.oral&&(r.step=='q'||r.step=='prep')));
- if(S.oral&&r.step=='res')return oralRes(r);
  if(S.anim&&r.board&&r.type!='draw')return hostBoard(r);
+ if(S.oral&&r.step=='res')return oralRes(r);
  document.body.classList.toggle('tA',!!(r&&r.team&&r.team.mine=='A'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
  document.body.classList.toggle('tB',!!(r&&r.team&&r.team.mine=='B'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
  if(!(r&&r.malus))malStop();
@@ -455,7 +456,7 @@ function lobby(me){
  const on=S.players.filter(p=>p.on).length,any=S.players.some(p=>p.score>0);
  app.innerHTML=`<h1 style="font-size:clamp(34px,10vw,48px)">SALUT ${esc(me.name.toUpperCase())} !</h1>
  <p class="soft">${S.anim?'Vous animez : lancez une manche en bas.':'La prochaine manche arrive…'}</p>
- <div class="avs">${S.players.map(p=>`<div class="av ${p.pid==S.me?'on':''} ${p.on?'':'off'}">${av(p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div>
+ <div class="avs">${S.players.map(p=>`<div class="av ${p.pid==S.me?'on':''} ${p.on?'':'off'}" data-pid="${p.pid}">${av(p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div>
  <p class="soft">${on} joueur${on>1?'s':''} dans la salle</p>
  ${S.anim&&showQR?`<div class="qr">${qrSvg()}</div><p class="soft">${LINK.replace('https://','')}</p>`:''}
  ${any?`<div class="panel"><h2>Classement</h2>${ranking(5)}</div>`:''}
@@ -760,8 +761,8 @@ let PODK='';
 function podium(){
  const L=sorted(),t=L.slice(0,3),cl=['Y','C','O'],key=JSON.stringify(L.map(p=>[p.pid,p.score,p.pid==S.me]));
  if(key==PODK&&app.querySelector('.pod'))return;PODK=key; // pas de re-rendu : l'apparition 3e → 2e → 1er ne recommence pas
- app.innerHTML=`<h1>PODIUM</h1>${t.length?`<div class="pod" style="margin-top:70px">${[1,0,2].map(i=>t[i]?`<div class="${cl[i]}" style="height:${[100,72,52][i]}%;animation-delay:${[2.4,1.2,.2][i]}s">${i==0?'<span class="pc">👑</span>':''}${face(t[i].name,t[i].col)}${esc(t[i].name)}<br>${fmt(t[i].score)}</div>`:'').join('')}</div>`:''}
- <div class="panel">${L.slice(3).map((p,k)=>`<div class="rank ${p.pid==S.me?'me':''}">${face(p.name,p.col)}<span>${k+4}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')||'<p class="soft" style="margin:0">Bravo à tous !</p>'}</div>
+ app.innerHTML=`<h1>PODIUM</h1>${t.length?`<div class="pod" style="margin-top:70px">${[1,0,2].map(i=>t[i]?`<div class="${cl[i]}" data-pid="${t[i].pid}" style="height:${[100,72,52][i]}%;animation-delay:${[2.4,1.2,.2][i]}s">${i==0?'<span class="pc">👑</span>':''}${face(t[i].name,t[i].col)}${esc(t[i].name)}<br>${fmt(t[i].score)}</div>`:'').join('')}</div>`:''}
+ <div class="panel">${L.slice(3).map((p,k)=>`<div class="rank ${p.pid==S.me?'me':''}" data-pid="${p.pid}">${face(p.name,p.col)}<span>${k+4}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')||'<p class="soft" style="margin:0">Bravo à tous !</p>'}</div>
  <button class="b G" style="margin-top:16px" data-confetti>JOYEUX NOËL !</button>`;
 }
 
@@ -770,15 +771,16 @@ function hostBoard(r){
  const res=r.step=='res',B=r.board||[],n=B.filter(x=>x.a!=null).length,L=GNAME[r.sub||r.type]||'';
  app.innerHTML=`<div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span>${!res&&!S.oral&&r.left?ring():''}</div><div class="q" style="font-size:19px">${esc(r.q||'')}</div>
  ${r.hostAns||S.oralAns?`<p style="text-align:center;margin:4px 0;font-weight:700">Bonne réponse : <b style="color:var(--y)">${esc(r.hostAns||S.oralAns)}</b></p>`:''}
- ${S.oral?'<p class="soft">Main levée : quand quelqu\'un a crié, touche « Voir la réponse », puis donne les points avec les prénoms en bas.</p>':`<p class="soft" style="margin:4px 0">${n} sur ${B.length} ont répondu${res?'':' · ils peuvent encore changer'}</p>
- <div class="bd">${B.map(x=>`<div class="bdr ${res?(x.ok?'ok':x.a!=null?'ko':''):x.a!=null?'in':''}">${face(x.name,x.col)}<div><b>${esc(x.name)}</b><br><span>${x.a!=null?esc(x.a):'…'}</span></div>${res&&x.ok?`<i>+${fmt(x.ok)}</i>`:''}</div>`).join('')}</div>`}`;
+ <p class="soft" style="margin:4px 0;display:block">${S.oral?'Main levée · ':`${n} sur ${B.length} ont répondu · `}touche une personne : +250</p>
+ <div class="bd">${B.map(x=>`<button class="bdr ${res?(x.ok?'ok':x.a!=null?'ko':''):x.a!=null||S.oral?'in':''}" data-pts="${x.pid}">${face(x.name,x.col)}<div><b>${esc(x.name)}</b><br><span>${x.a!=null?esc(x.a):S.oral?'':'…'}</span></div>${res&&x.ok?`<i>+${fmt(x.ok)}</i>`:x.hp?`<i>+${fmt(x.hp)}</i>`:''}</button>`).join('')}</div>
+ ${S.canUndo?'<button class="b K" data-h="ptsUndo" style="min-height:40px;font-size:15px;margin-top:8px;width:100%">↩ Annuler le dernier appui</button>':''}`;
 }
 // Fin d'une question à main levée : la réponse, et qui a eu des points
 function oralRes(r){
  const og=S.og||[],L=GNAME[r.sub||r.type]||'';
  app.innerHTML=`<div class="oban">🙋 À MAIN LEVÉE</div><div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span></div><div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q||'')}</div>
  <div class="ti" style="text-align:center;font-size:22px;margin-top:8px">LA RÉPONSE</div><div class="big" style="color:var(--y);font-size:clamp(28px,8vw,44px)">${esc(S.oralAns||'')}</div>
- ${og.length?`<div class="avs">${og.map(x=>{const p=S.players.find(q=>q.pid==x.pid)||{};return `<div class="av on">${face(x.name,p.col||0)}<span>${esc(x.name)} <b style="color:var(--g)">+${fmt(x.pts)}</b></span></div>`}).join('')}</div>`:'<p class="soft">Pas encore de points donnés.</p>'}
+ ${og.length?`<div class="avs">${og.map(x=>{const p=S.players.find(q=>q.pid==x.pid)||{};return `<div class="av on" data-pid="${x.pid}">${face(x.name,p.col||0)}<span>${esc(x.name)} <b style="color:var(--g)">+${fmt(x.pts)}</b></span></div>`}).join('')}</div>`:'<p class="soft">Pas encore de points donnés.</p>'}
  <div class="panel">${ranking(5,'q')}</div>`;
  app.querySelectorAll('.speed').forEach(x=>x.remove());
 }
@@ -835,7 +837,7 @@ function renderHost(){
    +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
    +(pre&&ORALG.includes(gk)?`<button class="b ${S.oralOn?'V':'K'} wide" data-h="oral">${S.oralOn?'🙋 À MAIN LEVÉE (toucher : 📱 téléphone)':'📱 SUR TÉLÉPHONE (toucher : 🙋 main levée)'}</button>`:'')
    +(S.oral&&S.oralAns?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
-   +ptsGrid()
+   +(r.board&&r.type!='draw'?(r.team?`<div class="pg"><button class="tA" data-ptsteam="A">${esc(r.team.a)} +250</button><button class="tB" data-ptsteam="B">${esc(r.team.b)} +250</button></div>`:''):ptsGrid())
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
    +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)
    +(mixOn&&!r.finale?`<button class="b K" data-h="skip">⏭ Sauter ${r.type=='pause'?'« '+esc(GNAME[r.next]||'')+' »':'ce jeu'}</button>`:'')
@@ -856,6 +858,9 @@ function renderHost(){
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
 document.addEventListener('click',e=>{
+ // l'animateur touche une personne, n'importe où sur son écran : +250
+ const pp=S&&S.anim&&!TELE&&e.target.closest('#app [data-pid],#app [data-pts]');
+ if(pp){e.preventDefault();sfx.pop();buzz(20);send({t:'pts',pid:pp.dataset.pid||pp.dataset.pts});pp.classList.remove('hit');pp.offsetWidth;pp.classList.add('hit');return}
  if(e.target.closest('[data-ptsc]')){e.preventDefault();PTSO=false;ls.set('jdn-pts','0');renderHost();return}
  const b=e.target.closest('button');if(!b)return;
  if(b.id=='hgrip'){ls.set('jdn-mini',host.classList.contains('mini')?'':'1');renderHost();return}

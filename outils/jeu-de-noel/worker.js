@@ -1114,6 +1114,7 @@ export class Soiree {
       const sign = m.t == "ptsUndo" ? -1 : 1, P = CLIC * sign, live = ids.filter((x) => g.players[x]); if (!live.length) return;
       for (const pid of live) {
         g.players[pid].score += P;
+        if (r && (r.step == "q" || r.step == "res")) { r.hp = r.hp || {}; r.hp[pid] = (r.hp[pid] || 0) + P; if (r.hp[pid] <= 0) delete r.hp[pid]; } // points donnés pendant cette question (affichés sur la régie)
         if (r && r.oral && (r.step == "q" || r.step == "res")) { r.og = r.og || {}; r.og[pid] = (r.og[pid] || 0) + P; if (r.og[pid] <= 0) delete r.og[pid]; if (r.step == "res") r.gains = { ...r.og }; }
       }
       const label = tg.team ? (tg.team == "A" ? T.a : T.b) : g.players[tg.pid].name, key = tg.team || tg.pid, now = Date.now();
@@ -1307,7 +1308,7 @@ export class Soiree {
     const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
     if (r.oral == null) { r.oral = !!g.oralNext && ORAL_OK(r); g.oralNext = false; }
-    r.og = {}; if (r.oral) r.ends = 0; // à main levée : pas de chrono, l'animateur décide quand montrer la réponse
+    r.og = {}; r.hp = {}; if (r.oral) r.ends = 0; // à main levée : pas de chrono, l'animateur décide quand montrer la réponse
     if (r.type == "rafale") r.answers = {};
     if (r.type == "reflexe") r.taps = {};
     if (r.type == "who") { r.votes = {}; r.truth = null; if (r.list[r.i].k == "sel" && (!g.players[r.list[r.i].target] || (r.list[r.i].v && !this.online().has(r.list[r.i].target)))) { r.i++; return this.beginItem(); } }
@@ -1561,7 +1562,7 @@ export class Soiree {
         return Array.isArray(ch[a.c]) ? ch[a.c].join(" · ") : ch[a.c] ?? "?";
       };
       const src = r.type == "who" ? r.votes || {} : r.answers || {}, on = this.online();
-      o.board = Object.entries(g.players).filter(([pid]) => on.has(pid) || src[pid]).map(([pid, p]) => ({ pid, name: p.name, col: p.col || 0, a: txt(src[pid]), ok: r.step == "res" ? ((r.gains || {})[pid] || 0) : null })).sort((x, y) => x.name.localeCompare(y.name, "fr"));
+      o.board = Object.entries(g.players).filter(([pid]) => on.has(pid) || src[pid]).map(([pid, p]) => ({ pid, name: p.name, col: p.col || 0, a: txt(src[pid]), hp: (r.hp || {})[pid] || 0, ok: r.step == "res" ? ((r.gains || {})[pid] || 0) : null })).sort((x, y) => x.name.localeCompare(y.name, "fr"));
       if (r.type != "who" && r.step == "res") o.hostAns = ansText(r);
     }
     v.r = o; return v;
