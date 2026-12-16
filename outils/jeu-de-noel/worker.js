@@ -281,7 +281,7 @@ const QUIZ = [ // [question, choix, bonne réponse, public : a = anciens, j = je
   ["Le cassoulet est une spécialité de quelle région ?",["Le Sud-Ouest", "La Bretagne", "L'Alsace", "La Normandie"], 0,"t"],
   ["Quel conifère perd ses aiguilles en hiver ?",["Le sapin", "Le pin", "Le mélèze", "L'épicéa"], 2,"t"],
   ["Qui a peint « La Nuit étoilée » ?",["Edgar Degas", "Claude Monet", "Kev Adams", "Vincent Van Gogh"], 3,"t"],
-  ["Qui a peint « Guernica » ?",["Henri Matisse", "Un enfant de 4 ans", "Joan Miró", "Pablo Picasso"], 3,"t"],
+  ["Qui a peint « Guernica » ?",["Henri Matisse", "Christian Clavier", "Joan Miró", "Pablo Picasso"], 3,"t"],
   ["Qui a écrit « Germinal » ?",["Gustave Flaubert", "Émile Zola", "Victor Hugo", "Honoré de Balzac"], 1,"t"],
   ["Qui a écrit « Les Fleurs du mal » ?",["Paul Verlaine", "Arthur Rimbaud", "Interflora", "Charles Baudelaire"], 3,"t"],
   ["Qui a écrit « L'Étranger » ?",["Marcel Pagnol", "Jean-Paul Sartre", "André Gide", "Albert Camus"], 3,"t"],
@@ -458,7 +458,7 @@ const ENIG2 = [
   ["Je commence la nuit et je finis le matin. Qui suis-je ?", "La lettre N", ["n", "lettre n", "la lettre n"]],
   ["Qu'est-ce qui est toujours devant toi, mais que tu ne peux jamais voir ?", "L'avenir", ["avenir", "futur", "demain", "le futur"]],
   ["Qu'est-ce qui peut remplir une pièce sans prendre de place ?", "La lumière", ["lumiere", "air", "son", "bruit", "musique", "odeur", "obscurite", "noir"]],
-  ["Le père de Toto a trois fils : Pif, Paf et… ?", "Toto", ["toto"]],
+  ["Le père de Toto a trois fils : Riri, Fifi et… ?", "Toto", ["toto"]],
   ["Un œuf cuit en 3 minutes. Combien de temps faut-il pour cuire 3 œufs ensemble ?", "3 minutes", ["3", "trois", "3 min", "3 minutes", "trois minutes", "3mn"]],
   ["Un nénuphar double de taille chaque jour et couvre l'étang en 30 jours. Quel jour en couvre-t-il la moitié ?", "Le 29e jour", ["29", "29e", "29eme", "vingt neuf", "vingt neuvieme", "29e jour", "29eme jour", "jour 29"]],
   ["Qu'est-ce qui a quatre pattes le matin, deux le midi et trois le soir ?", "L'homme", ["homme", "humain", "etre humain", "humain", "personne", "nous"]],
@@ -466,35 +466,35 @@ const ENIG2 = [
 // Réponse libre : sans article, accents, majuscules ni pluriel, une petite faute de frappe acceptée
 const txtOk = (s, acc) => { const f = (x) => norm(x).replace(/[sx]$/, ""); const a = f(s); if (!a) return false; return acc.some((y) => { const b = f(y); return a == b || (b.length >= 5 && lev(a, b) <= (b.length >= 9 ? 2 : 1)); }); };
 const CULT = [
-  ["Quelle est la capitale de l'Australie ?", ["Sydney", "Melbourne", "Canberra", "Perth"], 2],
+  ["Quelle est la capitale de l'Australie ?", ["Sydney", "Melbourne", "Kangourou-City", "Canberra"], 3],
   ["Quelle est la capitale du Canada ?", ["Toronto", "Ottawa", "Montréal", "Vancouver"], 1],
-  ["Quelle est la capitale de la Turquie ?", ["Istanbul", "Ankara", "Izmir", "Antalya"], 1],
+  ["Quelle est la capitale de la Turquie ?", ["Istanbul", "Ankara", "Izmir", "Kebabylone"], 1],
   ["Quelle est la capitale du Brésil ?", ["Rio de Janeiro", "São Paulo", "Brasília", "Salvador"], 2],
   ["Quelle est la capitale de la Suisse ?", ["Genève", "Zurich", "Berne", "Lausanne"], 2],
   ["Quelle est la capitale du Maroc ?", ["Casablanca", "Marrakech", "Rabat", "Fès"], 2],
   ["Quelle est la capitale de la Nouvelle-Zélande ?", ["Auckland", "Wellington", "Christchurch", "Queenstown"], 1],
   ["Combien de joueurs y a-t-il dans une équipe de rugby à XV ?", ["11", "13", "15", "18"], 2],
   ["Combien de cartes compte un jeu de tarot ?", ["52", "64", "78", "90"], 2],
-  ["Quel est le plus long fleuve de France ?", ["La Seine", "Le Rhône", "La Loire", "La Garonne"], 2],
+  ["Quel est le plus long fleuve de France ?", ["La Seine", "Le Rhône", "La Seine-Saint-Denis", "La Loire"], 3],
   ["Quel pays a le plus d'habitants au monde ?", ["La Chine", "L'Inde", "Les États-Unis", "L'Indonésie"], 1],
   ["Quel est le plus petit pays du monde ?", ["Monaco", "Le Vatican", "Saint-Marin", "Le Liechtenstein"], 1],
-  ["Combien d'os compte le corps d'un adulte ?", ["156", "206", "256", "306"], 1],
-  ["Quelle planète est la plus proche du Soleil ?", ["Vénus", "Mars", "Mercure", "La Terre"], 2],
+  ["Combien d'os compte le corps d'un adulte ?", ["1 million", "156", "206", "256"], 2],
+  ["Quelle planète est la plus proche du Soleil ?", ["Vénus", "Mars", "La Lune", "Mercure"], 3],
   ["Quel est le symbole chimique de l'or ?", ["Or", "Au", "Ag", "Go"], 1],
   ["En quelle année le mur de Berlin est-il tombé ?", ["1985", "1987", "1989", "1991"], 2],
   ["En quelle année a eu lieu la bataille de Marignan ?", ["1415", "1515", "1615", "1715"], 1],
-  ["Quel roi de France était surnommé « le Roi-Soleil » ?", ["Louis XIII", "Louis XIV", "Louis XV", "Louis XVI"], 1],
+  ["Quel roi de France était surnommé « le Roi-Soleil » ?", ["Louis la Brocante", "Louis XIII", "Louis XIV", "Louis XV"], 2],
   ["Dans quel pays se trouve le Machu Picchu ?", ["Le Mexique", "Le Chili", "Le Pérou", "La Bolivie"], 2],
   ["Quel océan est le plus grand ?", ["L'Atlantique", "L'Indien", "L'Arctique", "Le Pacifique"], 3],
-  ["Combien de départements compte la France, outre-mer compris ?", ["95", "99", "101", "103"], 2],
-  ["Quelle est la langue officielle du Brésil ?", ["L'espagnol", "Le portugais", "Le brésilien", "L'anglais"], 1],
-  ["Qui a composé « Les Quatre Saisons » ?", ["Mozart", "Bach", "Vivaldi", "Chopin"], 2],
-  ["Quel animal est le plus rapide sur terre ?", ["Le lion", "Le guépard", "L'antilope", "Le lévrier"], 1],
+  ["Combien de régions compte la France métropolitaine ?", ["12", "13", "18", "22"], 1],
+  ["Quelle est la langue officielle du Brésil ?", ["L'espagnol", "Le portugais", "Le football", "Le brésilien"], 1],
+  ["Qui a composé « Les Quatre Saisons » ?", ["Météo France", "Mozart", "Bach", "Vivaldi"], 3],
+  ["Quel animal est le plus rapide sur terre ?", ["Le lion", "Le guépard", "L'antilope", "Michel Drucker"], 1],
   ["Combien de cœurs a une pieuvre ?", ["1", "2", "3", "4"], 2],
   ["Quel gaz les plantes rejettent-elles le jour ?", ["Le dioxyde de carbone", "L'oxygène", "L'azote", "L'hélium"], 1],
   ["Combien de temps la lumière du Soleil met-elle pour arriver sur Terre ?", ["8 secondes", "8 minutes", "8 heures", "8 jours"], 1],
   ["Dans quelle ville se trouve la tour de Pise ?", ["Florence", "Pise", "Venise", "Sienne"], 1],
-  ["Quel pays a gagné la Coupe du monde de foot 2022 ?", ["La France", "Le Brésil", "L'Argentine", "La Croatie"], 2],
+  ["Quel pays a gagné la Coupe du monde de foot 2022 ?", ["La France", "Le Brésil", "L'Argentine", "Saint-Marin"], 2],
   ["Combien de touches a un piano classique ?", ["66", "77", "88", "99"], 2],
 ];
 const VF = [
@@ -675,15 +675,15 @@ const EVTS = [
 ];
 // Célébrités pour « Qui dans la famille est né·e le même jour que … ? » (peu importe l'année)
 const STARS = [
-  [1978, 2, 27, "Thomas Pesquet, l'astronaute"], [1972, 3, 10, "Ramzy, d'Éric et Ramzy"], [1985, 3, 26, "Keira Knightley, l'actrice de « Pirates des Caraïbes »", 1],
+  [1978, 2, 27, "Thomas Pesquet, l'astronaute"], [1985, 3, 26, "Keira Knightley, l'actrice de « Pirates des Caraïbes »", 1],
   [1957, 3, 29, "Christophe Lambert"], [1929, 4, 8, "Jacques Brel"], [1951, 5, 4, "Gérard Jugnot"],
   [1960, 5, 18, "Yannick Noah"], [1964, 5, 26, "Lenny Kravitz"], [1917, 5, 29, "John F. Kennedy"], [1963, 6, 9, "Johnny Depp"],
   [1910, 6, 11, "le commandant Cousteau"], [1972, 6, 19, "Jean Dujardin"],
   [1961, 7, 1, "Lady Diana", 1], [1982, 7, 7, "Julien Doré"],
   [1955, 8, 2, "Muriel Robin", 1], [1975, 8, 7, "Charlize Theron", 1], [1966, 8, 14, "David Hallyday"],
   [1963, 8, 14, "Emmanuelle Béart", 1], [1883, 8, 19, "Coco Chanel", 1], [1968, 9, 7, "Marcel Desailly, champion du monde 98"],
-  [1933, 9, 10, "Karl Lagerfeld"], [1984, 9, 10, "Alban Ivanov"], [1979, 9, 11, "Éric Abidal, l'ancien défenseur des Bleus"], [1984, 9, 15, "le prince Harry"],
-  [1977, 9, 15, "Tom Hardy"], [1956, 10, 19, "Thierry Beccaro, l'animateur de « Motus »"], [1968, 11, 30, "Laurent Jalabert, le champion cycliste"],
+  [1933, 9, 10, "Karl Lagerfeld"], [1984, 9, 15, "le prince Harry"],
+  [1956, 10, 19, "Thierry Beccaro, l'animateur de « Motus »"], [1968, 11, 30, "Laurent Jalabert, le champion cycliste"],
   [1915, 12, 12, "Frank Sinatra"], [1971, 12, 21, "-M- (Matthieu Chedid)"],
 ];
 // Toutes les questions possibles ; chacune porte son modèle (t) pour éviter les répétitions
@@ -754,7 +754,7 @@ function famItems0(births, perso, names, present) {
       const te = ts(e[0], e[1], e[2]);
       const near = Y.slice().sort((a, b) => Math.abs(ts(a.y, a.m, a.d) - te) - Math.abs(ts(b.y, b.m, b.d) - te)), p = near[0];
       const g0 = Math.abs(ts(p.y, p.m, p.d) - te), g1 = Math.abs(ts(near[1].y, near[1].m, near[1].d) - te);
-      if (g0 > 730 || g1 - g0 < 15) continue;
+      if (p.y != e[0] || g0 > 120 || g1 - g0 < 45) continue; // même année, à 4 mois maximum, et sans ex æquo (Paul, 16/12)
       const others = shuffle(near.slice(1, 7)).slice(0, 3).map((x) => x.name), ch = shuffle([p.name, ...others]);
       add("evt_" + e[0] + e[1], { k: "fam", why: `${e[4]} : ${le({ d: e[2], m: e[1] })} ${e[0]}. ${nd(p)}` + (g0 ? `, à ${Math.round(g0)} jour${Math.round(g0) > 1 ? "s" : ""} près.` : ", le jour même !"), q: `Qui dans la famille est né·e le plus près ${e[3]} ?`, choices: ch, ok: ch.indexOf(p.name) });
     }
@@ -776,7 +776,7 @@ function famItems0(births, perso, names, present) {
     const yg = Y.slice().sort((a, b) => ageAt(a) - ageAt(b) || (b.y * 400 + b.m * 31 + b.d) - (a.y * 400 + a.m * 31 + a.d));
     // Plus difficile : 4 personnes d'âges voisins, jamais le bébé de la famille (trop évident)
     const i0 = yg.length >= 6 ? 1 + Math.floor(Math.random() * (yg.length - 5)) : 0, grp4 = yg.slice(i0, i0 + 4), ch4 = shuffle(grp4.map((x) => x.name));
-    add("plus_jeune", { k: "fam", why: grp4.map(nd).join(" ; ") + ".", q: "Qui est le plus jeune parmi ces personnes ?", choices: ch4, ok: ch4.indexOf(grp4[0].name) });
+    if (0) add("plus_jeune", { k: "fam", why: grp4.map(nd).join(" ; ") + ".", q: "Qui est le plus jeune parmi ces personnes ?", choices: ch4, ok: ch4.indexOf(grp4[0].name) });
     const cy = {}; Y.forEach((p) => (cy[p.y] = (cy[p.y] || 0) + 1));
     const tyy = uniqueMax(cy);
     if (tyy && cy[tyy] >= 2) add("annee_top", { k: "fam", why: Y.filter((x) => x.y == tyy).map((x) => x.name).join(", ") + ` sont né·es en ${tyy}.`, q: "Quelle année de naissance revient le plus souvent dans la famille ?", ...pick4(tyy, [tyy, ...shuffle(Object.keys(cy).filter((y) => y != tyy))]) });
@@ -1171,8 +1171,8 @@ export class Soiree {
       const it = [];
       for (let k = 0; k < 3; k++) it.push(calc());
       for (let k = 0; k < 2; k++) { const v = VF[one("vf", VF)]; it.push({ k: "vf", q: v[0], choices: ["Vrai", "Faux"], ok: v[1] }); }
-      for (let k = 0; k < 4; k++) { const v = CULT[one("cult", CULT)]; it.push({ k: "cult", q: v[0], choices: v[1], ok: v[2] }); }
-      const pr = PROCHE[one("proche", PROCHE)]; it.push({ k: "proche", q: pr[0], ans: pr[1], unit: pr[2] });
+      for (let k = 0; k < 3; k++) { const v = CULT[one("cult", CULT)]; it.push({ k: "cult", q: v[0], choices: v[1], ok: v[2] }); }
+      for (const i of this.pick("proche", 2, PROCHE.length)) { const pr = PROCHE[i]; it.push({ k: "proche", q: pr[0], ans: pr[1], unit: pr[2] }); } // 2 « le plus proche » (Paul aime bien)
       list = shuffle(it);
     }
     if (type == "reflexe") { const ks = shuffle(["vert", "noel", "chrono"]), off = [0, 0, 0].map(() => Math.floor(Math.random() * 12)); list = Array.from({ length: count || PER.reflexe }, (_, k) => reflexItem(ks[k % 3], off[k % 3] + Math.floor(k / 3))); }
