@@ -162,6 +162,8 @@ body.oral #app p.soft,body.oral #app form.g1,body.oral #app .ring,body.oral #ttd
 body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:none}
 #tleft{position:fixed;left:0;top:0;transform-origin:0 0;width:600px;overflow:hidden}
 #tside{position:fixed;right:0;top:0;transform-origin:100% 0;width:380px;padding:18px 18px 0 0}
+/* classement télé : grandes lignes lisibles ; s'il y a trop de monde, la liste descend doucement puis remonte (on voit surtout le haut) */
+#tside .tsv{overflow:hidden}#tside .tsl .rank{font-size:24px;padding:6px 14px;gap:12px;margin-top:7px}#tside .tsl .rank .fa,#tside .tsl .rank svg{width:40px;height:40px;flex:none}#tside .tsl .rank .sc{font-size:26px;color:var(--y)}#tside .tsl.roll{animation:troll 24s ease-in-out infinite}@keyframes troll{0%,45%{transform:none}60%,78%{transform:translateY(var(--d))}93%,100%{transform:none}}
 #tside .rank.bump{background:#38d97a55;box-shadow:0 0 0 2px var(--g);transition:background .4s}
 body.tele #toast{left:auto!important;right:2vw;bottom:3vh;transform:none;max-width:30vw}
 #tside h2{font-family:'Lilita One';margin:0 0 6px;text-align:center;font-size:26px;color:var(--y)}
@@ -899,12 +901,13 @@ function teleFit(){
 addEventListener('resize',()=>{teleFit();if(S)render(S)});
 function teleSide(){
  teleFit();const sd=document.getElementById('tside');if(!sd)return;
- const L=sorted().slice(0,S.r?20:6);
+ const L=sorted().slice(0,S.r?25:6);
  const old={};sd.querySelectorAll('.rank[data-pid]').forEach(e=>old[e.dataset.pid]={y:e.getBoundingClientRect().top,s:+e.dataset.s});
- sd.innerHTML=`<h2>CLASSEMENT</h2><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')}</div>
+ sd.innerHTML=`<h2>CLASSEMENT</h2><div class="tsv"><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')}</div></div>
  ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">Scannez pour jouer</p>`}`;
  // jusqu'à 20 joueurs : la liste se réduit pour tenir ; quand des points arrivent, les lignes glissent et les scores montent en douceur
- const box=sd.querySelector('.tsl');box.style.zoom='';const room=sd.clientHeight-box.offsetTop-(S.r?120:10);if(box.scrollHeight>room&&room>80)box.style.zoom=Math.max(.45,room/box.scrollHeight).toFixed(3);
+ const box=sd.querySelector('.tsl'),vw=sd.querySelector('.tsv'),room=sd.clientHeight-vw.offsetTop-(S.r?110:10);vw.style.height=room+'px';const over=box.scrollHeight-room+12;
+ if(over>0){box.classList.add('roll');box.style.setProperty('--d',-over+'px');box.style.animationDelay=-(Date.now()%24000)+'ms'} // l'animation continue sans à-coup quand la liste est redessinée
  box.querySelectorAll('.rank').forEach(el=>{const o=old[el.dataset.pid];if(!o)return;const r=el.getBoundingClientRect(),sc=r.height/el.offsetHeight||1,dy=(o.y-r.top)/sc,to=+el.dataset.s;
   if(Math.abs(dy)>1){el.style.transform=`translateY(${dy}px)`;el.offsetWidth;el.style.transition='transform 1s cubic-bezier(.25,.9,.3,1)';el.style.transform=''}
   if(to!=o.s){const t=el.querySelector('.sc'),t0=performance.now();el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),1200);const f=n=>{const x=Math.min(1,(n-t0)/1000);t.textContent=fmt(Math.round(o.s+(to-o.s)*(1-Math.pow(1-x,3))));if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)}});
