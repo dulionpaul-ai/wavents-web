@@ -383,11 +383,11 @@ function guestList(){
 }
 let startPick=true;
 function startView(){ // premier écran de l'animateur : deux choix, rien d'autre
- const n=S.players.length,top=sorted().slice(0,3).filter(p=>p.score);
+ const n=S.players.length;
  app.innerHTML=`<h1>LE JEU<br>DE NOËL</h1><p class="soft">Salut l'animateur !</p>
  <div style="display:grid;gap:16px;margin-top:30px">
  <button class="b Y" data-h="newgame" style="min-height:90px;font-size:28px">🆕 Nouvelle partie</button>
- <button class="b K" data-h="resume" style="min-height:90px;font-size:22px">▶ Reprendre la partie précédente<br><small style="font-family:Fredoka;font-size:15px;opacity:.85">${n?`${n} joueur${n>1?'s':''}${top.length?' · '+top.map(p=>esc(p.name)+' '+fmt(p.score)).join(', '):''}`:'aucun joueur'}${S.podium?' · podium affiché':''}</small></button></div>`;
+ <button class="b K" data-h="resume" style="min-height:90px;font-size:22px">▶ Reprendre la partie précédente<br><small style="font-family:Fredoka;font-size:15px;opacity:.85">${n?`${n} joueur${n>1?'s':''}`:'aucun joueur'}</small></button></div>`;
 }
 function render(prev){
  const me=meP();
