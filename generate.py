@@ -1106,6 +1106,8 @@ def home_page(events: list[dict], all_upcoming: list[dict], now: datetime) -> st
     setTimeout(out, 3400);
   })();</script>
 """
+    # Neige de Noël sur le bandeau d'accueil jusqu'au 1er janvier (Paul, 16/12/2026).
+    neige = '\n  <script src="neige.js" defer></script>' if date.today() < date(2027, 1, 2) else ""
     body = intro + f"""  <section class="hero">
     <div class="hero-bg"><div class="sun"></div></div>
     <div class="hero-inner">
@@ -1167,7 +1169,7 @@ def home_page(events: list[dict], all_upcoming: list[dict], now: datetime) -> st
 
 {lettre_section("", "accueil")}
 {orga_section()}
-  {data_script}"""
+  {data_script}{neige}"""
     return layout(
         "Wavents : agenda des sorties dans le Beaujolais et le nord de Lyon (concerts, marchés, brocantes)",
         body,
