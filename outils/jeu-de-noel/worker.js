@@ -870,6 +870,23 @@ const REACTS = ["😂", "😱", "👏", "🔥", "💩", "🎅"];
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
 const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 19000, music: 20000, draw: 60000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
+const BAC = { /* petit bac éclair : mots acceptés automatiquement (sinon l'animateur décide) */
+  "Un truc de Noël": "ange,angelot,avent,calendrier de l'avent,boule,boule de noël,bougie,bonnet,botte,bottes,bûche,bûche de noël,biscuit,bredele,bonhomme de neige,bonhomme en pain d'épices,cadeau,cadeaux,carte de voeux,chant de noël,chants,chaussette,chaussettes,cheminée,chocolat,chocolat chaud,clochette,cloche,crèche,couronne,cotillon,champagne,chapon,châtaigne,cannelle,clémentine,dinde,décoration,décorations,étoile,étoile filante,écharpe,elfe,elfes,emballage,enfant jésus,épicéa,feu de cheminée,feu de bois,foie gras,flocon,flocons,fête,famille,festin,fruits confits,gui,guirlande,guirlandes,gâteau,glace,givre,grand-mère,gants,houx,hiver,huîtres,igloo,illuminations,jésus,joseph,jouet,jouets,joyeux noël,lutin,lutins,lumières,luge,lettre au père noël,marie,marché de noël,messe de minuit,minuit,manteau,marrons,marrons glacés,mandarine,moufle,moufles,mère noël,messe,mages,neige,noël,nuit,nativité,orange,or,oie,papier cadeau,père noël,père fouettard,pain d'épices,papillote,papillotes,paquet,pôle nord,pull moche,pull de noël,patin,patins à glace,renne,rennes,rudolph,réveillon,ruban,rois mages,repas,santa,sapin,sapin de noël,saint nicolas,sucre d'orge,sapin,santon,santons,soulier,souliers,sorbet,stollen,traîneau,truffe,truffes,tradition,vin chaud,veillée,vacances,voeux,vitrine,vierge marie,yule,zibeline",
+  "Un animal": "abeille,aigle,albatros,alligator,alpaga,âne,anguille,antilope,araignée,autruche,babouin,baleine,belette,bélier,biche,bison,blaireau,boa,bouc,bouquetin,bourdon,brebis,buffle,buse,cachalot,caille,calamar,canard,caniche,capybara,caribou,carpe,castor,cerf,chacal,chameau,chamois,chat,chauve-souris,cheval,chèvre,chevreuil,chien,chimpanzé,chinchilla,chouette,cigale,cigogne,cobra,cochon,coccinelle,colibri,condor,coq,corbeau,crabe,crapaud,crevette,criquet,crocodile,cygne,daim,dauphin,dinde,dindon,dromadaire,écureuil,éléphant,émeu,escargot,espadon,étoile de mer,faisan,faucon,fennec,flamant rose,fouine,fourmi,frelon,furet,gazelle,gecko,gerbille,girafe,gnou,goéland,gorille,grenouille,grillon,guépard,guêpe,hamster,hérisson,hermine,héron,hibou,hippopotame,hirondelle,homard,hyène,ibis,iguane,impala,jaguar,koala,lama,lapin,lézard,lièvre,limace,lion,lionne,loup,loutre,lynx,macaque,manchot,mante religieuse,marmotte,merle,mésange,méduse,moineau,mouche,mouette,moustique,mouton,mulet,mulot,murène,narval,orang-outan,orque,ornithorynque,otarie,ours,ours polaire,oursin,panda,panthère,paon,papillon,perroquet,perruche,phacochère,phoque,pie,pieuvre,pigeon,pingouin,piranha,poisson,poisson rouge,poney,porc,porc-épic,poule,poulet,poulpe,puce,puma,putois,python,raie,rat,raton laveur,renard,renne,requin,rhinocéros,rossignol,rouge-gorge,sanglier,sardine,saumon,sauterelle,scarabée,scorpion,serpent,singe,souris,suricate,tapir,tarentule,taupe,taureau,tigre,tortue,toucan,truite,vache,vautour,ver de terre,vipère,yak,zèbre,zébu",
+  "Un fruit ou un légume": "abricot,ail,ananas,artichaut,asperge,aubergine,avocat,banane,betterave,blette,brocoli,brugnon,cacahuète,cassis,céleri,cerise,champignon,châtaigne,chou,chou-fleur,chou de bruxelles,ciboulette,citron,citron vert,citrouille,clémentine,coing,concombre,cornichon,courge,courgette,cresson,datte,échalote,endive,épinard,fenouil,fève,figue,fraise,framboise,fruit de la passion,goyave,grenade,griotte,groseille,haricot,haricot vert,kaki,kiwi,laitue,lentille,litchi,mâche,maïs,mandarine,mangue,marron,melon,mirabelle,myrtille,navet,nectarine,noisette,noix,noix de coco,oignon,olive,orange,pamplemousse,panais,papaye,pastèque,patate,patate douce,pêche,persil,petit pois,piment,pistache,poire,poireau,pois chiche,poivron,pomme,pomme de terre,potiron,prune,pruneau,radis,raisin,reine-claude,rhubarbe,roquette,rutabaga,salade,salsifis,tomate,topinambour,topinambour,vitelotte",
+  "Un pays": "afghanistan,afrique du sud,albanie,algérie,allemagne,andorre,angleterre,angola,arabie saoudite,argentine,arménie,australie,autriche,azerbaïdjan,bahamas,belgique,bénin,biélorussie,birmanie,bolivie,bosnie,botswana,brésil,bulgarie,burkina faso,burundi,cambodge,cameroun,canada,cap-vert,centrafrique,chili,chine,chypre,colombie,comores,congo,corée,corée du nord,corée du sud,costa rica,côte d'ivoire,croatie,cuba,danemark,djibouti,écosse,égypte,émirats arabes unis,équateur,érythrée,espagne,estonie,états-unis,éthiopie,fidji,finlande,france,gabon,gambie,géorgie,ghana,grèce,groenland,guatemala,guinée,guyana,haïti,honduras,hongrie,inde,indonésie,irak,iran,irlande,islande,israël,italie,jamaïque,japon,jordanie,kazakhstan,kenya,kirghizistan,koweït,laos,lettonie,liban,libéria,libye,liechtenstein,lituanie,luxembourg,macédoine,madagascar,malaisie,malawi,maldives,mali,malte,maroc,maurice,mauritanie,mexique,moldavie,monaco,mongolie,monténégro,mozambique,namibie,népal,nicaragua,niger,nigeria,norvège,nouvelle-zélande,oman,ouganda,ouzbékistan,pakistan,palestine,panama,paraguay,pays-bas,pays de galles,pérou,philippines,pologne,portugal,qatar,roumanie,royaume-uni,russie,rwanda,salvador,sénégal,serbie,singapour,slovaquie,slovénie,somalie,soudan,sri lanka,suède,suisse,syrie,tadjikistan,taïwan,tanzanie,tchad,tchéquie,république tchèque,thaïlande,togo,tunisie,turquie,ukraine,uruguay,vatican,venezuela,vietnam,yémen,zambie,zimbabwe",
+  "Un métier": "acteur,actrice,agriculteur,ambulancier,animateur,architecte,artisan,astronaute,avocat,aviateur,banquier,barman,berger,bibliothécaire,bijoutier,biologiste,boucher,boulanger,brancardier,bûcheron,caissier,caissière,cardiologue,carreleur,charcutier,charpentier,chauffeur,chef,chef cuisinier,chercheur,chimiste,chirurgien,coiffeur,coiffeuse,comédien,comptable,concierge,conducteur,cordonnier,couturier,couturière,couvreur,cuisinier,danseur,danseuse,décorateur,dentiste,designer,détective,développeur,directeur,docteur,douanier,éboueur,écrivain,éditeur,éducateur,électricien,éleveur,enseignant,épicier,esthéticienne,facteur,fermier,fleuriste,footballeur,forgeron,fromager,garagiste,gardien,gendarme,géomètre,graphiste,guide,horloger,hôtesse de l'air,hôtesse,huissier,illustrateur,infirmier,infirmière,informaticien,ingénieur,instituteur,institutrice,jardinier,journaliste,juge,kinésithérapeute,kiné,libraire,livreur,luthier,maçon,magicien,maire,maître-nageur,manager,mannequin,maraîcher,marin,mécanicien,médecin,menuisier,militaire,moine,moniteur,musicien,notaire,opticien,orthophoniste,ostéopathe,ouvrier,pâtissier,peintre,pêcheur,pharmacien,photographe,pilote,plombier,poissonnier,policier,pompier,pompiste,professeur,prof,psychologue,puéricultrice,quincaillier,réalisateur,receveur,reporter,restaurateur,sage-femme,secrétaire,serveur,serveuse,serrurier,soldat,sommelier,steward,styliste,surveillant,tailleur,taxi,technicien,traducteur,tapissier,urgentiste,vendeur,vendeuse,vétérinaire,vigneron,viticulteur,youtubeur,zoologiste",
+  "Quelque chose qui se mange": "abricot,agneau,aïoli,andouillette,baguette,banane,beignet,beurre,biscuit,blanquette,boeuf,boeuf bourguignon,bonbon,boudin,bouillabaisse,brioche,brochette,brownie,bûche,burger,cake,canard,cannelé,carotte,cassoulet,caviar,céréales,chips,chocolat,choucroute,clafoutis,confiture,cookie,coq au vin,cordon bleu,couscous,crêpe,croissant,croque-monsieur,crumble,crevette,curry,dinde,donut,éclair,entrecôte,escalope,escargot,falafel,far breton,flan,fondue,fromage,frites,galette,gaufre,gâteau,gigot,glace,gratin,gratin dauphinois,hachis parmentier,hamburger,haricot,homard,huître,jambon,kebab,ketchup,lasagne,lasagnes,macaron,madeleine,mayonnaise,merguez,miel,moules,moules-frites,mousse au chocolat,muffin,nems,nougat,nouilles,nutella,oeuf,omelette,paella,pain,pain au chocolat,pain perdu,pâtes,pâté,pizza,poisson,pomme,popcorn,pot-au-feu,poulet,purée,quiche,raclette,ratatouille,ravioli,riz,risotto,rôti,salade,sandwich,sardine,saucisse,saucisson,saumon,semoule,soupe,spaghetti,steak,sushi,tacos,tajine,tarte,tarte tatin,tartiflette,tiramisu,tomate,tourte,truffe,veau,velouté,vol-au-vent,wrap,yaourt",
+  "Un prénom": "adam,adrien,agathe,agnès,alain,albert,alexandre,alexis,alice,aline,amandine,amélie,anaïs,andré,anne,annie,antoine,arnaud,arthur,aurélie,axel,baptiste,béatrice,benjamin,benoît,bernard,bertrand,brigitte,bruno,camille,capucine,caroline,catherine,cécile,céline,charles,charlotte,chloé,christian,christine,claire,claude,clément,clémence,coralie,corinne,cyril,damien,daniel,david,delphine,denis,diane,didier,dominique,dylan,édouard,élise,élodie,emma,emmanuel,enzo,éric,ethan,étienne,eva,fabien,fabrice,florence,florian,franck,françois,françoise,frédéric,gabriel,gabrielle,gaël,gérard,gilles,guillaume,hélène,henri,hugo,inès,isabelle,jacques,jade,jean,jeanne,jérôme,joël,jonathan,joseph,juliette,julie,julien,justine,karine,kevin,laetitia,laura,laure,laurent,léa,léo,léon,léna,lilou,lina,louis,louise,lucas,luc,lucie,lucien,manon,marc,marcel,margaux,marie,marine,marion,martin,mathilde,mathieu,maxime,mélanie,michel,mickaël,monique,nadia,nathalie,nathan,nicolas,noé,noémie,océane,olivier,oscar,pascal,patrick,paul,pauline,philippe,pierre,quentin,raphaël,rémi,romain,rose,sabrina,samuel,sandrine,sarah,sébastien,simon,sophie,stéphane,sylvie,théo,thomas,timothée,tom,valentin,valérie,véronique,victor,victoire,vincent,virginie,xavier,yann,yves,zoé",
+  "Une marque": "adidas,airbus,amazon,apple,asus,audi,auchan,bic,bmw,boulanger,bouygues,carrefour,casino,chanel,citroën,coca-cola,coca,colgate,converse,dacia,danone,darty,décathlon,dior,disney,durex,evian,facebook,fanta,ferrari,fiat,fnac,ford,free,google,gucci,haribo,hermès,heinz,honda,hp,ikea,intermarché,instagram,jaguar,kellogg's,kia,kinder,lacoste,lancôme,lego,leclerc,levi's,lidl,l'oréal,louis vuitton,lu,mcdonald's,mercedes,michelin,microsoft,milka,mini,monoprix,nespresso,nestlé,netflix,nike,nintendo,nivea,nokia,nutella,oasis,orange,orangina,panzani,pepsi,peugeot,philips,picard,playstation,porsche,puma,ray-ban,red bull,reebok,renault,rolex,samsung,sfr,shell,sony,spotify,starbucks,subway,suzuki,swatch,tesla,tiktok,total,toyota,twix,uber,vans,volkswagen,volvo,whirlpool,xbox,yamaha,youtube,zara"
+};
+const BACDUR = 40000, BACPTS = 500, BACBEST = 100;
+const bacN = (x) => String(x || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’`]/g, "'").replace(/^(l'|le |la |les |un |une |des |du |de la )/, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const bacK = (x) => bacN(x).split(" ").map((t) => (t.length > 3 ? t.replace(/[sx]$/, "") : t)).join(" ");
+const BACSET = {}; for (const [c, L] of Object.entries(BAC)) BACSET[c] = [...new Set(L.split(",").map(bacK).filter(Boolean))];
+const lev1 = (a, b) => { if (a == b) return true; if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && i < b.length && a[i] == b[i]) i++; return a.slice(i + 1) == b.slice(i + 1) || a.slice(i + 1) == b.slice(i) || a.slice(i) == b.slice(i + 1); };
+const bacOk = (cat, k) => BACSET[cat].some((w) => w == k || (k.length >= 5 && w[0] == k[0] && lev1(w, k))); /* une faute de frappe tolérée */
+const bacLetters = (cat) => { const n = {}; for (const w of BACSET[cat]) n[w[0]] = (n[w[0]] || 0) + 1; return Object.keys(n).filter((l) => n[l] >= 8 && /[a-z]/.test(l)); };
 const CORDE = { duel: 9500, go: 3600, q: 15000, stop: 1500, pts: 500, best: 150 }; /* tir à la corde : durées (ms) et points */
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
@@ -884,7 +901,7 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
   .replace(/^(le|la|les|l|un|une|des|du|de)\b\s*/, "").replace(/[^a-z0-9]/g, "");
 const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 3; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
 // Manche à main levée : la question s'affiche partout, on crie la réponse, l'animateur donne les points
-const ORAL_OK = (r) => !!r && !r.finale && ["quiz", "music", "rafale"].includes(r.type);
+const ORAL_OK = (r) => !!r && !r.finale && ["quiz", "music", "rafale", "bac"].includes(r.type);
 const ansText = (r) => {
   if (r.type == "quiz") { const q = QUIZ[r.list[r.i]]; return q[1][q[2]]; }
   if (r.type == "music") { const t = MUSIC[r.list[r.i]]; return (r.mode == "year" ? r.good + " · " : "") + t[0] + " – " + t[1]; }
@@ -1059,6 +1076,19 @@ export class Soiree {
     }
     const p = s.pid && g.players[s.pid]; if (!p && !s.anim) return;
     if (m.t == "emo") { if (p && REACTS.includes(m.e)) for (const x of this.socks.values()) if (x.tele) this.send(x, { t: "emo", e: m.e, n: p.name }); return; } /* réactions : relayées à la télé, rien n'est gardé */
+    if (m.t == "word") { /* petit bac : un mot proposé */
+      const r = g.round; if (!p || !r || r.type != "bac" || r.step != "q" || r.oral) return;
+      const T = r.team, side = T.A.includes(s.pid) ? "A" : T.B.includes(s.pid) ? "B" : null; if (!side) return;
+      const txt = String(m.s || "").trim().replace(/\s+/g, " ").slice(0, 32), k = bacK(txt), it = r.list[r.i]; if (!k) return;
+      const say = (st, x) => this.send(s, { t: "wordr", st, txt, x: x || "" });
+      if (k[0] != it.L.toLowerCase()) return say("lettre");
+      const dup = r.words.find((w) => w.i == r.i && w.side == side && w.k == k); if (dup) return say("double", dup.pid == s.pid ? "toi" : (g.players[dup.pid] || {}).name);
+      if (r.words.filter((w) => w.pid == s.pid && w.i == r.i).length >= 40) return;
+      const st = bacOk(it.cat, k) ? "ok" : "?"; r.words.push({ id: rid(), i: r.i, pid: s.pid, side, txt, k, st });
+      say(st); this.save(); return this.pushSoon();
+    }
+    if (m.t == "bacv" && s.anim) { const r = g.round, w = r && r.type == "bac" && r.words.find((x) => x.id == m.id); if (!w) return; w.st = m.ok ? "ok" : "no"; for (const x of r.words) if (x.i == w.i && x.side == w.side && x.k == w.k) x.st = w.st; this.save(); return this.push(); }
+    if (m.t == "bacpt" && s.anim) { const r = g.round; if (!r || r.type != "bac" || !r.oral || r.i >= r.list.length) return; const o = (r.oc[r.i] = r.oc[r.i] || { A: 0, B: 0 }), k = m.side == "B" ? "B" : "A"; o[k] = Math.max(0, o[k] + (m.d < 0 ? -1 : 1)); this.save(); return this.push(); }
     if (m.t == "pull") { const r = g.round; if (p && r && r.type == "corde" && (r.step == "q" || r.step == "stop") && r.start) { const lim = ((Math.min(Date.now(), r.start + CORDE.q) - r.start) / 1000) * 22 + 10; r.taps[s.pid] = Math.max(r.taps[s.pid] || 0, Math.min(Math.floor(+m.c || 0), lim)); } return; } /* clics du tir à la corde (cumul), limités à 22 par seconde */
     const r = g.round;
     if (!p && ["col", "vote", "ans", "tap", "guess", "ink", "clear"].includes(m.t)) return; // l'animateur ne joue pas
@@ -1128,6 +1158,7 @@ export class Soiree {
     if (m.t == "start" && m.game == "tetes") return this.startRound("tetes");
     if (m.t == "start" && m.game == "enigme") return this.startRound("enigme");
     if (m.t == "start" && m.game == "corde" && s.anim) return this.startRound("corde");
+    if (m.t == "start" && m.game == "bac" && s.anim) return this.startRound("bac");
     if (m.t == "start" && (GAMES.includes(m.game) || m.game == "random")) {
       let game = m.game;
       if (game == "random") game = shuffle(GAMES.filter((x) => x != g.last && (x != "who" || (g.bonus || []).length) && ((x != "draw" && x != "verite") || this.online().size >= 2)))[0];
@@ -1221,6 +1252,12 @@ export class Soiree {
     if (type == "finale") { // haut du classement contre bas, 3 questions de quiz avec malus pour le haut
       const list = this.pickMix("quiz", 3, QUIZ, (q) => q[3]);
       g.round = { type: "quiz", finale: true, list, i: 0, step: "fintro", ends: 0, fsum: {} };
+      this.save(); return this.push();
+    }
+    if (type == "bac") { /* petit bac éclair en équipes */
+      if (this.online().size < 2) return; const team = this.makeTeams(); if (!team || !team.A.length || !team.B.length) return;
+      const list = shuffle(Object.keys(BAC)).slice(0, count || 3).map((c) => ({ cat: c, L: shuffle(bacLetters(c))[0].toUpperCase() }));
+      g.round = { type: "bac", list, i: 0, step: "intro", ends: 0, team, words: [], oc: [] }; g.last = "bac";
       this.save(); return this.push();
     }
     if (type == "corde") { /* tir à la corde en équipes */
@@ -1388,6 +1425,7 @@ export class Soiree {
     this.clear();
     if (r.type == "pause") return this.nextInPlaylist();
     if (r.type == "corde") return this.cordeStep();
+    if (r.type == "bac") return this.bacStep();
     if (r.step == "intro" || r.step == "team") return this.beginItem();
     if (r.step == "fintro") { r.team = this.finaleTeams(); r.step = "fteams"; this.save(); return this.push(); }
     if (r.step == "fteams") return this.beginItem();
@@ -1502,6 +1540,30 @@ export class Soiree {
     return out.sort((a, b) => a.name.localeCompare(b.name, "fr"));
   }
   animPids() { const a = new Set(); for (const s of this.socks.values()) if (s.anim && s.pid) a.add(s.pid); return a; }
+  bacStep() {
+    const g = this.g, r = g.round, now = Date.now();
+    if (r.step == "intro" || r.step == "res") {
+      if (r.step == "res") r.i++;
+      if (r.i >= r.list.length) return this.bacEnd();
+      if (r.oral == null) { r.oral = !!g.oralNext; g.oralNext = false; }
+      r.step = "q"; r.start = now; r.ends = now + BACDUR; r.oc[r.i] = r.oc[r.i] || { A: 0, B: 0 }; this.arm(BACDUR);
+    } else if (r.step == "q") { r.step = "res"; r.ends = 0; }
+    else { this.clear(); g.round = g.playlist && g.playlist.length ? { type: "pause", list: [], i: 0, step: "pause", next: g.playlist[0], ends: 0 } : null; }
+    this.save(); return this.push();
+  }
+  bacEnd() {
+    const g = this.g, r = g.round, T = r.team, n = Math.max(T.A.length, T.B.length);
+    let a, b; const ok = r.words.filter((w) => w.st == "ok");
+    if (r.oral) { a = r.oc.reduce((x, o) => x + ((o && o.A) || 0), 0); b = r.oc.reduce((x, o) => x + ((o && o.B) || 0), 0); }
+    else { a = Math.round((ok.filter((w) => w.side == "A").length * n) / T.A.length); b = Math.round((ok.filter((w) => w.side == "B").length * n) / T.B.length); }
+    const win = a == b ? null : a > b ? "A" : "B"; r.gains = {};
+    const give = (p, v) => { if (!g.players[p] || !v) return; g.players[p].score += v; r.gains[p] = (r.gains[p] || 0) + v; };
+    for (const p of win == "A" ? T.A : win == "B" ? T.B : [...T.A, ...T.B]) give(p, win ? BACPTS : BACPTS / 2);
+    let best = null; if (!r.oral) { const c = {}; for (const w of ok) c[w.pid] = (c[w.pid] || 0) + 1; const top = Object.entries(c).sort((x, y) => y[1] - x[1])[0]; if (top && g.players[top[0]]) { best = { n: g.players[top[0]].name, c: top[1] }; give(top[0], BACBEST); } }
+    r.bres = { a, b, win, best, oral: !!r.oral, scaled: !r.oral && T.A.length != T.B.length };
+    r.step = "fin"; r.ends = 0; this.save(); return this.push();
+  }
+  pushSoon() { if (this.ps) return; this.ps = setTimeout(() => { this.ps = null; this.push(); }, 250); }
   cordeStep() {
     const g = this.g, r = g.round, now = Date.now();
     if (r.step == "intro") { r.step = "duel"; r.ends = now + CORDE.duel; this.arm(CORDE.duel); }
@@ -1545,6 +1607,15 @@ export class Soiree {
     if (r.oral) { v.oral = true; v.hideCh = r.step != "res" && !r.showCh; /* à main levée, choix cachés tant que l'animateur ne les montre pas */ if (r.step == "res" || (s.anim && !s.tele && r.step == "q")) v.oralAns = ansText(r); /* l'animateur connaît la réponse dès la question, pour donner les points (Paul, 16/12) */ v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
     if (r.step == "intro" || r.type == "pause") v.oralOn = r.step == "intro" ? (r.oral == null ? !!g.oralNext : !!r.oral) && ORAL_OK(r) : !!g.oralNext;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
+    if (r.type == "bac") {
+      const it = r.list[Math.min(r.i, r.list.length - 1)], T = r.team, nm = (pid) => (g.players[pid] || {}).name || "?", W = r.words.filter((w) => w.i == r.i);
+      const tot = (sd) => (r.oral ? r.oc.reduce((x, o) => x + ((o && o[sd]) || 0), 0) : r.words.filter((w) => w.side == sd && w.st == "ok").length);
+      o.bac = { cat: it.cat, L: it.L, oral: !!r.oral, oc: r.oc[r.i] || { A: 0, B: 0 }, cA: W.filter((w) => w.side == "A" && w.st == "ok").length, cB: W.filter((w) => w.side == "B" && w.st == "ok").length, tA: tot("A"), tB: tot("B"), pend: W.filter((w) => w.st == "?").length };
+      if (s.anim || s.tele) o.bac.words = W.map((w) => ({ id: w.id, s: w.side, t: w.txt, st: w.st, n: nm(w.pid) }));
+      else o.bac.mine = W.filter((w) => w.pid == s.pid).map((w) => ({ t: w.txt, st: w.st }));
+      if (s.tele) { const P = {}; for (const pid of [...T.A, ...T.B]) if (g.players[pid]) P[nm(pid)] = r.words.filter((w) => w.pid == pid && w.st == "ok").length; o.bac.P = P; }
+      if (r.step == "fin") { o.bres = r.bres; o.gain = (r.gains || {})[s.pid] || 0; }
+    }
     if (r.type == "corde") { o.my = (r.taps || {})[s.pid] || 0; o.cres = r.cres || null; if (r.step == "q" || r.step == "stop") o.tot = this.cordeTot(r); if (r.step == "res") o.gain = (r.gains || {})[s.pid] || 0; }
     if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
     if (r.team) {
