@@ -104,8 +104,13 @@ form.g .b{width:auto;flex:none;padding:0 18px}
 #host .in.idle{grid-template-columns:1fr 1fr 1fr;gap:6px}#host .in.idle .b{min-height:42px;font-size:15px;padding:5px 4px;line-height:1.1}#host .in.idle .b.wide{min-height:48px;font-size:18px}#host .in.idle .soft{font-size:13px;margin:0!important}
 #host .hmain{font-size:21px;min-height:64px}
 #host .hsmall{display:flex;gap:8px;justify-content:center}#host .hsmall button{flex:1;background:none;border:1.5px solid var(--line);color:var(--soft);border-radius:12px;padding:7px 6px;font:700 14px Fredoka,sans-serif}
-#hgrip{display:block;margin:-6px auto 8px;background:none;border:0;color:var(--soft);font:700 14px Fredoka,sans-serif;padding:2px 30px;cursor:pointer}
-#hgrip i{display:block;width:54px;height:5px;border-radius:3px;background:var(--soft);margin:0 auto 3px;opacity:.7}
+/* animateur : un seul écran, sans défilement (le jeu en haut, réduit si besoin, les commandes en bas) */
+body.one{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body.one #app{flex:1 1 auto;min-height:0;overflow:hidden;width:100%;box-sizing:border-box}
+body.one #host{position:static;flex:none;padding-top:8px}
+/* interrupteur gauche-droite : sur téléphone / à main levée */
+#host .sw2{grid-column:1/-1;display:flex;gap:4px;padding:4px;border-radius:16px;background:#ffffff1a;border:1.5px solid var(--line)}#host .sw2 button{flex:1;border:0;border-radius:12px;background:none;color:var(--soft);font:700 17px Fredoka,sans-serif;min-height:46px;cursor:pointer;opacity:.7}#host .sw2 button.on{opacity:1;color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}#host .sw2 .tel{background:var(--c);color:#08283a}#host .sw2 .oral{background:var(--v)}
+body.one #host .b{min-height:46px;font-size:16px;padding:6px 8px}body.one #host .hmain{min-height:56px;font-size:20px}
 #host.mini .in>*:not([data-h=next]){display:none}#host.mini .in{grid-template-columns:1fr}
 #host .lbl{grid-column:1/-1;text-align:center;color:var(--soft);font-weight:700;font-size:15px}
 #host .sw{font-family:Fredoka;font-weight:700;font-size:15px}
@@ -196,7 +201,7 @@ body.tB{background:#0b1a3a radial-gradient(120% 60% at 50% 0%,#1676a0,#0b1a3a 70
   <div class="pal" id="pal" hidden></div>
   <form class="g" id="gform" style="margin-top:10px"><input id="guess" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="Écris ta réponse ici" aria-label="Ta réponse"><button class="b Y">OK</button></form>
 </section>
-<div id="host" hidden><button type="button" id="hgrip" aria-label="Replier ou ouvrir les commandes"><i></i><span></span></button><div class="in" id="hostIn"></div></div>
+<div id="host" hidden><div class="in" id="hostIn"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
@@ -863,10 +868,10 @@ function teleLobby(){
  <div class="avs">${on.map(p=>`<div class="av">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div><p class="soft">${on.length} joueur${on.length>1?'s':''} connecté${on.length>1?'s':''}</p>`;
 }
 function renderHost(){
- if(!S.anim){host.hidden=true;document.body.style.paddingBottom='';return}
+ if(!S.anim){host.hidden=true;oneOff();document.body.style.paddingBottom='';return}
  const r=S.r,drawQ=r&&r.type=='draw'&&r.step=='q';
- if(drawQ&&r.drawer==S.me){host.hidden=true;document.body.style.paddingBottom='';requestAnimationFrame(fitCv);return} // l'animateur dessine : tout l'écran pour le dessin
- host.hidden=false;host.classList.toggle('mini',drawQ||!!ls.get('jdn-mini'));document.querySelector('#hgrip span').textContent=ls.get('jdn-mini')?'▲ Ouvrir les commandes':'▼ Replier pour voir l\'écran';
+ if(drawQ&&r.drawer==S.me){host.hidden=true;oneOff();document.body.style.paddingBottom='';requestAnimationFrame(fitCv);return} // l'animateur dessine : tout l'écran pour le dessin
+ host.hidden=false;host.classList.toggle('mini',!!drawQ);
  if(r){
   const gn=GNAME[r.sub||r.type]||'',mixOn=r.mixLeft>0||r.type=='pause'||r.finale;
   const lab=r.step=='fintro'?'▶ Voir les équipes':r.step=='fteams'?'▶ Question 1':r.step=='team'?'▶ C\'est parti !':r.step=='fbilan'?'🏆 Fin : le podium':r.finale&&r.step=='res'&&r.n>=r.of?'▶ Voir le bilan':r.step=='pause'?(r.next=='finale'?'▶ Lancer la GRANDE FINALE':'▶ Lancer : '+(GNAME[r.next]||'')):r.step=='intro'?'▶ Commencer : '+gn:r.step=='prep'?(r.audio?'▶ Passer sans le son':'▶ C\'est lancé !'):r.step=='q'?'▶ Voir la réponse':r.n<r.of?`▶ Question suivante (${r.n+1}/${r.of})`:mixOn?'▶ Fin de « '+gn+' » : classement':'▶ Fin de la manche';
@@ -874,7 +879,7 @@ function renderHost(){
   const gk=r.type=='pause'?r.next:(r.sub||r.type),pre=r.step=='intro'||r.type=='pause';
   hostIn.classList.remove('idle');hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
    +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
-   +(pre&&ORALG.includes(gk)?`<button class="b ${S.oralOn?'V':'K'} wide" data-h="oral">${S.oralOn?'🙋 À MAIN LEVÉE (toucher : 📱 téléphone)':'📱 SUR TÉLÉPHONE (toucher : 🙋 main levée)'}</button>`:'')
+   +(pre&&ORALG.includes(gk)?`<div class="sw2" role="radiogroup" aria-label="Comment on répond"><button class="${S.oralOn?'':'on tel'}" ${S.oralOn?'data-h="oral"':''} role="radio" aria-checked="${!S.oralOn}">📱 Sur téléphone</button><button class="${S.oralOn?'on oral':''}" ${S.oralOn?'':'data-h="oral"'} role="radio" aria-checked="${!!S.oralOn}">🙋 À main levée</button></div>`:'')
    +(S.oral&&S.hideCh&&r.step=='q'?'<button class="b C wide" data-h="showch">👀 Personne ne trouve ? Afficher les choix</button>':'')
    +(S.oral&&S.oralAns?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
    +(r.board&&r.type!='draw'?(r.team?`<div class="pg"><button class="tA" data-ptsteam="A">${esc(r.team.a)} +250</button><button class="tB" data-ptsteam="B">${esc(r.team.b)} +250</button></div>`:''):ptsGrid())
@@ -894,8 +899,11 @@ function renderHost(){
   <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>${PTSO?'':'<button data-h="ptso">➕ Points</button>'}</div>
 `;
  }
- requestAnimationFrame(()=>{document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()});
+ requestAnimationFrame(()=>{if(drawEl.hidden){document.body.style.paddingBottom='';fitOne()}else{oneOff();document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()}});
 }
+function oneOff(){document.body.classList.remove('one');app.style.zoom=''}
+function fitOne(){document.body.classList.add('one');app.style.zoom='';const a=app.clientHeight,n=app.scrollHeight;if(n>a+2)app.style.zoom=Math.max(.45,a/n).toFixed(3)} // tout tient dans l'écran : le jeu est réduit si besoin
+addEventListener('resize',()=>{if(document.body.classList.contains('one'))fitOne()});
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
 document.addEventListener('click',e=>{
@@ -904,7 +912,6 @@ document.addEventListener('click',e=>{
  if(pp){e.preventDefault();sfx.pop();buzz(20);const id=pp.dataset.pid||pp.dataset.pts;send({t:'pts',pid:id});pp.classList.remove('hit');pp.offsetWidth;pp.classList.add('hit');pBadge(pp,id);return}
  if(e.target.closest('[data-ptsc]')){e.preventDefault();PTSO=false;ls.set('jdn-pts','0');renderHost();return}
  const b=e.target.closest('button');if(!b)return;
- if(b.id=='hgrip'){ls.set('jdn-mini',host.classList.contains('mini')?'':'1');renderHost();return}
  if(b.dataset.pick){unlock();pendingName=b.dataset.pick;ls.set('jdn-col',myCol);hello();for(const x of document.querySelectorAll('[data-pick]'))x.disabled=true;return}
  if(b.hasAttribute('data-notinlist')){guestList.typing=true;guestList();document.getElementById('name').focus();return}
  if(b.hasAttribute('data-backlist')){guestList.typing=false;guestList();return}
