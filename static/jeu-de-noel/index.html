@@ -137,6 +137,21 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 .tt{display:grid;grid-template-columns:auto 1fr 1fr;gap:5px;align-items:center;margin-top:6px}
 .tt>b{grid-row:span 2;font-family:"Lilita One";font-size:15px;color:var(--soft);writing-mode:vertical-rl;transform:rotate(180deg)}
 .tt .b{min-height:44px;font-size:15px;padding:6px}
+.pg{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-height:34vh;overflow:auto}
+.pg button{min-height:38px;font:700 14px Fredoka,sans-serif;border-radius:10px;border:0;background:#ffffff26;color:#fff;padding:2px 3px;line-height:1.05;overflow-wrap:anywhere}
+.pg button.on{background:var(--g);color:#08321a}.pg button.tA{background:#ff4d9d;grid-column:span 2}.pg button.tB{background:#2f8cff;grid-column:span 2}
+.pg button:active{transform:scale(.93)}
+.oban{background:var(--v);color:#fff;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:6px 10px;margin:6px auto;font-size:19px;max-width:440px}
+body.oral #app [data-ans],body.oral #app [data-mul],body.oral #app [data-t3],body.oral #app [data-sel]{pointer-events:none}
+body.oral #app p.soft,body.oral #app form.g1,body.oral #app .ring,body.oral #ttd,body.oral #txd,body.oral #pxd{display:none}
+#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:30;background:var(--y);color:#3a2300;border-radius:24px;padding:14px 22px;font-family:'Lilita One',sans-serif;font-size:26px;text-align:center;box-shadow:0 10px 40px #000a;display:flex;align-items:center;gap:12px;animation:bnc .6s cubic-bezier(.3,1.7,.5,1);max-width:92vw}
+#toast .fa,#toast svg{width:64px;height:64px;flex:none}
+body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:none}
+#tleft{position:fixed;left:0;top:0;transform-origin:0 0;width:600px;overflow:hidden}
+#tside{position:fixed;right:0;top:0;transform-origin:100% 0;width:380px;padding:18px 18px 0 0}
+#tside h2{font-family:'Lilita One';margin:0 0 6px;text-align:center;font-size:26px;color:var(--y)}
+body.tele #app button{pointer-events:none}
+#tgo{position:fixed;inset:0;z-index:40;background:#160f3dee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lilita One';font-size:5vh;text-align:center;gap:3vh;cursor:pointer}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
@@ -187,6 +202,9 @@ const COLS=['#ff4d6d','#1ec8e8','#38d97a','#ff8a2b','#9b6bff','#ffc928','#ff6fd8
 const BTN=['R','C','G','O'];
 const GNAME={who:'Qui de nous',quiz:'Quiz',music:'Blind test',draw:'Dessin',rafale:'Rafale',reflexe:'Réflexe',famille:'Famille tout court',finale:'LA GRANDE FINALE',visages:'Visages mélangés',quiest:'Qui est-ce ?',enigme:'Énigmes',tetes:'Têtes à trois',verite:'Vrai ou pas ?',bonus:'Question bonus'};
 const GRULE={tetes:'Un visage fait de 3 morceaux : le haut, les yeux, le bas, chacun pris chez une personne différente. Pour chaque morceau, touche le bon prénom. Les trois bons = gros bonus !',enigme:'Une devinette : écris ta réponse avec tes mots. « peigne », « un peigne », « des peignes » : tout est accepté, même avec une petite faute. Tu peux la changer jusqu\'à la fin du chrono !',who:'Une question sur quelqu\'un de la famille : vote pour la bonne personne ! Bonne réponse : +1 000.',quiz:'Des questions de culture générale, 4 réponses au choix. Plus tu réponds vite, plus tu marques !',music:'Écoute bien l\'extrait : trouve qui chante, ou en quelle année la chanson est sortie !',draw:'Chacun son tour, quelqu\'un dessine un mot en secret. Les autres doivent deviner ce que c\'est !',rafale:'Des questions éclair à la suite : calcul, culture, énigmes… Il faut aller très vite !',reflexe:'Une couleur, un personnage ou un chrono caché : la consigne change à chaque fois, lis-la bien avant de toucher !',famille:'Anniversaires, âges, célébrités nées le même jour… Est-ce que tu connais vraiment ta famille ?',visages:'On a mélangé les visages de deux personnes de la famille. À toi de deviner qui se cache dans le mélange : coche les 2 bonnes personnes !',quiest:'Une photo floue qui se dévoile petit à petit, ou des indices qui arrivent un par un : trouve le plus vite possible de qui il s\'agit !',bonus:'Une seule question, une seule bonne réponse : +1 000 si tu trouves !',verite:'Une question sur un joueur : il répond en secret, et les autres devinent sa réponse. +1 000 si tu as vu juste !'};
+const HDESC={quiz:'Culture générale, 4 réponses au choix.',music:'Un extrait de chanson : trouver qui chante (ou l\'année).',rafale:'Questions éclair : calcul, vrai ou faux, culture, le plus proche.',reflexe:'Toucher l\'écran le plus vite possible au signal.',draw:'Une personne dessine un mot, les autres devinent.',who:'Une question sur la famille : on vote pour la bonne personne.',famille:'Questions sur la famille : âges, anniversaires, anecdotes.',visages:'Deux visages mélangés : retrouver les deux personnes.',quiest:'Photo floutée ou indices : deviner qui c\'est.',enigme:'Devinettes, réponse libre.',tetes:'Un visage en 3 morceaux de 3 personnes : qui est qui ?',finale:'Le haut du classement contre le bas, 3 questions.',verite:'Vrai ou pas ? On devine si la personne dit vrai.'};
+const ORALG=['quiz','music','rafale','famille','visages','quiest','enigme','tetes'];
+const TELE=P.get('tele')!=null;let PTSO=ls.get('jdn-pts')!=='0',lastToast=null;
 let pid=ls.get('jdn-pid'),S=null,ws=null,tries=0,pendingName=null,myCol=+(ls.get('jdn-col')??Math.floor(Math.random()*80)),showQR=false,showAdmin=false,showFig=false,prevRanks={},lastFx='';
 const app=document.getElementById('app'),net=document.getElementById('net'),drawEl=document.getElementById('draw'),host=document.getElementById('host'),hostIn=document.getElementById('hostIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -236,14 +254,14 @@ function connect(){
  ws.onerror=()=>{try{ws.close()}catch(e){}};
 }
 const send=m=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))};
-function hello(){send({t:'hello',pid,name:pendingName,col:myCol,key:KEY})}
+function hello(){send(TELE?{t:'hello',tele:1}:{t:'hello',pid,name:pendingName,col:myCol,key:KEY})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
 function on(m){
  if(m.t=='state'){
   if(m.me){pid=m.me;ls.set('jdn-pid',pid);pendingName=null}
   else if(pid&&!pendingName){pid=null;ls.set('jdn-pid',null)}
   if(m.now){OFFS.push(m.now-Date.now());if(OFFS.length>30)OFFS.shift();OFF=Math.max(...OFFS)}
-  const prev=S;S=m;render(prev);
+  const prev=S;S=m;render(prev);showToast();
  } else if(m.t=='ink')inkSeg(m.s);
  else if(m.t=='ink-all'){strokes={};ctxClear();for(const s of m.strokes)inkSeg(s)}
  else if(m.t=='clear'){strokes={};ctxClear()}
@@ -325,15 +343,18 @@ function guestList(){
 }
 function render(prev){
  const me=meP();
- if(!me){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
+ if(TELE)teleSide();
+ if(!me&&!TELE){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}if(r._e==null)r._e=Date.now()+r.left;endAt=r._e}else render.k=null;
  syncAudio();
  drawEl.hidden=!(r&&r.type=='draw'&&r.step!='intro');document.body.classList.toggle('drawing',!drawEl.hidden);
  if(!(r&&r.type=='reflexe'&&r.step=='q')){rxClear();RX.n=null}
  renderHost();
- if(S.podium){if(!prev||!prev.podium){PODK='';setTimeout(()=>{confetti(140);sfx.intro()},2900)}return podium()}
- if(!r)return lobby(me);
+ document.body.classList.remove('oral');if(S.podium){if(!prev||!prev.podium){PODK='';setTimeout(()=>{confetti(140);sfx.intro()},2900)}return podium()}
+ if(!r)return TELE?teleLobby():lobby(me);
+ document.body.classList.toggle('oral',!!(S.oral&&(r.step=='q'||r.step=='prep')));
+ if(S.oral&&r.step=='res')return oralRes(r);
  document.body.classList.toggle('tA',!!(r&&r.team&&r.team.mine=='A'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
  document.body.classList.toggle('tB',!!(r&&r.team&&r.team.mine=='B'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
  if(!(r&&r.malus))malStop();
@@ -351,6 +372,7 @@ function render(prev){
    const html=`<div class="ti" style="text-align:center;font-size:24px;color:var(--y)">${msg}</div><div class="tres">${box('A',T.a,R.a)}${box('B',T.b,R.b)}</div>${mine||''}`,pn=app.querySelector('.panel');if(pn)pn.insertAdjacentHTML('beforebegin',html);else app.insertAdjacentHTML('beforeend',html)}
   app.insertAdjacentHTML('afterbegin',r.finale?`<div class="tban ${m||''}">FINALE · question ${r.n}/3<small>${m=='A'?'Équipe rose (le haut)'+(r.malus?' · avec malus !':''):m=='B'?'Équipe bleue (le bas) · sans malus':''}</small></div>`:`<div class="tban ${m||''}">JEU EN ÉQUIPE<small>Tous les scores comptent !${nm?' Tu joues pour : '+esc(nm):''}</small></div>`)}
  if(r.malus&&r.step=='q')malStart(r);
+ if(S.oral&&(r.step=='q'||r.step=='prep'))app.insertAdjacentHTML('afterbegin','<div class="oban">🙋 À MAIN LEVÉE : criez la réponse !</div>');
  if(r.x2&&r.type!='pause')app.insertAdjacentHTML('afterbegin',`<div class="x2"${r.step=='intro'?' style="font-size:26px;padding:10px"':''}>${r.step=='intro'?'DERNIÈRE MANCHE : POINTS DOUBLÉS !':'×2 POINTS DOUBLÉS'}</div>`);
 }
 
@@ -362,7 +384,7 @@ function fx(r,prev){
  if(r.step=='q'){snapRanks();buzz(40)}
  if(r.step=='res'&&r.type=='reflexe'){if(r.gain)confetti(30)}
  else if(r.step=='res'&&(r.v||r.answer!=null)&&r.gain){sfx.good();confetti(40);buzz([40,60,40])}
- else if(r.step=='res'&&(r.type=='quiz'||r.type=='music'||r.type=='rafale')){if(r.gain){sfx.good();confetti(40);buzz([40,60,40])}else if(!(S.anim&&r.type=='music'&&!r.hasAudio)){sfx.bad();buzz(200)}}
+ else if(r.step=='res'&&(r.type=='quiz'||r.type=='music'||r.type=='rafale')){if(r.gain){sfx.good();confetti(40);buzz([40,60,40])}else if(!S.oral&&!(S.anim&&r.type=='music'&&!r.hasAudio)){sfx.bad();buzz(200)}}
  if(r.step=='res'&&r.type=='who')sfx.pop();
 }
 
@@ -501,6 +523,7 @@ function stopAudio(){clearTimeout(auT);if(AUsrc){try{AU.pause()}catch(e){}AUsrc=
 function syncAudio(){
  clearTimeout(auT);const r=S&&S.r;
  if(!(r&&r.type=='music'&&(r.step=='prep'||r.step=='q'||r.step=='res')&&r.audio)){stopAudio();return}
+ if(S.anim&&S.teleOn&&!TELE){stopAudio();return} // une télé est branchée : la chanson sort de la télé, pas du téléphone de l'animateur
  karaMode(!!r.kara);
  if(AUsrc!==r.audio){AUsrc=r.audio;AU.muted=false;AU.src=r.audio;try{AU.load()}catch(e){}}
  if(r.step=='prep'||!r.t0){if(!AU.paused)AU.pause();return}
@@ -736,6 +759,54 @@ function podium(){
  <button class="b G" style="margin-top:16px" data-confetti>JOYEUX NOËL !</button>`;
 }
 
+// Fin d'une question à main levée : la réponse, et qui a eu des points
+function oralRes(r){
+ const og=S.og||[],L=GNAME[r.sub||r.type]||'';
+ app.innerHTML=`<div class="oban">🙋 À MAIN LEVÉE</div><div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span></div><div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q||'')}</div>
+ <div class="ti" style="text-align:center;font-size:22px;margin-top:8px">LA RÉPONSE</div><div class="big" style="color:var(--y);font-size:clamp(28px,8vw,44px)">${esc(S.oralAns||'')}</div>
+ ${og.length?`<div class="avs">${og.map(x=>{const p=S.players.find(q=>q.pid==x.pid)||{};return `<div class="av on">${face(x.name,p.col||0)}<span>${esc(x.name)} <b style="color:var(--g)">+${fmt(x.pts)}</b></span></div>`}).join('')}</div>`:'<p class="soft">Pas encore de points donnés.</p>'}
+ <div class="panel">${ranking(5,'q')}</div>`;
+ app.querySelectorAll('.speed').forEach(x=>x.remove());
+}
+// Annonce des points donnés par l'animateur, sur tous les écrans
+function showToast(){
+ const t=S&&S.toast;if(!t||t.id+':'+t.sum==lastToast)return;const isNew=!lastToast||!lastToast.startsWith(t.id+':');lastToast=t.id+':'+t.sum;
+ let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}
+ const p=S.players.find(q=>q.pid==t.pid);
+ el.innerHTML=`${t.pid?face(t.label,p?p.col:0):''}<div>${esc(t.label)}<br><span style="font-size:1.3em">+${fmt(t.sum)}</span></div>`;
+ el.style.animation='none';el.offsetHeight;el.style.animation='';el.hidden=false;
+ if(isNew){confetti(TELE?80:30);sfx.good()}
+ clearTimeout(showToast.t);showToast.t=setTimeout(()=>{el.hidden=true},3500);
+}
+// Panneau de points de l'animateur : un appui = +250 (2 appuis ≈ une bonne réponse sur téléphone)
+function ptsGrid(){
+ if(!PTSO)return `<button class="b K wide" data-h="ptso" style="min-height:44px">➕ Donner des points</button>`;
+ const r=S.r,T=r&&r.team,og=Object.fromEntries((S.og||[]).map(x=>[x.pid,x.pts]));
+ const L=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+ return `<p class="lbl" style="margin:2px 0">Un appui = +250 · <a href="#" data-ptsc style="color:var(--soft)">masquer</a></p><div class="pg">${T?`<button class="tA" data-ptsteam="A">${esc(T.a)} +250</button><button class="tB" data-ptsteam="B">${esc(T.b)} +250</button>`:''}${L.map(p=>`<button data-pts="${p.pid}" class="${og[p.pid]?'on':''}">${esc(p.name)}${og[p.pid]?`<br><small>+${og[p.pid]}</small>`:''}</button>`).join('')}</div>
+ <div class="hsmall wide"><button data-h="ptsUndo" ${S.canUndo?'':'disabled'}>↩ Annuler le dernier appui</button></div>`;
+}
+// Écran télé : le jeu à gauche (grossi pour tenir), le classement à droite
+function teleFit(){
+ if(!TELE)return;let L=document.getElementById('tleft');
+ if(!L){L=document.createElement('div');L.id='tleft';document.body.appendChild(L);L.appendChild(app);L.appendChild(drawEl);const sd=document.createElement('div');sd.id='tside';document.body.appendChild(sd);document.body.classList.add('tele');
+  const go=document.createElement('div');go.id='tgo';go.innerHTML='<div>📺 ÉCRAN TÉLÉ</div><div style="font-size:3vh;font-family:Fredoka">Cliquez une fois ici pour activer le son,<br>puis mettez en plein écran (touche F11).</div>';go.onclick=()=>{unlock();try{auUnlock()}catch(e){}try{document.documentElement.requestFullscreen()}catch(e){}go.remove()};document.body.appendChild(go)}
+ const W=innerWidth,H=innerHeight,k=Math.min(W*0.62/600,H/640),sd=document.getElementById('tside'),k2=Math.min(W*0.34/400,H/720);
+ L.style.transform=`scale(${k})`;L.style.height=(H/k)+'px';L.style.left=Math.max(0,(W*0.64-600*k)/2)+'px';
+ sd.style.transform=`scale(${k2})`;sd.style.height=(H/k2)+'px';
+}
+addEventListener('resize',()=>{teleFit();if(S)render(S)});
+function teleSide(){
+ teleFit();const sd=document.getElementById('tside');if(!sd)return;
+ const L=sorted().slice(0,S.r?10:6);
+ sd.innerHTML=`<h2>CLASSEMENT</h2>${L.map((p,k)=>`<div class="rank">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span><span class="sc">${fmt(p.score)}</span></div>`).join('')}
+ ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">${LINK.replace('https://','')}</p>`}`;
+}
+function teleLobby(){
+ const on=S.players.filter(p=>p.on);
+ app.innerHTML=`<h1 style="margin-top:30px;font-size:56px">NOËL<br>EN FAMILLE</h1><p class="soft" style="font-size:22px">Scannez le QR code à droite avec votre téléphone pour jouer !</p>
+ <div class="avs">${on.map(p=>`<div class="av">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div><p class="soft">${on.length} joueur${on.length>1?'s':''} connecté${on.length>1?'s':''}</p>`;
+}
 function renderHost(){
  if(!S.anim){host.hidden=true;document.body.style.paddingBottom='';return}
  const r=S.r,drawQ=r&&r.type=='draw'&&r.step=='q';
@@ -745,20 +816,25 @@ function renderHost(){
   const gn=GNAME[r.sub||r.type]||'',mixOn=r.mixLeft>0||r.type=='pause'||r.finale;
   const lab=r.step=='fintro'?'▶ Voir les équipes':r.step=='fteams'?'▶ Question 1':r.step=='team'?'▶ C\'est parti !':r.step=='fbilan'?'🏆 Fin : le podium':r.finale&&r.step=='res'&&r.n>=r.of?'▶ Voir le bilan':r.step=='pause'?(r.next=='finale'?'▶ Lancer la GRANDE FINALE':'▶ Lancer : '+(GNAME[r.next]||'')):r.step=='intro'?'▶ Commencer : '+gn:r.step=='prep'?(r.audio?'▶ Passer sans le son':'▶ C\'est lancé !'):r.step=='q'?'▶ Voir la réponse':r.n<r.of?`▶ Question suivante (${r.n+1}/${r.of})`:mixOn?'▶ Fin de « '+gn+' » : classement':'▶ Fin de la manche';
   const fin=r.finale||r.next=='finale';
+  const gk=r.type=='pause'?r.next:(r.sub||r.type),pre=r.step=='intro'||r.type=='pause';
   hostIn.classList.remove('idle');hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
+   +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
+   +(pre&&ORALG.includes(gk)?`<button class="b ${S.oralOn?'V':'K'} wide" data-h="oral">${S.oralOn?'🙋 À MAIN LEVÉE (toucher : 📱 téléphone)':'📱 SUR TÉLÉPHONE (toucher : 🙋 main levée)'}</button>`:'')
+   +(S.oral&&(r.step=='q'||r.step=='res'||r.step=='prep')?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
+   +ptsGrid()
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
    +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)
    +(mixOn&&!r.finale?`<button class="b K" data-h="skip">⏭ Sauter ${r.type=='pause'?'« '+esc(GNAME[r.next]||'')+' »':'ce jeu'}</button>`:'')
    +(r.type=='music'&&(r.step=='prep'||r.step=='q')?`<button class="b ${S.sonTous?'V':'K'} wide" data-son="${S.sonTous?0:1}">${S.sonTous?'🔊 Son sur TOUS les téléphones (toucher : moi seul)':'🔈 Son sur MON téléphone (toucher : tous)'}</button>`:'')
    +`<div class="hsmall wide">${fin?'':'<button data-h="finale">🏁 Étape finale</button>'}<button data-h="${mixOn?'stopall':'stop'}">⏹ Tout arrêter</button></div>`;
  } else {
-  hostIn.classList.add('idle');hostIn.innerHTML=`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide">Tous les jeux puis la finale. Ou un seul jeu :</p>
+  hostIn.classList.add('idle');hostIn.innerHTML=(PTSO?`<div class="wide">${ptsGrid()}</div>`:'')+`<button class="b Y wide" data-h="start" data-g="mix">PARTIE MIXTE</button><p class="soft wide">Tous les jeux puis la finale. Ou un seul jeu :</p>
   ${S.whoOk?'<button class="b R" data-h="start" data-g="who">Qui de nous</button>':''}<button class="b C" data-h="start" data-g="quiz">Quiz</button>
   <button class="b V" data-h="start" data-g="music">Blind test</button><button class="b G" data-h="start" data-g="draw">Dessin</button>
   <button class="b O" data-h="start" data-g="rafale">Rafale</button><button class="b P" data-h="start" data-g="reflexe">Réflexe</button>
   ${S.famOk?'<button class="b Y" data-h="start" data-g="famille" style="background:#fff;color:#160f3d">Famille</button>':''}
   ${S.visN?'<button class="b G" data-h="start" data-g="visages">Visages</button>':''}${S.qeN?'<button class="b P" data-h="start" data-g="quiest">Qui est-ce ?</button>':''}<button class="b V" data-h="start" data-g="enigme">Énigmes</button>${S.qeN>=6?'<button class="b O" data-h="start" data-g="tetes">Têtes à 3</button>':''}
-  <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button></div>
+  <div class="hsmall wide"><button data-h="qr">${showQR?'Cacher le QR':'QR code'}</button><button data-h="${S.podium?'stop':'podium'}">${S.podium?'Retour':'Podium'}</button>${PTSO?'':'<button data-h="ptso">➕ Points</button>'}</div>
 `;
  }
  requestAnimationFrame(()=>{document.body.style.paddingBottom=(host.offsetHeight+12)+'px';fitCv()});
@@ -766,6 +842,7 @@ function renderHost(){
 function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+LINK+'</p>'}}
 
 document.addEventListener('click',e=>{
+ if(e.target.closest('[data-ptsc]')){e.preventDefault();PTSO=false;ls.set('jdn-pts','0');renderHost();return}
  const b=e.target.closest('button');if(!b)return;
  if(b.id=='hgrip'){ls.set('jdn-mini',host.classList.contains('mini')?'':'1');renderHost();return}
  if(b.dataset.pick){unlock();pendingName=b.dataset.pick;ls.set('jdn-col',myCol);hello();for(const x of document.querySelectorAll('[data-pick]'))x.disabled=true;return}
@@ -783,7 +860,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.son!=null){send({t:'son',all:b.dataset.son=='1'});return}
  if(b.hasAttribute('data-confetti')){confetti(80);sfx.good();return}
  if(b.dataset.kick){if(confirm('Retirer ce joueur ?'))send({t:'kick',pid:b.dataset.kick});return}
+ if(b.dataset.pts){sfx.pop();send({t:'pts',pid:b.dataset.pts});return}
+ if(b.dataset.ptsteam){sfx.pop();send({t:'pts',team:b.dataset.ptsteam});return}
  const h=b.dataset.h;if(!h)return;
+ if(h=='ptso'){PTSO=true;ls.set('jdn-pts','1');renderHost();return}
  if(h=='start'){unlock();send({t:'start',game:b.dataset.g});showQR=false}
  else if(h=='qr'){showQR=!showQR;render(S)}
  else if(h=='skip')send({t:'skip'});

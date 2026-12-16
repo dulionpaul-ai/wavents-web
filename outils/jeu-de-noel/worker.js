@@ -872,6 +872,20 @@ const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe")
   .replace(/^(le|la|les|l|un|une|des|du|de)\b\s*/, "").replace(/[^a-z0-9]/g, "");
 const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 3; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+// Manche à main levée : la question s'affiche partout, on crie la réponse, l'animateur donne les points
+const ORAL_OK = (r) => !!r && !r.finale && ["quiz", "music", "rafale"].includes(r.type);
+const ansText = (r) => {
+  if (r.type == "quiz") { const q = QUIZ[r.list[r.i]]; return q[1][q[2]]; }
+  if (r.type == "music") { const t = MUSIC[r.list[r.i]]; return (r.mode == "year" ? r.good + " · " : "") + t[0] + " – " + t[1]; }
+  const it = r.list[r.i]; if (!it) return "";
+  if (it.k == "proche") return it.ans + (it.unit ? " " + it.unit : "");
+  if (it.k == "txt") return it.a;
+  if (it.k == "tete") return "Haut : " + it.names[0] + " · Yeux : " + it.names[1] + " · Bas : " + it.names[2];
+  if (it.k == "multi") return it.oks.map((i) => it.choices[i]).join(" + ");
+  if (it.qe) return it.who;
+  return it.choices ? it.choices[it.ok] : "";
+};
+const CLIC = 250; // un appui de l'animateur : 2 appuis ≈ une bonne réponse sur téléphone (500 à 870)
 const rid = () => crypto.randomUUID().slice(0, 8);
 
 export class Soiree {
@@ -986,6 +1000,7 @@ export class Soiree {
     const g = this.g;
     if (m.t == "hello") {
       if (m.key && this.env.HOST_KEY && m.key === this.env.HOST_KEY) s.anim = true;
+      if (m.tele) { s.tele = true; this.send(s, { t: "ink-all", strokes: this.strokes }); return this.push(); } // écran télé : spectateur, sans joueur
       let pid = m.pid && g.players[m.pid] ? m.pid : null;
       const name = String(m.name || "").trim().replace(/\s+/g, " ").slice(0, 16);
       const col = Math.abs(parseInt(m.col)) % COLORS || 0;
@@ -1028,7 +1043,7 @@ export class Soiree {
       } else return;
       this.checkDone(); return this.push();
     }
-    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !(r.answers[s.pid] && r.answers[s.pid].v != null) && !(r.type == "music" && s.anim && !r.audio)) {
+    if (m.t == "ans" && r && (r.type == "quiz" || r.type == "music" || r.type == "rafale") && r.step == "q" && !r.oral && !(r.answers[s.pid] && r.answers[s.pid].v != null) && !(r.type == "music" && s.anim && !r.audio)) {
       // On peut changer d'avis jusqu'à la fin : la dernière réponse compte, avec le temps du dernier appui (Paul, 15/12)
       const v = m.v != null && isFinite(+m.v) ? +m.v : null;
       const mm = Array.isArray(m.m) ? [...new Set(m.m.map(Number))].filter((x) => x >= 0 && x < 60).sort() : null;
@@ -1088,6 +1103,23 @@ export class Soiree {
       return this.startRound(game);
     }
     if (m.t == "next" && r) return this.advance();
+    if (m.t == "oral" && s.anim) { // bouton « à main levée / sur téléphone » de la manche qui vient
+      if (r && r.step == "intro" && ORAL_OK(r)) { r.oral = !(r.oral == null ? !!g.oralNext : r.oral); g.oralNext = false; } else g.oralNext = !g.oralNext;
+      this.save(); return this.push();
+    }
+    if ((m.t == "pts" || m.t == "ptsUndo") && s.anim) { // l'animateur donne 100 points en un appui, à une personne ou à une équipe, à tout moment
+      const tg = m.t == "ptsUndo" ? g.lastPts : m.team ? { team: m.team } : { pid: m.pid }; if (!tg) return;
+      const T = r && r.team, ids = tg.team ? (T && (tg.team == "A" ? T.A : T.B)) || [] : [tg.pid];
+      const sign = m.t == "ptsUndo" ? -1 : 1, P = CLIC * sign, live = ids.filter((x) => g.players[x]); if (!live.length) return;
+      for (const pid of live) {
+        g.players[pid].score += P;
+        if (r && r.oral && (r.step == "q" || r.step == "res")) { r.og = r.og || {}; r.og[pid] = (r.og[pid] || 0) + P; if (r.og[pid] <= 0) delete r.og[pid]; if (r.step == "res") r.gains = { ...r.og }; }
+      }
+      const label = tg.team ? (tg.team == "A" ? T.a : T.b) : g.players[tg.pid].name, key = tg.team || tg.pid, now = Date.now();
+      if (g.toast && g.toast.key == key && now - g.toast.at < 6000) { g.toast.sum += P; g.toast.at = now; } else g.toast = { id: rid(), key, label, pid: tg.pid || null, sum: P, at: now };
+      if (g.toast.sum <= 0) g.toast = null;
+      g.lastPts = sign > 0 ? tg : g.lastPts; this.save(); return this.push();
+    }
     if (m.t == "teamq") { g.teamNext = !g.teamNext; this.save(); return this.push(); } // la prochaine question se joue en équipe
     if (m.t == "finale") { this.clear(); g.playlist = []; return this.startRound("finale"); } // étape finale, quand l'animateur veut
     if (m.t == "tour" && r && r.step == "fbilan") { this.clear(); g.mixLoop = false; g.playlist = this.tourList(); return this.nextInPlaylist(); } // nouveau tour après la finale
@@ -1273,6 +1305,8 @@ export class Soiree {
     const kind = r.type == "who" ? (r.list[r.i].v ? "ver" : r.list[r.i].k) : r.type;
     const dur = r.type == "rafale" ? (r.list[r.i].vis ? 32000 : r.list[r.i].qe ? 20000 : RT[r.list[r.i].k]) : r.type == "reflexe" ? r.list[r.i].go + 2500 : DUR[kind];
     r.step = "q"; r.start = Date.now(); r.ends = r.start + dur;
+    if (r.oral == null) { r.oral = !!g.oralNext && ORAL_OK(r); g.oralNext = false; }
+    r.og = {}; if (r.oral) r.ends = 0; // à main levée : pas de chrono, l'animateur décide quand montrer la réponse
     if (r.type == "rafale") r.answers = {};
     if (r.type == "reflexe") r.taps = {};
     if (r.type == "who") { r.votes = {}; r.truth = null; if (r.list[r.i].k == "sel" && (!g.players[r.list[r.i].target] || (r.list[r.i].v && !this.online().has(r.list[r.i].target)))) { r.i++; return this.beginItem(); } }
@@ -1300,7 +1334,7 @@ export class Soiree {
       r.word = DRAW[this.pick("draw", 1, DRAW.length)[0]];
       r.found = {}; r.feed = []; r.drawerPts = 0; this.strokes = []; this.bcast({ t: "clear" });
     }
-    this.arm(dur); this.save(); this.push();
+    if (!r.oral) this.arm(dur); this.save(); this.push();
   }
 
   advance() {
@@ -1311,7 +1345,8 @@ export class Soiree {
     if (r.step == "fintro") { r.team = this.finaleTeams(); r.step = "fteams"; this.save(); return this.push(); }
     if (r.step == "fteams") return this.beginItem();
     if (r.step == "fbilan") { g.round = null; g.playlist = []; g.podium = true; this.save(); return this.push(); }
-    if (r.step == "prep") { const D0 = r.audio ? 1500 : 0; r.step = "q"; r.t0 = r.audio ? Date.now() + D0 : null; r.start = Date.now() + D0; r.ends = r.start + DUR.music; this.arm(DUR.music + D0); this.save(); return this.push(); }
+    if (r.step == "prep") { const D0 = r.audio ? 1500 : 0; r.step = "q"; r.t0 = r.audio ? Date.now() + D0 : null; r.start = Date.now() + D0; r.ends = r.oral ? 0 : r.start + DUR.music; if (!r.oral) this.arm(DUR.music + D0); this.save(); return this.push(); }
+    if (r.step == "q" && r.oral) { r.step = "res"; r.ends = 0; r.gains = { ...(r.og || {}) }; r.bonus = {}; this.save(); return this.push(); }
     if (r.step == "q") {
       r.step = "res"; r.ends = Date.now() + RES[r.type];
       if (r.type == "who" && r.list[r.i].b != null) {
@@ -1430,9 +1465,11 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const taken = new Set(Object.values(g.players).map((p) => p.name.toLowerCase()));
-    const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], photos: (g.faces || {}).photos || {} };
+    const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
     if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ") + (x.w ? " // " + x.w : "")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
+    if (r.oral) { v.oral = true; if (s.anim || r.step == "res") v.oralAns = ansText(r); v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
+    if (r.step == "intro" || r.type == "pause") v.oralOn = r.step == "intro" ? (r.oral == null ? !!g.oralNext : !!r.oral) && ORAL_OK(r) : !!g.oralNext;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
     if (r.team) {
@@ -1473,7 +1510,7 @@ export class Soiree {
         o.ok = r.step == "res" ? r.choices.indexOf(r.good) : null;
         o.hasAudio = !!r.audio;
         o.t0 = r.t0 || null;
-        if (!s.anim && g.sonTous) o.audio = r.audio;
+        if ((!s.anim && g.sonTous) || s.tele) o.audio = r.audio; // la télé joue toujours la chanson
         if (s.anim) { o.audio = r.audio; if (!r.audio) { o.play = t[0] + " – " + t[1]; o.ok = r.choices.indexOf(r.good); } }
       }
       if (r.answers) { o.done = Object.keys(r.answers).length; o.mine = r.answers[s.pid] ? r.answers[s.pid].c : null; }
