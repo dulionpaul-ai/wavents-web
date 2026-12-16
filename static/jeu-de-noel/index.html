@@ -152,6 +152,10 @@ body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:no
 #tside h2{font-family:'Lilita One';margin:0 0 6px;text-align:center;font-size:26px;color:var(--y)}
 body.tele #app button{pointer-events:none}
 #tgo{position:fixed;inset:0;z-index:40;background:#160f3dee;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Lilita One';font-size:5vh;text-align:center;gap:3vh;cursor:pointer}
+.bd{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.bdr{display:flex;align-items:center;gap:7px;background:#ffffff14;border-radius:12px;padding:5px 7px;font-size:14px;line-height:1.15;opacity:.55}
+.bdr .fa,.bdr svg{width:30px;height:30px;flex:none}.bdr div{flex:1;overflow:hidden}.bdr span{color:var(--soft)}.bdr i{font-style:normal;font-weight:700;color:var(--g)}
+.bdr.in{opacity:1;background:#ffffff26}.bdr.ok{opacity:1;background:#38d97a40}.bdr.ko{opacity:1;background:#ff4d6d33}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
@@ -254,7 +258,7 @@ function connect(){
  ws.onerror=()=>{try{ws.close()}catch(e){}};
 }
 const send=m=>{if(ws&&ws.readyState==1)ws.send(JSON.stringify(m))};
-function hello(){send(TELE?{t:'hello',tele:1}:{t:'hello',pid,name:pendingName,col:myCol,key:KEY})}
+function hello(){send(TELE?{t:'hello',tele:1}:KEY?{t:'hello',key:KEY}:{t:'hello',pid,name:pendingName,col:myCol,key:KEY})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
 function on(m){
  if(m.t=='state'){
@@ -344,7 +348,7 @@ function guestList(){
 function render(prev){
  const me=meP();
  if(TELE)teleSide();
- if(!me&&!TELE){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
+ if(!me&&!TELE&&!S.anim){drawEl.hidden=true;host.hidden=true;document.body.style.paddingBottom='';if(!document.getElementById('join'))joinView();else if(!pendingName)guestList();return}
  const r=S.r;
  if(r){const key=r.type+r.n+r.step;if(render.k!=key){endTotal=Math.max(r.left,1);render.k=key;fx(r,prev)}if(r._e==null)r._e=Date.now()+r.left;endAt=r._e}else render.k=null;
  syncAudio();
@@ -352,9 +356,10 @@ function render(prev){
  if(!(r&&r.type=='reflexe'&&r.step=='q')){rxClear();RX.n=null}
  renderHost();
  document.body.classList.remove('oral');if(S.podium){if(!prev||!prev.podium){PODK='';setTimeout(()=>{confetti(140);sfx.intro()},2900)}return podium()}
- if(!r)return TELE?teleLobby():lobby(me);
+ if(!r)return TELE?teleLobby():lobby(me||{name:'l\'animateur',col:0});
  document.body.classList.toggle('oral',!!(S.oral&&(r.step=='q'||r.step=='prep')));
  if(S.oral&&r.step=='res')return oralRes(r);
+ if(S.anim&&r.board&&r.type!='draw')return hostBoard(r);
  document.body.classList.toggle('tA',!!(r&&r.team&&r.team.mine=='A'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
  document.body.classList.toggle('tB',!!(r&&r.team&&r.team.mine=='B'&&!['team','fteams','fintro','fbilan'].includes(r.step)));
  if(!(r&&r.malus))malStop();
@@ -364,6 +369,7 @@ function render(prev){
  else if(r.step=='fteams')finTeams(r);
  else if(r.step=='fbilan')finBilan(r);
  else ({who,quiz,music:quiz,draw,rafale,reflexe,pause})[r.type](r,me,prev);
+ if(TELE&&r.step=='res'){const t=app.querySelector('.splash .ti');if(t&&/TROP TARD|RATÉ/.test(t.textContent)){t.textContent='LA RÉPONSE';t.style.color='var(--y)'}} // la télé ne joue pas
  if(r.step=='res'&&r.why){const w=`<p class="why">💡 ${esc(r.why)}</p>`,pn=app.querySelector('.panel');if(pn)pn.insertAdjacentHTML('beforebegin',w);else app.insertAdjacentHTML('beforeend',w)}
  if(r.team&&(r.step=='q'||r.step=='res'||r.step=='prep')){const T=r.team,m=T.mine,nm=m=='A'?T.a:m=='B'?T.b:'';
   if(r.step=='res'&&r.teamRes){const R=r.teamRes,w=R.win,box=(k,lab,v)=>`<div class="tm ${w.includes(k)?k:'lose'}"><b>${esc(lab)}</b><br><span style="font-family:'Lilita One';font-size:24px">${fmt(v)}</span><br><small>de moyenne</small></div>`;
@@ -759,6 +765,14 @@ function podium(){
  <button class="b G" style="margin-top:16px" data-confetti>JOYEUX NOËL !</button>`;
 }
 
+// Écran de l'animateur pendant une question : il ne joue pas, il voit la bonne réponse et qui a répondu quoi
+function hostBoard(r){
+ const res=r.step=='res',B=r.board||[],n=B.filter(x=>x.a!=null).length,L=GNAME[r.sub||r.type]||'';
+ app.innerHTML=`<div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span>${!res&&!S.oral&&r.left?ring():''}</div><div class="q" style="font-size:19px">${esc(r.q||'')}</div>
+ ${r.hostAns||S.oralAns?`<p style="text-align:center;margin:4px 0;font-weight:700">Bonne réponse : <b style="color:var(--y)">${esc(r.hostAns||S.oralAns)}</b></p>`:''}
+ ${S.oral?'<p class="soft">Main levée : quand quelqu\'un a crié, touche « Voir la réponse », puis donne les points avec les prénoms en bas.</p>':`<p class="soft" style="margin:4px 0">${n} sur ${B.length} ont répondu${res?'':' · ils peuvent encore changer'}</p>
+ <div class="bd">${B.map(x=>`<div class="bdr ${res?(x.ok?'ok':x.a!=null?'ko':''):x.a!=null?'in':''}">${face(x.name,x.col)}<div><b>${esc(x.name)}</b><br><span>${x.a!=null?esc(x.a):'…'}</span></div>${res&&x.ok?`<i>+${fmt(x.ok)}</i>`:''}</div>`).join('')}</div>`}`;
+}
 // Fin d'une question à main levée : la réponse, et qui a eu des points
 function oralRes(r){
  const og=S.og||[],L=GNAME[r.sub||r.type]||'';
@@ -820,7 +834,7 @@ function renderHost(){
   hostIn.classList.remove('idle');hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
    +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
    +(pre&&ORALG.includes(gk)?`<button class="b ${S.oralOn?'V':'K'} wide" data-h="oral">${S.oralOn?'🙋 À MAIN LEVÉE (toucher : 📱 téléphone)':'📱 SUR TÉLÉPHONE (toucher : 🙋 main levée)'}</button>`:'')
-   +(S.oral&&(r.step=='q'||r.step=='res'||r.step=='prep')?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
+   +(S.oral&&S.oralAns?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
    +ptsGrid()
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
    +(fin?'':`<button class="b ${S.teamNext?'V':'K'}" data-h="teamq">${S.teamNext?'✔ Prochaine question en équipe':'🤝 Question en équipe'}</button>`)

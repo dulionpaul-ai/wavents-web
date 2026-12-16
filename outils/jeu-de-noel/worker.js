@@ -1030,8 +1030,9 @@ export class Soiree {
       g.bonus = m.txt.split("\n").slice(0, 40).map((l) => { let w = ""; { const k = l.indexOf(" // "); if (k > 0) { w = l.slice(k + 4).trim().slice(0, 200); l = l.slice(0, k); } } const i = l.lastIndexOf("="); if (i < 1) return null; let q = l.slice(0, i).trim().slice(0, 140), parts = l.slice(i + 1).split("|").map((s) => s.trim().slice(0, 24)).filter(Boolean), a = parts[0], o = parts.slice(1, 4); if (!q || !a) return null; q = q.replace(/^Qui (?=.*\bqui\b)/i, ""); if (!o.length && !/\bqui\b/i.test(q)) q = "Qui " + q; if (!q.endsWith("?")) q += " ?"; return { q: q[0].toUpperCase() + q.slice(1), a, o, ...(w ? { w } : {}) }; }).filter(Boolean);
       this.save(); return this.push();
     }
-    const p = s.pid && g.players[s.pid]; if (!p) return;
+    const p = s.pid && g.players[s.pid]; if (!p && !s.anim) return;
     const r = g.round;
+    if (!p && ["col", "vote", "ans", "tap", "guess", "ink", "clear"].includes(m.t)) return; // l'animateur ne joue pas
     if (m.t == "col") { p.col = Math.abs(parseInt(m.col)) % COLORS || 0; this.save(); return this.push(); }
     if (m.t == "vote" && r && r.type == "who" && r.step == "q") {
       const it = r.list[r.i];
@@ -1468,7 +1469,7 @@ export class Soiree {
     const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
     if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ") + (x.w ? " // " + x.w : "")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
-    if (r.oral) { v.oral = true; if (s.anim || r.step == "res") v.oralAns = ansText(r); v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
+    if (r.oral) { v.oral = true; if (r.step == "res") v.oralAns = ansText(r); /* l'animateur découvre la réponse en même temps que tout le monde */ v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
     if (r.step == "intro" || r.type == "pause") v.oralOn = r.step == "intro" ? (r.oral == null ? !!g.oralNext : !!r.oral) && ORAL_OK(r) : !!g.oralNext;
     const o = { type: r.type, sub: r.sub || null, x2: !!r.x2, mixLeft: (g.playlist || []).length, loop: !!g.mixLoop, n: r.i + 1, of: r.list.length, step: r.step, left: Math.max(0, r.ends - now), total: on.size };
     if (r.type == "pause") { o.next = r.next; o.x2next = false; o.mixLeft = (g.playlist || []).length; v.r = o; return v; }
@@ -1545,6 +1546,23 @@ export class Soiree {
       o.hint = r.word.split(" ").map((w) => w.replace(/[^\s'-]/g, "_")).join("   ");
       o.feed = r.feed; o.found = Object.keys(r.found).length; o.foundMe = s.pid in r.found;
       if (r.step == "res") { o.finders = Object.entries(r.found).map(([pid, pts]) => ({ name: g.players[pid]?.name || "?", col: g.players[pid]?.col || 0, pts })); o.drawerPts = r.drawerPts; }
+    }
+    // Régie de l'animateur (qui ne joue pas) : qui a répondu, et quoi
+    if (s.anim && (r.step == "q" || r.step == "res") && ["quiz", "music", "rafale", "who"].includes(r.type)) {
+      const it = r.type == "rafale" || r.type == "who" ? r.list[r.i] : null, ch = o.choices || [];
+      const by = r.type == "who" ? Object.fromEntries(this.cands().map((x) => [x.id, x.name])) : {};
+      const txt = (a) => {
+        if (a == null) return null;
+        if (r.type == "who") return typeof a == "number" ? (ch[a] ?? (a < 0 ? "joker" : "?")) : by[a] || g.players[a]?.name || (String(a).startsWith("n:") ? String(a).slice(2) : "?");
+        if (a.t3) return a.t3.map((x, b) => (x >= 0 ? it.groups[b][x] : "–")).join(" / ");
+        if (a.mm) return a.mm.map((x) => ch[x]).join(" + ");
+        if (a.v != null) return String(a.v);
+        if (a.s) return a.s;
+        return Array.isArray(ch[a.c]) ? ch[a.c].join(" · ") : ch[a.c] ?? "?";
+      };
+      const src = r.type == "who" ? r.votes || {} : r.answers || {}, on = this.online();
+      o.board = Object.entries(g.players).filter(([pid]) => on.has(pid) || src[pid]).map(([pid, p]) => ({ pid, name: p.name, col: p.col || 0, a: txt(src[pid]), ok: r.step == "res" ? ((r.gains || {})[pid] || 0) : null })).sort((x, y) => x.name.localeCompare(y.name, "fr"));
+      if (r.type != "who" && r.step == "res") o.hostAns = ansText(r);
     }
     v.r = o; return v;
   }
