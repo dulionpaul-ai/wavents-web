@@ -48,7 +48,7 @@ button.av:active svg{transform:scale(.92)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .g3n{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3n .b{min-height:56px;padding:6px 6px;font-size:18px}
 .mix{display:block;width:min(78vw,300px);aspect-ratio:1;border-radius:18px;margin:6px auto 10px;object-fit:cover;box-shadow:0 6px 20px #0006}
-.rev{display:flex;gap:10px;justify-content:center;align-items:flex-start;margin:8px 0}.rev figure{margin:0;text-align:center;font-weight:700}.rev img{width:min(28vw,120px);aspect-ratio:1;border-radius:14px;object-fit:cover;display:block;margin-bottom:4px}
+.rev{display:flex;gap:10px;justify-content:center;align-items:flex-start;margin:8px 0}.rev figure{margin:0;text-align:center;font-weight:700}body.tele .rev{gap:28px}body.tele .rev img{width:190px!important}body.tele .rev figure{font-size:24px;flex:0 0 190px}.rev img{width:min(28vw,120px);aspect-ratio:1;border-radius:14px;object-fit:cover;display:block;margin-bottom:4px}
 .g1{display:grid;gap:12px}
 .ch .b{min-height:78px;font-size:clamp(17px,4.6vw,21px);line-height:1.15}
 .ch .b small{display:block;font-family:Fredoka;font-weight:600;font-size:16px;opacity:.85}
@@ -880,7 +880,7 @@ function hostBoard(r){
 function oralRes(r){
  const og=S.og||[],L=GNAME[r.sub||r.type]||'';
  app.innerHTML=`<div class="oban">🙋 À MAIN LEVÉE</div><div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span></div><div class="q" style="font-size:19px;color:var(--soft)">${esc(r.q||'')}</div>
- <div class="ti" style="text-align:center;font-size:22px;margin-top:8px">LA RÉPONSE</div><div class="big" style="color:var(--y);font-size:clamp(28px,8vw,44px)">${esc(S.oralAns||'')}</div>
+ <div class="ti" style="text-align:center;font-size:22px;margin-top:8px">LA RÉPONSE</div><div class="big" style="color:var(--y);font-size:clamp(28px,8vw,44px)">${esc(S.oralAns||'')}</div>${r.vis&&r.reveal?`<div class="rev"><figure><img src="${IMG(r.reveal[0][1])}" alt="">${esc(r.reveal[0][0])}</figure><figure><img src="${IMG(r.img)}" alt="">=</figure><figure><img src="${IMG(r.reveal[1][1])}" alt="">${esc(r.reveal[1][0])}</figure></div>`:''}
  ${og.length?`<div class="avs">${og.map(x=>{const p=S.players.find(q=>q.pid==x.pid)||{};return `<div class="av on" data-pid="${x.pid}">${face(x.name,p.col||0)}<span>${esc(x.name)} <b style="color:var(--g)">+${fmt(x.pts)}</b></span></div>`}).join('')}</div>`:'<p class="soft">Pas encore de points donnés.</p>'}
  ${r.why?`<p class="why">💡 ${esc(r.why)}</p>`:''}<div class="panel">${qRank(5)}</div>`;
  app.querySelectorAll('.speed').forEach(x=>x.remove());
