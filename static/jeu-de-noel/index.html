@@ -151,6 +151,7 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 .pg button{min-height:38px;font:700 14px Fredoka,sans-serif;border-radius:10px;border:0;background:#ffffff26;color:#fff;padding:2px 3px;line-height:1.05;overflow-wrap:anywhere}
 .pg button.on{background:var(--g);color:#08321a}.pg button.tA{background:#ff4d9d;grid-column:span 2}.pg button.tB{background:#2f8cff;grid-column:span 2}
 .pg button:active{transform:scale(.93)}
+.mband{display:block;max-width:440px;margin:14px auto 0;border-radius:18px;padding:10px 14px;text-align:center;font-family:'Lilita One',sans-serif;font-size:26px;line-height:1.1;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.3);animation:mband 1.6s ease-in-out infinite}.mband small{display:block;font:700 15px Fredoka,sans-serif;margin-top:4px;opacity:.9}.mband.tel{background:var(--c);color:#06283a}.mband.oral{background:var(--v);color:#fff}@keyframes mband{50%{transform:scale(1.04)}}body.tele .mband{font-size:44px;max-width:760px}body.tele .mband small{font-size:24px}
 .oban{background:var(--v);color:#fff;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:6px 10px;margin:6px auto;font-size:19px;max-width:440px}
 body.oral #app [data-ans],body.oral #app [data-mul],body.oral #app [data-t3],body.oral #app [data-sel]{pointer-events:none}
 body.hidech #app [data-ans],body.hidech #app [data-mul],body.hidech #app [data-t3],body.hidech #app .tt{display:none!important}
@@ -329,7 +330,7 @@ function pause(r){
 function ranking(n,mode){
  const L=sorted(),i=L.findIndex(p=>p.pid==S.me),B=mode=='round'?roundSnap:mode=='q'?qSnap:null;
  const row=(p,k)=>{const was=B&&B.r[p.pid]!=null?B.r[p.pid]:k,d=was-k,from=B&&B.s[p.pid]!=null?B.s[p.pid]:p.score;
-  return `<div class="rank ${p.pid==S.me?'me':''}" data-pid="${p.pid}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B?from:p.score)}</span></div>`};
+  return `<div class="rank ${p.pid==S.me?'me':''}" data-pid="${p.pid}" data-k="${k}" data-was="${was}" data-from="${from}" data-to="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)} ${d>0?`<b class="up">▲${d}</b>`:d<0?`<b class="dn">▼${-d}</b>`:''}</span><span class="sc">${fmt(B&&from<p.score?from:p.score)}</span></div>`};
  let lead='';if(B){const old=Object.entries(B.r).find(([,k])=>k==0);if(L[0]&&L[0].score>0&&old&&old[0]!=L[0].pid)lead=`<div class="lead">${esc(L[0].name)} prend la tête !</div>`}
  if(B)requestAnimationFrame(animRanks);
  const sp=mode=='q'&&S.r&&/^(quiz|music|rafale)$/.test(S.r.type)?'<p class="speed" style="margin:0 0 6px">⚡ Plus tu réponds vite, plus ça rapporte !</p>':'';
@@ -451,6 +452,7 @@ const pn=app.querySelector('.panel');const h=`<div class="panel"><h2 style="text
   app.insertAdjacentHTML('afterbegin',r.finale?`<div class="tban ${m||''}">FINALE · question ${r.n}/3<small>${m=='A'?'Équipe rose (le haut)'+(r.malus?' · avec malus !':''):m=='B'?'Équipe bleue (le bas) · sans malus':''}</small></div>`:`<div class="tban ${m||''}">JEU EN ÉQUIPE<small>Tous les scores comptent !${nm?' Tu joues pour : '+esc(nm):''}</small></div>`)}
  if(r.malus&&r.step=='q')malStart(r);
  if(S.oral&&(r.step=='q'||r.step=='prep'))app.insertAdjacentHTML('afterbegin','<div class="oban">🙋 À MAIN LEVÉE : criez la réponse !</div>');
+ { const gk=r.type=='pause'?r.next:(r.sub||r.type); if((r.step=='intro'||r.type=='pause')&&ORALG.includes(gk)&&S.oralOn!=null) app.insertAdjacentHTML(S.anim&&!TELE?'afterbegin':'beforeend',S.oralOn?'<div class="mband oral">🙋 À MAIN LEVÉE<small>On crie la réponse, pas besoin du téléphone</small></div>':'<div class="mband tel">📱 SUR TÉLÉPHONE<small>Chacun répond sur son téléphone</small></div>') } // bandeau : comment on répond à cette manche (joueurs, télé, animateur)
  if(r.x2&&r.type!='pause')app.insertAdjacentHTML('afterbegin',`<div class="x2"${r.step=='intro'?' style="font-size:26px;padding:10px"':''}>${r.step=='intro'?'DERNIÈRE MANCHE : POINTS DOUBLÉS !':'×2 POINTS DOUBLÉS'}</div>`);
 }
 
