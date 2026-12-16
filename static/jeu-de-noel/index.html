@@ -143,9 +143,11 @@ details{margin-top:16px}summary{cursor:pointer;color:var(--soft);font-weight:700
 .pg button:active{transform:scale(.93)}
 .oban{background:var(--v);color:#fff;font-family:'Lilita One',sans-serif;text-align:center;border-radius:14px;padding:6px 10px;margin:6px auto;font-size:19px;max-width:440px}
 body.oral #app [data-ans],body.oral #app [data-mul],body.oral #app [data-t3],body.oral #app [data-sel]{pointer-events:none}
+body.hidech #app [data-ans],body.hidech #app [data-mul],body.hidech #app [data-t3],body.hidech #app .tt{display:none!important}
 body.oral #app p.soft,body.oral #app form.g1,body.oral #app .ring,body.oral #ttd,body.oral #txd,body.oral #pxd{display:none}
-#toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:30;background:var(--y);color:#3a2300;border-radius:24px;padding:14px 22px;font-family:'Lilita One',sans-serif;font-size:26px;text-align:center;box-shadow:0 10px 40px #000a;display:flex;align-items:center;gap:12px;animation:bnc .6s cubic-bezier(.3,1.7,.5,1);max-width:92vw}
-#toast .fa,#toast svg{width:64px;height:64px;flex:none}
+#toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--y);color:#3a2300;border-radius:20px;padding:8px 16px;font-family:'Lilita One',sans-serif;font-size:20px;text-align:center;box-shadow:0 10px 40px #000a;display:flex;align-items:center;gap:12px;animation:bnc .6s cubic-bezier(.3,1.7,.5,1);max-width:92vw}
+#toast .fa,#toast svg{width:44px;height:44px;flex:none}body.tele #toast{left:auto;right:auto;left:31vw;bottom:4vh;font-size:3.4vh;padding:1.2vh 2.4vh}body.tele #toast .fa{width:7vh;height:7vh}
+.pbadge{position:fixed;z-index:35;pointer-events:none;background:var(--g);color:#08321a;font:700 14px Fredoka,sans-serif;border-radius:999px;padding:1px 7px;box-shadow:0 2px 6px #0007;animation:pb 1.4s ease-out forwards}@keyframes pb{0%{transform:scale(.4)}15%{transform:scale(1.15)}30%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:none}
 #tleft{position:fixed;left:0;top:0;transform-origin:0 0;width:600px;overflow:hidden}
 #tside{position:fixed;right:0;top:0;transform-origin:100% 0;width:380px;padding:18px 18px 0 0}
@@ -157,6 +159,8 @@ body.tele #app button{pointer-events:none}
 .bdr .fa,.bdr svg{width:30px;height:30px;flex:none}.bdr div{flex:1;overflow:hidden}.bdr span{color:var(--soft)}.bdr i{font-style:normal;font-weight:700;color:var(--g)}
 .bdr:active{transform:scale(.95)}.bdr.in{opacity:1;background:#ffffff26}.bdr.ok{opacity:1;background:#38d97a40}.bdr.ko{opacity:1;background:#ff4d6d33}
 body.host [data-pid]{cursor:pointer}.hit{animation:hit .5s}@keyframes hit{30%{transform:scale(.93);box-shadow:0 0 0 4px var(--g)}}
+.rost{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rost div{width:76px;text-align:center;font-size:13px;font-weight:700;opacity:.3;filter:grayscale(1);transition:.3s}.rost div.on{opacity:1;filter:none;transform:scale(1.06)}.rost .fa,.rost svg{width:52px;height:52px;display:block;margin:0 auto 2px}.rost.res div{opacity:1;filter:grayscale(1) brightness(.7);border-radius:12px;padding:4px 2px}.rost.res div.ok{filter:none;background:#22c55e;color:#06230f;transform:scale(1.06)}.rost.res div.ko{filter:none;background:#f4a7b0;color:#4a1220}.rost small{display:block;font-size:11px}
+.rost span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.burst,.eq i,.cf{animation:none}.b{transition:none}}
@@ -244,6 +248,7 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 function tone(f,t0,d,type='square',v=.06){return;if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}
 const sfx={good(){tone(660,0,.12);tone(880,.1,.12);tone(1320,.2,.25)},bad(){tone(220,0,.25,'sawtooth',.05);tone(165,.2,.35,'sawtooth',.05)},tick(){tone(1000,0,.05,'square',.03)},intro(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.18))},pop(){tone(740,0,.08,'triangle',.08)}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const secs=ms=>(Math.max(0,ms||0)/1000).toFixed(1).replace('.',',')+'\u00a0s';
 const nrmN=s=>String(s).normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
 function phOf(n){const P=(S&&S.photos)||{},k=Object.keys(P),x=nrmN(n||'');if(!x)return null;const f=k.find(p=>nrmN(p)==x)||k.find(p=>nrmN(p).startsWith(x)||x.startsWith(nrmN(p)));return f?P[f]:null}
 const face=(n,col,cls='fa')=>{const id=phOf(n);return id?`<img class="${cls}" src="${IMG(id)}" alt="">`:av(col)};
@@ -358,6 +363,7 @@ function render(prev){
  renderHost();document.body.classList.toggle('host',!!S.anim);
  document.body.classList.remove('oral');if(S.podium){if(!prev||!prev.podium){PODK='';setTimeout(()=>{confetti(140);sfx.intro()},2900)}return podium()}
  if(!r)return TELE?teleLobby():lobby(me||{name:'l\'animateur',col:0});
+ document.body.classList.toggle('hidech',!!(S.oral&&S.hideCh&&r.step=='q'));
  document.body.classList.toggle('oral',!!(S.oral&&(r.step=='q'||r.step=='prep')));
  if(S.anim&&r.board&&r.type!='draw')return hostBoard(r);
  if(S.oral&&r.step=='res')return oralRes(r);
@@ -370,6 +376,13 @@ function render(prev){
  else if(r.step=='fteams')finTeams(r);
  else if(r.step=='fbilan')finBilan(r);
  else ({who,quiz,music:quiz,draw,rafale,reflexe,pause})[r.type](r,me,prev);
+ if(TELE&&r.step=='q'&&r.roster){const A=new Set(r.answered||[]),n=r.roster.filter(p=>A.has(p.pid)).length; /* la télé montre qui a répondu, pas quoi */
+  app.insertAdjacentHTML('beforeend',`<div class="panel"><h2 style="text-align:center">Ont répondu : ${n} sur ${r.roster.length}</h2><div class="rost">${r.roster.map(p=>`<div class="${A.has(p.pid)?'on':''}">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div></div>`)}
+ if(TELE&&r.step=='res'&&r.times&&r.roster){const T=Object.fromEntries(r.times.map(x=>[x.pid,x])),pn=app.querySelector('.panel'),nb=r.times.filter(x=>x.gain).length; /* à la réponse : vert = juste, rouge pastel = faux, gris = pas répondu */
+  const h=`<div class="panel"><h2 style="text-align:center">${nb} bonne${nb>1?'s':''} réponse${nb>1?'s':''}</h2><div class="rost res">${r.roster.map(p=>{const x=T[p.pid];return `<div class="${x?(x.gain?'ok':'ko'):''}">${face(p.name,p.col)}<span>${esc(p.name)}</span>${x?`<small>${x.gain?'+'+fmt(x.gain)+' · ':''}${secs(x.ms)}</small>`:''}</div>`}).join('')}</div></div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
+ else if(TELE&&r.step=='res'&&r.times){
+const pn=app.querySelector('.panel');const h=`<div class="panel"><h2 style="text-align:center">Points de la question</h2>${r.times.slice(0,8).map(x=>`<div class="rank">${face(x.name,x.col)}<span>${esc(x.name)}</span><span class="sc">${x.gain?`<b style="color:var(--g)">+${fmt(x.gain)}</b>`:'<span style="color:var(--r)">raté</span>'} · ${secs(x.ms)}</span></div>`).join('')||'<p class="soft">Personne n\'a répondu.</p>'}</div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)}
+ if(!TELE&&!S.anim&&r.step=='res'&&r.myMs!=null){const pt=app.querySelector('.splash .pts')||app.querySelector('.splash .ti');if(pt)pt.insertAdjacentHTML('afterend',`<p class="soft" style="margin:0">Répondu en ${secs(r.myMs)}</p>`)}
  if(TELE&&r.step=='res'){const t=app.querySelector('.splash .ti');if(t&&/TROP TARD|RATÉ/.test(t.textContent)){t.textContent='LA RÉPONSE';t.style.color='var(--y)'}} // la télé ne joue pas
  if(r.step=='res'&&r.why){const w=`<p class="why">💡 ${esc(r.why)}</p>`,pn=app.querySelector('.panel');if(pn)pn.insertAdjacentHTML('beforebegin',w);else app.insertAdjacentHTML('beforeend',w)}
  if(r.team&&(r.step=='q'||r.step=='res'||r.step=='prep')){const T=r.team,m=T.mine,nm=m=='A'?T.a:m=='B'?T.b:'';
@@ -772,7 +785,7 @@ function hostBoard(r){
  app.innerHTML=`<div class="hud"><span class="pill">${esc(L)} · ${r.n}/${r.of}</span>${!res&&!S.oral&&r.left?ring():''}</div><div class="q" style="font-size:19px">${esc(r.q||'')}</div>
  ${r.hostAns||S.oralAns?`<p style="text-align:center;margin:4px 0;font-weight:700">Bonne réponse : <b style="color:var(--y)">${esc(r.hostAns||S.oralAns)}</b></p>`:''}
  <p class="soft" style="margin:4px 0;display:block">${S.oral?'Main levée · ':`${n} sur ${B.length} ont répondu · `}touche une personne : +250</p>
- <div class="bd">${B.map(x=>`<button class="bdr ${res?(x.ok?'ok':x.a!=null?'ko':''):x.a!=null||S.oral?'in':''}" data-pts="${x.pid}">${face(x.name,x.col)}<div><b>${esc(x.name)}</b><br><span>${x.a!=null?esc(x.a):S.oral?'':'…'}</span></div>${res&&x.ok?`<i>+${fmt(x.ok)}</i>`:x.hp?`<i>+${fmt(x.hp)}</i>`:''}</button>`).join('')}</div>
+ <div class="bd">${B.map(x=>`<button class="bdr ${res?(x.ok?'ok':x.a!=null?'ko':''):x.a!=null||S.oral?'in':''}" data-pts="${x.pid}">${face(x.name,x.col)}<div><b>${esc(x.name)}</b><br><span>${x.a!=null?esc(x.a)+(res&&x.ms!=null?' · '+secs(x.ms):''):S.oral?'':'…'}</span></div>${res&&x.ok?`<i>+${fmt(x.ok)}</i>`:x.hp?`<i>+${fmt(x.hp)}</i>`:''}</button>`).join('')}</div>
  ${S.canUndo?'<button class="b K" data-h="ptsUndo" style="min-height:40px;font-size:15px;margin-top:8px;width:100%">↩ Annuler le dernier appui</button>':''}`;
 }
 // Fin d'une question à main levée : la réponse, et qui a eu des points
@@ -784,9 +797,12 @@ function oralRes(r){
  <div class="panel">${ranking(5,'q')}</div>`;
  app.querySelectorAll('.speed').forEach(x=>x.remove());
 }
+// Petit badge « +250 » dans le coin de la case touchée (écran de l'animateur) ; les appuis rapprochés s'additionnent
+const PB={};function pBadge(el,id){const b=el.getBoundingClientRect(),n=Date.now(),o=PB[id]&&n-PB[id].t<2500?PB[id]:{s:0};o.s+=250;o.t=n;PB[id]=o;
+ if(o.el)o.el.remove();const d=document.createElement('span');d.className='pbadge';d.textContent='+'+o.s;d.style.left=(b.right-30)+'px';d.style.top=(b.top-8)+'px';document.body.appendChild(d);o.el=d;setTimeout(()=>d.remove(),1400)}
 // Annonce des points donnés par l'animateur, sur tous les écrans
 function showToast(){
- const t=S&&S.toast;if(!t||t.id+':'+t.sum==lastToast)return;const isNew=!lastToast||!lastToast.startsWith(t.id+':');lastToast=t.id+':'+t.sum;
+ const t=S&&S.toast;if(!t||t.id+':'+t.sum==lastToast)return;if(S.anim&&!TELE){lastToast=t.id+':'+t.sum;return} /* l'animateur a déjà son petit badge */ const isNew=!lastToast||!lastToast.startsWith(t.id+':');lastToast=t.id+':'+t.sum;
  let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}
  const p=S.players.find(q=>q.pid==t.pid);
  el.innerHTML=`${t.pid?face(t.label,p?p.col:0):''}<div>${esc(t.label)}<br><span style="font-size:1.3em">+${fmt(t.sum)}</span></div>`;
@@ -836,6 +852,7 @@ function renderHost(){
   hostIn.classList.remove('idle');hostIn.innerHTML=`<button class="b Y wide hmain" data-h="next">${lab}</button>`
    +(pre&&HDESC[gk]?`<p class="lbl" style="margin:0">${esc(GNAME[gk]||'')} : ${esc(HDESC[gk])}</p>`:'')
    +(pre&&ORALG.includes(gk)?`<button class="b ${S.oralOn?'V':'K'} wide" data-h="oral">${S.oralOn?'🙋 À MAIN LEVÉE (toucher : 📱 téléphone)':'📱 SUR TÉLÉPHONE (toucher : 🙋 main levée)'}</button>`:'')
+   +(S.oral&&S.hideCh&&r.step=='q'?'<button class="b C wide" data-h="showch">👀 Personne ne trouve ? Afficher les choix</button>':'')
    +(S.oral&&S.oralAns?`<p class="lbl" style="margin:0;font-size:17px">Réponse : <b style="color:var(--y)">${esc(S.oralAns||'')}</b></p>`:'')
    +(r.board&&r.type!='draw'?(r.team?`<div class="pg"><button class="tA" data-ptsteam="A">${esc(r.team.a)} +250</button><button class="tB" data-ptsteam="B">${esc(r.team.b)} +250</button></div>`:''):ptsGrid())
    +(r.step=='fbilan'?'<button class="b G wide" data-h="tour">🔁 Nouveau tour (on garde les scores)</button>':'')
@@ -860,7 +877,7 @@ function qrSvg(){try{const q=qrcode(0,'M');q.addData(LINK);q.make();return q.cre
 document.addEventListener('click',e=>{
  // l'animateur touche une personne, n'importe où sur son écran : +250
  const pp=S&&S.anim&&!TELE&&e.target.closest('#app [data-pid],#app [data-pts]');
- if(pp){e.preventDefault();sfx.pop();buzz(20);send({t:'pts',pid:pp.dataset.pid||pp.dataset.pts});pp.classList.remove('hit');pp.offsetWidth;pp.classList.add('hit');return}
+ if(pp){e.preventDefault();sfx.pop();buzz(20);const id=pp.dataset.pid||pp.dataset.pts;send({t:'pts',pid:id});pp.classList.remove('hit');pp.offsetWidth;pp.classList.add('hit');pBadge(pp,id);return}
  if(e.target.closest('[data-ptsc]')){e.preventDefault();PTSO=false;ls.set('jdn-pts','0');renderHost();return}
  const b=e.target.closest('button');if(!b)return;
  if(b.id=='hgrip'){ls.set('jdn-mini',host.classList.contains('mini')?'':'1');renderHost();return}
