@@ -435,6 +435,8 @@ const ENIG = [
   ["Un nénuphar double de taille chaque jour et couvre tout l'étang en 30 jours. Quel jour en couvre-t-il la moitié ?", ["Le 10e", "Le 15e", "Le 20e", "Le 29e"], 3],
 ];
 // Énigmes à réponse libre (Paul, 15/12) : [question, réponse affichée, réponses acceptées]
+// Petite explication montrée après chaque énigme (Paul, 16/12), dans l'ordre de ENIG2
+const ENIGW = ["Un peigne a des dents pour démêler les cheveux, mais il ne mord personne.", "Plus on est nombreux à connaître un secret, moins il reste secret.", "L'escalier ne bouge pas : ce sont les gens qui montent et descendent dessus.", "Tous les mois ont au moins 28 jours. Février est juste le seul à s'arrêter là.", "« Tous meurent sauf 9 » : il en reste donc 9 vivants.", "Les aiguilles d'une horloge indiquent l'heure, elles ne piquent pas.", "Le mot « mal » s'écrit toujours m-a-l : on l'écrit donc toujours « mal ».", "Tu prends la place de celui que tu doubles : tu deviens deuxième, pas premier.", "Le piège : c'est Noé qui a construit l'arche, pas Moïse.", "Le timbre reste collé dans le coin de l'enveloppe, et voyage partout avec elle.", "L'éponge est pleine de petits trous, et c'est justement ce qui garde l'eau.", "La serviette se mouille à mesure qu'elle sèche ce qu'on essuie.", "Ton prénom est à toi, mais ce sont surtout les autres qui le disent.", "Dès qu'on dit « silence », on fait du bruit : le silence est brisé.", "Une bouteille a un goulot qu'on appelle le cou, mais pas de tête.", "On dit qu'une rivière court vers la mer, et une rumeur court de bouche en bouche.", "Un livre a des pages qu'on appelle des feuilles.", "Le trou d'une aiguille à coudre s'appelle le chas, ou l'œil.", "Plus il fait noir, moins on y voit clair.", "Le mot « nuit » commence par N, et le mot « matin » finit par N.", "L'avenir est toujours devant nous, mais personne ne peut le voir.", "La lumière remplit toute une pièce sans prendre la moindre place.", "La réponse est dans la question : c'est le père de Toto, donc le troisième fils est Toto.", "Les 3 œufs cuisent en même temps dans la même casserole : 3 minutes suffisent.", "La surface double chaque jour : la veille du 30e jour, il en couvre la moitié.", "L'énigme du Sphinx : bébé à quatre pattes, adulte sur deux jambes, vieillard avec une canne."];
 const ENIG2 = [
   ["Qu'est-ce qui a des dents mais ne mord jamais ?", "Un peigne (ou une scie, une fourchette…)", ["peigne", "scie", "fourchette", "rateau", "cle", "engrenage", "fermeture eclair", "timbre"]],
   ["Plus j'ai de gardiens, moins je suis gardé. Qui suis-je ?", "Un secret", ["secret"]],
@@ -450,7 +452,7 @@ const ENIG2 = [
   ["Plus je sèche, plus je suis mouillée. Qui suis-je ?", "Une serviette", ["serviette", "serviette de bain", "torchon"]],
   ["Qu'est-ce qui t'appartient, mais que les autres utilisent plus que toi ?", "Ton prénom", ["prenom", "nom", "ton prenom", "ton nom", "mon prenom", "mon nom"]],
   ["Qu'est-ce qui se brise dès qu'on prononce son nom ?", "Le silence", ["silence"]],
-  ["Qu'est-ce qui a un cou, mais pas de tête ?", "Une bouteille", ["bouteille", "carafe", "vase", "chemise", "pull", "girafe en peluche"]],
+  null, // « Qu'est-ce qui a un cou, mais pas de tête ? » retirée (Paul, 16/12) ; on garde la place pour ne pas décaler les énigmes déjà jouées
   ["Qu'est-ce qui court sans avoir de jambes ?", "Une rivière (ou une rumeur)", ["riviere", "fleuve", "eau", "rumeur", "ruisseau", "temps", "torrent"]],
   ["Qu'est-ce qui a des feuilles, mais n'est pas un arbre ?", "Un livre", ["livre", "cahier", "carnet", "salade", "chou", "journal", "papier", "laitue", "agenda", "classeur"]],
   ["Qu'est-ce qui a un œil, mais ne voit rien ?", "Une aiguille", ["aiguille", "ouragan", "cyclone", "tempete", "aiguille a coudre"]],
@@ -1066,7 +1068,14 @@ export class Soiree {
       }
       const tx = typeof m.s == "string" ? m.s.trim().slice(0, 40) : null; if (m.s != null && !tx) { delete r.answers[s.pid]; return this.push(); }
       if (v == null && !mm && !tx && !(Number.isInteger(+m.c) && +m.c >= 0)) return;
+      const itT = r.type == "rafale" && tx && r.list[r.i] && r.list[r.i].k == "txt" ? r.list[r.i] : null;
+      if (itT && r.answers[s.pid] && r.answers[s.pid].ok) return; // énigme déjà trouvée : on ne la perd plus
       r.answers[s.pid] = { c: mm || tx ? -1 : +m.c, mm, v, s: tx, ms: Math.max(0, Date.now() - r.start) };
+      if (itT) { // énigme : les propositions s'affichent chez tout le monde, comme au dessin (Paul, 16/12) ; une bonne réponse reste cachée
+        const ok = txtOk(tx, itT.acc); if (ok) r.answers[s.pid].ok = 1;
+        if (r.efi !== r.i) { r.efi = r.i; r.efeed = []; }
+        r.efeed.push(ok ? { n: g.players[s.pid]?.name || "?", ok: 1 } : { n: g.players[s.pid]?.name || "?", txt: tx }); r.efeed = r.efeed.slice(-10);
+      }
       this.checkDone(); return this.push();
     }
     if (m.t == "tap" && r && r.type == "reflexe" && r.step == "q" && !(s.pid in r.taps)) {
@@ -1222,7 +1231,7 @@ export class Soiree {
       this.save(); return this.push();
     }
     if (type == "enigme") {
-      const it = this.pick("enig2", count || 5, ENIG2.length).map((i) => ({ k: "txt", q: ENIG2[i][0], a: ENIG2[i][1], acc: ENIG2[i][2] }));
+      const it = this.pick("enig2", (count || 5) + 1, ENIG2.length).filter((i) => ENIG2[i]).slice(0, count || 5).map((i) => ({ k: "txt", q: ENIG2[i][0], a: ENIG2[i][1], acc: ENIG2[i][2], why: ENIGW[i] || null }));
       g.last = "enigme";
       g.round = { type: "rafale", sub: "enigme", list: it, i: 0, step: "intro", ends: 0 };
       this.save(); return this.push();
@@ -1542,6 +1551,7 @@ export class Soiree {
       if (it.qe) { o.qe = it.qe; o.img = it.qe == "photo" ? it.img : null; o.fx = it.fx; o.fy = it.fy; o.clues = it.clues || null; if (r.step == "res") { o.who = it.who; o.whoImg = it.qe == "photo" ? it.img : it.pimg || null; o.date = it.date || null; } }
       if (r.step == "res" || (s.anim && !s.tele)) o.why = it.why || EXPL[it.q] || null; // l'animateur a les détails dès la question
       o.done = Object.keys(r.answers).length; const a = r.answers[s.pid]; o.mine = a ? (it.k == "proche" ? a.v : it.k == "multi" ? a.mm : it.k == "txt" ? a.s : it.k == "tete" ? a.t3 : a.c) : null;
+      if (it.k == "txt") o.efeed = r.efi === r.i ? r.efeed || [] : [];
       if (it.k == "tete") { o.ims = it.ims; o.fw = it.fw; o.groups = it.groups; if (r.step == "res") o.names = it.names; }
       if (r.step == "res") {
         o.gain = r.gains[s.pid] || 0; o.bonus = r.bonus[s.pid] || 0;
@@ -1593,6 +1603,7 @@ export class Soiree {
       const src = r.type == "who" ? r.votes || {} : r.answers || {}, on = this.online();
       o.board = Object.entries(g.players).filter(([pid]) => on.has(pid) || src[pid]).map(([pid, p]) => ({ pid, name: p.name, col: p.col || 0, a: txt(src[pid]), ms: src[pid] && src[pid].ms != null ? src[pid].ms : null, hp: (r.hp || {})[pid] || 0, ok: r.step == "res" ? ((r.gains || {})[pid] || 0) : null })).sort((x, y) => x.name.localeCompare(y.name, "fr"));
       if (r.type != "who") o.hostAns = ansText(r); // l'animateur voit la bonne réponse dès la question
+      { const itA = r.type == "rafale" && r.list[r.i]; if (itA && itA.k == "txt" && (itA.acc || []).length > 1) o.hostAns += " · acceptées : " + itA.acc.join(", "); } // énigme : toutes les réponses possibles, pour l'animateur seulement (Paul, 16/12)
     }
     v.r = o; return v;
   }
