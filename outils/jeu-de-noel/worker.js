@@ -1451,7 +1451,7 @@ export class Soiree {
       if (r.type == "who" && r.list[r.i].b != null) {
         r.gains = {}; const B = (g.bonus || [])[r.list[r.i].b]; r.answer = B ? B.a : "?";
         const by = Object.fromEntries(this.cands().map((x) => [x.id, x.name]));
-        for (const [pid, t] of Object.entries(r.votes)) { const nm = by[t] || (g.players[t] || {}).name || (String(t).startsWith("n:") ? t.slice(2) : ""); if (B && norm(nm) == norm(B.a) && g.players[pid]) { r.gains[pid] = BASE(r); g.players[pid].score += BASE(r); } }
+        for (const [pid, t] of Object.entries(r.votes)) { const nm = by[t] || (g.players[t] || {}).name || (String(t).startsWith("n:") ? t.slice(2) : ""); if (B && String(B.a).split(/\s+(?:et|\+)\s+|\s*,\s*/).map(norm).includes(norm(nm)) && g.players[pid]) /* plusieurs bonnes réponses : « Val et Mathilde » */ { r.gains[pid] = BASE(r); g.players[pid].score += BASE(r); } }
       }
       if (r.type == "who" && r.list[r.i].v) {
         r.gains = {};
