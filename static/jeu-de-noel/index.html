@@ -161,7 +161,7 @@ body.oral #app p.soft,body.oral #app form.g1,body.oral #app .ring,body.oral #ttd
 #toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--y);color:#3a2300;border-radius:20px;padding:8px 16px;font-family:'Lilita One',sans-serif;font-size:20px;text-align:center;box-shadow:0 10px 40px #000a;display:flex;align-items:center;gap:12px;animation:bnc .6s cubic-bezier(.3,1.7,.5,1);max-width:92vw}
 #toast .fa,#toast svg{width:44px;height:44px;flex:none}body.tele #toast{left:auto;right:auto;left:31vw;bottom:4vh;font-size:3.4vh;padding:1.2vh 2.4vh}body.tele #toast .fa{width:7vh;height:7vh}
 .pbadge{position:fixed;z-index:35;pointer-events:none;background:var(--g);color:#08321a;font:700 14px Fredoka,sans-serif;border-radius:999px;padding:1px 7px;box-shadow:0 2px 6px #0007;animation:pb 1.4s ease-out forwards}@keyframes pb{0%{transform:scale(.4)}15%{transform:scale(1.15)}30%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-body.tele{overflow:hidden;height:100vh}body.tele #host,body.tele #net{display:none}
+body.tele{overflow:hidden;height:100vh;transform:scale(.9);transform-origin:50% 50%} /* marge tout autour : certaines télés coupent les bords (Paul, 19/12) */body.tele #host,body.tele #net{display:none}
 #tleft{position:fixed;left:0;top:0;transform-origin:0 0;width:600px;overflow:hidden}
 #tside{position:fixed;right:0;top:0;transform-origin:100% 0;width:380px;padding:18px 18px 0 0}
 /* classement télé : grandes lignes lisibles ; s'il y a trop de monde, la liste descend doucement puis remonte (on voit surtout le haut) */
@@ -623,7 +623,7 @@ function linksView(){ // après « Nouvelle partie » : les liens à envoyer et 
 }
 function qrSvgU(u){try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return '<p style="color:#000">'+u+'</p>'}}
 function fitTele(){ // télé : tout le jeu tient dans l'écran, réduit si besoin (jamais coupé en bas)
- if(!TELE)return;app.style.zoom='';const b=app.getBoundingClientRect(),room=innerHeight-b.top-10;
+ if(!TELE)return;app.style.zoom='';const b=app.getBoundingClientRect(),room=innerHeight*.95-b.top-10;
  if(b.height>room&&room>100)app.style.zoom=Math.max(.4,room/b.height).toFixed(3)}
 addEventListener('resize',fitTele);
 function render(prev){
@@ -659,7 +659,7 @@ function render(prev){
  if(TELE&&r.step=='q'&&r.roster){const A=new Set(r.answered||[]),n=r.roster.filter(p=>A.has(p.pid)).length; /* la télé montre qui a répondu, pas quoi */
   app.querySelectorAll('.trost').forEach(x=>x.remove()); /* jamais deux fois (la rafale garde l'écran entre deux réponses) */
   app.insertAdjacentHTML('beforeend',`<div class="panel trost"><h2 style="text-align:center">Ont répondu : ${n} sur ${r.roster.length}</h2><div class="rost">${r.roster.map(p=>`<div class="${A.has(p.pid)?'on':''}">${face(p.name,p.col)}<span>${esc(p.name)}</span></div>`).join('')}</div></div>`)}
- if(TELE&&r.step=='res'&&r.times){const pn=app.querySelector('.panel'),h=`<div class="panel">${qRank(10)}</div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)} // la télé : le même « Sur cette question » que les joueurs (Paul, 16/12)
+ if(TELE&&r.step=='res'&&r.times){const pn=app.querySelector('.panel'),h=`<div class="panel">${qRank(15)}</div>`;if(pn)pn.outerHTML=h;else app.insertAdjacentHTML('beforeend',h)} // la télé : le même « Sur cette question » que les joueurs (Paul, 16/12)
  if(TELE&&r.step=='res'&&r.counts){const mx=Math.max(1,...r.counts),pn=app.querySelector('.panel'); /* quiz : combien ont choisi chaque réponse, la bonne en vert */
   const h=`<div class="panel tcnt">${r.choices.map((c,i)=>`<div class="res" style="${i==r.ok?'color:var(--g)':'opacity:.75'}"><span>${i==r.ok?'✔ ':''}${esc(Array.isArray(c)?c.join(' · '):c)}</span><div class="bar"><i style="width:${100*r.counts[i]/mx}%;background:${i==r.ok?'var(--g)':'var(--'+BTN[i].toLowerCase()+')'}"></i></div><span>${r.counts[i]}</span></div>`).join('')}</div>`;if(pn)pn.insertAdjacentHTML('beforebegin',h);else app.insertAdjacentHTML('beforeend',h)}
  if(!TELE&&!S.anim&&r.step=='res'){const t=app.querySelector('.splash .ti');if(t&&/^RATÉ/.test(t.textContent)&&!app.querySelector('.splash .pts'))t.insertAdjacentHTML('afterend','<div class="pts" style="color:var(--r)">+0</div>')} // mauvaise réponse : +0
@@ -1135,7 +1135,7 @@ function teleSide(){
  if(S.r&&S.r.kind=='txt'&&S.r.step=='q'){ // énigme : les propositions de chacun à droite, comme au dessin (Paul, 16/12)
   const col=n=>(S.players.find(p=>p.name==n)||{}).col||0;
   sd.innerHTML=`<h2>PROPOSITIONS</h2><div class="tfeed">${(S.r.efeed||[]).slice().reverse().map((f,k)=>`<div class="rank ${f.ok?'fok':''}" style="${k?'':'animation:bnc .5s'}">${face(f.n,col(f.n))}<span>${esc(f.n)}</span><span class="ft">${f.ok?'✔ trouvé !':esc(f.txt)}</span></div>`).join('')||'<p class="soft" style="text-align:center">Les réponses de chacun s\'afficheront ici</p>'}</div>`;return}
- const L=S.r||bigBoard()?[]:sorted().slice(0,6); /* pendant une manche : pas de classement à la télé, pour garder le suspense (Paul, 16/12) */
+ const L=S.r||bigBoard()?[]:sorted().slice(0,15); /* pendant une manche : pas de classement à la télé, pour garder le suspense (Paul, 16/12) */
  const old={};sd.querySelectorAll('.rank[data-pid]').forEach(e=>old[e.dataset.pid]={y:e.getBoundingClientRect().top,s:+e.dataset.s});
  sd.innerHTML=`${L.length?'<h2>CLASSEMENT</h2>':''}<div class="tsv"><div class="tsl">${L.map((p,k)=>`<div class="rank" data-pid="${p.pid}" data-s="${p.score}">${k==0&&p.score>0?'<span class="crown">👑</span>':''}${face(p.name,p.col)}<span>${k+1}. ${esc(p.name)}</span>${bonusOf(p.pid)}<span class="sc">${fmt(p.score)}</span></div>`).join('')}</div></div>
  ${S.r?'':`<div style="background:#fff;border-radius:16px;padding:8px;margin:14px auto 0;width:200px">${qrSvg()}</div><p class="soft" style="text-align:center;margin:4px 0">Scannez pour jouer</p>`}`;
