@@ -871,7 +871,7 @@ const VER = [
 const QFORCE = ["Chez les jeunes, que veut dire « J'suis en goumin » ?", "Chez les anciens, que voulait dire « C'est bath ! » ?", "Chez les jeunes, que veut dire « La boulangerie est ouverte » ?", "Chez les anciens, que voulait dire « Elle a fait tapisserie » au bal ?"]; /* 2 par manche de quiz ou de rafale, une seule fois ; remises à zéro par « zero » */
 const REACTS = ["😂", "😱", "👏", "🔥", "💩", "🎅"];
 const PER = { who: 6, quiz: 8, music: 6, draw: 3, rafale: 10, reflexe: 5, verite: 6 };
-const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 19000, music: 20000, draw: 60000 };
+const DUR = { who: 25000, sel: 25000, ver: 15000, quiz: 19000, music: 20000, draw: 30000 };
 const RES = { who: 8000, quiz: 6000, music: 6000, draw: 6000, rafale: 3500, reflexe: 4000 };
 const BAC = { /* petit bac éclair : mots acceptés automatiquement (sinon l'animateur décide) */
   "Un truc de Noël": "ange,angelot,avent,calendrier de l'avent,boule,boule de noël,bougie,bonnet,botte,bottes,bûche,bûche de noël,biscuit,bredele,bonhomme de neige,bonhomme en pain d'épices,cadeau,cadeaux,carte de voeux,chant de noël,chants,chaussette,chaussettes,cheminée,chocolat,chocolat chaud,clochette,cloche,crèche,couronne,cotillon,champagne,chapon,châtaigne,cannelle,clémentine,dinde,décoration,décorations,étoile,étoile filante,écharpe,elfe,elfes,emballage,enfant jésus,épicéa,feu de cheminée,feu de bois,foie gras,flocon,flocons,fête,famille,festin,fruits confits,gui,guirlande,guirlandes,gâteau,glace,givre,grand-mère,gants,houx,hiver,huîtres,igloo,illuminations,jésus,joseph,jouet,jouets,joyeux noël,lutin,lutins,lumières,luge,lettre au père noël,marie,marché de noël,messe de minuit,minuit,manteau,marrons,marrons glacés,mandarine,moufle,moufles,mère noël,messe,mages,neige,noël,nuit,nativité,orange,or,oie,papier cadeau,père noël,père fouettard,pain d'épices,papillote,papillotes,paquet,pôle nord,pull moche,pull de noël,patin,patins à glace,renne,rennes,rudolph,réveillon,ruban,rois mages,repas,santa,sapin,sapin de noël,saint nicolas,sucre d'orge,sapin,santon,santons,soulier,souliers,sorbet,stollen,traîneau,truffe,truffes,tradition,vin chaud,veillée,vacances,voeux,vitrine,vierge marie,yule,zibeline",
@@ -1137,7 +1137,7 @@ export class Soiree {
       const txt = String(m.txt || "").trim().slice(0, 40); if (!txt) return;
       const a = norm(txt), b = norm(r.word);
       if (a == b || (b.length >= 5 && lev(a, b) <= 1)) {
-        const x = r.x2 ? 2 : 1, k = Object.keys(r.found).length, pts = SPD(BASE(r), r.ends - Date.now(), 0) * x;
+        const x = r.x2 ? 2 : 1, k = Object.keys(r.found).length, pts = (BASE(r) + Math.round(Math.max(0, r.ends - Date.now()) / DUR.draw * 60) * 10) * x; /* rapidité : jusqu'à +600 si on trouve tout de suite, 0 à la fin */
         r.found[s.pid] = pts; p.score += pts;
         const d = g.players[r.drawer]; if (d) { d.score += 100 * x; r.drawerPts += 100 * x; }
         r.feed.push({ n: p.name, ok: 1, pts }); this.save(); this.checkDone();
