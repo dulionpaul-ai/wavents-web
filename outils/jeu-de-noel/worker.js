@@ -711,11 +711,11 @@ const SANS_DATE = ["10/3"];
 function famItems0(births, perso, names, present) {
   const P = Object.entries(births).map(([name, b]) => ({ name, ...b, sg: signe(b.d, b.m) }));
   const out0 = [];
-  // Questions perso écrites par l'animateur (« Qui ronfle le plus fort ? = Clem « Caribou » »), 4 prénoms au choix
+  // Questions perso écrites par l'animateur, à choix imposés (« … = bonne | autre | autre ») ; celles à une personne vont dans Secrets de famille (who)
   const pool = [...new Set([...(names || []), ...P.map((p) => p.name)])];
   (perso || []).forEach((x, i) => {
     // Réponses imposées par l'animateur : « question = bonne réponse | autre | autre »
-    const own = (x.o || []).filter(Boolean), others = own.length ? own : shuffle(pool.filter((n) => norm(n) != norm(x.a))).slice(0, 3); if (others.length < (own.length ? 1 : 3)) return;
+    const own = (x.o || []).filter(Boolean); if (!own.length) return; /* questions à une personne : seulement dans Secrets de famille */ const others = own.length ? own : shuffle(pool.filter((n) => norm(n) != norm(x.a))).slice(0, 3); if (others.length < (own.length ? 1 : 3)) return;
     const ch = shuffle([x.a, ...others]); out0.push({ t: "perso" + i, k: "fam", q: x.q, choices: ch, ok: ch.indexOf(x.a), ...(x.w ? { why: x.w } : {}) });
   });
   if (P.length < 4) return out0;
@@ -894,7 +894,7 @@ const CORDE = { duel: 9500, go: 3600, q: 15000, stop: 1500, pts: 500, best: 150 
 const INTRO = 5000; // annonce de la manche
 const PREP = 120000; // blind test : délai max avant que l'animateur lance l'extrait
 // Partie mixte : nombre de questions par jeu pour qu'il dure environ 1 minute
-const MIXN = { bac: 3, corde: 1, tetes: 3, enigme: 3, quiest: 3, visages: 4, quiz: 5, music: 3, draw: 2, rafale: 4, reflexe: 3, famille: 3, who: 2 };
+const MIXN = { bac: 3, corde: 1, tetes: 3, enigme: 3, quiest: 3, visages: 4, quiz: 5, music: 3, draw: 2, rafale: 4, reflexe: 3, famille: 3, who: 4 };
 const GAMES = ["quiz", "music", "draw", "rafale", "reflexe"];
 const EXTRA = ["famille"]; // manche lancée seulement à la demande
 const COLORS = 80; // couleur (0-7) + 8 × figurine (0-9)
@@ -1163,6 +1163,7 @@ export class Soiree {
     }
     if (m.t == "start") { g.playlist = []; g.mixLoop = false; }
     if (m.t == "start" && m.game == "famille") return this.startRound("famille");
+    if (m.t == "start" && m.game == "who") return this.startRound("who"); /* Secrets de famille */
     if (m.t == "start" && m.game == "visages") return this.startRound("visages");
     if (m.t == "start" && m.game == "quiest") return this.startRound("quiest");
     if (m.t == "start" && m.game == "tetes") return this.startRound("tetes");
@@ -1614,7 +1615,7 @@ export class Soiree {
     const g = this.g, on = this.online(), now = Date.now();
     const players = Object.entries(g.players).map(([pid, p]) => ({ pid, name: p.name, score: p.score, col: p.col || 0, streak: p.streak || 0, on: on.has(pid) }));
     const onl = this.online(), taken = new Set(Object.entries(g.players).filter(([pid]) => onl.has(pid)).map(([, p]) => p.name.toLowerCase())); // un prénom n'est « pris » que si la personne est connectée
-    const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: false, bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], photosOut: !!g.photosOut, oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
+    const v = { t: "state", now, teamNext: !!g.teamNext, sonTous: !!g.sonTous, whoOk: (g.bonus || []).some((x) => !(x.o || []).length), bonusN: (g.bonus || []).length, me: s.pid, anim: s.anim, ose: g.ose, players, podium: g.podium, r: null, guests: g.guests.map((n) => ({ n, taken: taken.has(n.toLowerCase()) })), kids: g.kids || [], photosOut: !!g.photosOut, oralNext: !!g.oralNext, toast: g.toast && Date.now() - g.toast.at < 6000 ? g.toast : null, canUndo: s.anim ? !!g.lastPts : undefined, teleOn: [...this.socks.values()].some((x) => x.tele), tele: !!s.tele, photos: (g.faces || {}).photos || {} };
     if (s.anim) { v.absents = g.absents || []; v.births = Object.entries(g.births || {}).map(([n, b]) => `${n} : ${String(b.d).padStart(2, "0")}/${String(b.m).padStart(2, "0")}${b.y ? "/" + b.y : ""}`).join("\n"); v.bonusTxt = (g.bonus || []).map((x) => x.q + " = " + [x.a, ...(x.o || [])].join(" | ") + (x.w ? " // " + x.w : "")).join("\n"); v.famOk = Object.keys(g.births || {}).length >= 4 || (g.bonus || []).length > 0; v.visN = ((g.faces || {}).morphs || []).length; v.qeN = Object.keys((g.faces || {}).photos || {}).length; }
     const r = g.round; if (!r) return v;
     if (r.oral) { v.oral = true; v.hideCh = r.step != "res" && !r.showCh; /* à main levée, choix cachés tant que l'animateur ne les montre pas */ if (r.step == "res" || (s.anim && !s.tele && r.step == "q")) v.oralAns = ansText(r); /* l'animateur connaît la réponse dès la question, pour donner les points (Paul, 16/12) */ v.og = Object.entries(r.og || {}).map(([pid, p]) => ({ pid, name: g.players[pid]?.name || "?", pts: p })); }
