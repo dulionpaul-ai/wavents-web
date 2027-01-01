@@ -116,6 +116,12 @@ async function idees(u, env) {
 export async function films(u, env) {
   if (!env.TMDB_TOKEN) return { off: true };
   if (u.pathname === "/idees") return idees(u, env);
+  if (u.pathname === "/proches") {
+    const id = "movie/" + int(u.searchParams.get("id"), 1e9);
+    let r = (await tmdb(env, id + "/recommendations", {})).results;
+    if (r.length < 5) r = r.concat((await tmdb(env, id + "/similar", {})).results);
+    return { films: r.filter((f) => f.poster_path).map(liste) };
+  }
   if (u.pathname === "/cherche") {
     const q = txt(u.searchParams.get("q"), 100);
     if (q.length < 2) return { films: [] };
@@ -135,7 +141,7 @@ export async function films(u, env) {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (["/cherche", "/fiche", "/idees"].includes(u.pathname)) {
+    if (["/cherche", "/fiche", "/idees", "/proches"].includes(u.pathname)) {
       const site = "https://wavents.fr", rep = (o, status = 200) => Response.json(o, { status, headers: { "access-control-allow-origin": site, vary: "origin" } });
       if (req.headers.get("Origin") !== site) return rep({ e: "refusé" }, 403);
       try { return rep(await films(u, env)); } catch (e) { return rep({ e: e.message }, 502); }
