@@ -56,6 +56,7 @@ export class Listes extends DurableObject {
       const n = { ...o };
       if ("titre" in m) n.titre = txt(m.titre, 200);
       if ("note" in m) n.note = txt(m.note, 2000);
+      if ("img" in m) n.img = txt(m.img, 24);
       if ("theme" in m) n.theme = txt(m.theme, 60);
       if ("fait" in m) n.fait = m.fait ? new Date().toISOString() : "";
       if (!n.titre) throw Error("titre manquant");

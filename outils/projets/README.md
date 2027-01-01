@@ -15,6 +15,8 @@ comme Ciné à deux.
   gardée dans la table `histo`.
 - Icône : post-it punaisé (choix de Paul et Margaux), dessin dans `icone.svg`.
   À chaque changement, augmenter `?v=` dans la page et le manifeste.
+- Image de chaque projet : emoji choisi (`img`), sinon deviné d'après le titre
+  par la table `IMG` de la page. La couleur de la case dit qui a ajouté.
 - Liste de test : `?liste=essai`. Ne jamais tester sur la vraie liste.
 
 Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :

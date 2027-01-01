@@ -29,17 +29,18 @@ section{padding:26px max(20px,2.4vw) 30px;background:var(--c)}
 .add input{border:0;background:none;padding:0 14px;min-height:48px;outline:0;width:100%}.add input::placeholder{color:#625c80}
 .add:focus-within{outline:3px solid var(--ink)}
 .add button{min-height:48px;padding:0;border-radius:12px;font-size:28px;line-height:1}
-li{display:grid;grid-template-columns:44px 1fr 30px;align-items:center;border-bottom:1.5px solid #1b144026}
+li{display:grid;grid-template-columns:42px 1fr 48px;align-items:center;border-bottom:1.5px solid #1b144026}
 li:last-child{border:0}
 .ck{width:44px;min-height:52px;padding:0;background:none;display:grid;place-items:center;color:#fff}
-.ck i{width:28px;height:28px;border-radius:9px;border:2.5px solid var(--ink);background:#ffffff80;display:grid;place-items:center}
-.fait .ck i{background:var(--ink)}.ck svg{display:none}.fait .ck svg{display:block}
+.im{font-size:28px;line-height:1;text-align:center}.ck{justify-self:end}
+.ck i{width:32px;height:32px;border-radius:10px;border:4px solid var(--w);background:#fff;display:grid;place-items:center}
+.fait .ck i{background:var(--ink);border-color:var(--ink)}.ck svg{display:none}.fait .ck svg{display:block}
 .fait .ti{text-decoration:line-through;font-weight:500}
 .it{padding:12px 8px;overflow-wrap:anywhere}
 .ti{display:block;width:100%;min-height:28px;padding:0;border-radius:4px;background:none;color:inherit;text-align:left;font-weight:700;font-size:18px;line-height:1.3}
 .it p{font-size:15px;white-space:pre-line}.it a{color:inherit;font-weight:700}
-.qui{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;border:2px solid #fff}
-.p{background:var(--p);color:#fff}.m{background:var(--m);color:var(--ink)}
+.ck.p{--w:var(--p)}.ck.m{--w:#e0467f}
+.g2{display:grid;gap:4px}#f-i{font-size:26px;width:84px;text-align:center}.im2{display:flex;gap:12px;align-items:center}.im2 .petit{font-weight:400}
 .vide{padding:16px 2px 0}
 .plus{background:var(--ink);color:#fff}.plus .add{color:var(--ink)}.plus :focus-visible,.plus .add:focus-within{outline-color:#ffd23f}.plus .moi{margin-top:18px;font-size:15px}
 dialog{border:0;border-radius:24px;background:#fff;color:var(--ink);width:min(520px,calc(100% - 24px));max-height:90dvh;padding:22px;overflow:auto}dialog::backdrop{background:#1b1440b8}
@@ -72,7 +73,12 @@ const nom=k=>esc(names?.[k]||''),neuf=()=>Date.now().toString(36)+Math.random().
 const jour=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 // Les adresses collées dans une note deviennent des liens courts.
 const note=t=>t.split(/(https?:\/\/[^\s<>"']+)/).map((x,i)=>{if(i%2)try{return`<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(new URL(x).hostname.replace(/^www\./,''))}</a>`}catch{}return esc(x)}).join('');
-const ligne=p=>`<li class="${p.fait?'fait':''}"><button class="ck" data-a="cocher" data-id="${esc(p.id)}" role="checkbox" aria-checked="${!!p.fait}" aria-label="${esc(p.titre)}, fait"><i><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button><div class="it"><button class="ti" data-a="projet" data-id="${esc(p.id)}">${esc(p.titre)}</button>${p.note?`<p>${note(p.note)}</p>`:''}</div><span class="qui ${p.par=='m'?'m':'p'}" role="img" aria-label="Ajouté par ${nom(p.par)}">${esc((names?.[p.par]||'')[0]||'')}</span></li>`;
+// Image d'un projet : celle choisie, sinon devinée d'après le titre, sinon l'emoji du titre.
+const IMG=[['australie','🦘'],['disney','🏰'],['puy du fou','⚔️'],['croisiere','🚢'],['reunion|ile|iles|maurice|antilles|guadeloupe|martinique|maldives|tahiti|bali','🏝️'],['calanque|voile|voilier|bateau','⛵'],['ski|snow|luge|raquettes','🎿'],['van|camping-car|road ?trip','🚐'],['danse|danser','💃'],['veste|jean|chaussure|vetement|shopping|robe|manteau','🛍️'],['festival|concert','🎶'],['ucpa|kayak|canoe|rafting|paddle','🛶'],['mad jacques|stop|velo|cyclo','🚲'],['rando|randonnee|trek|montagne','🥾'],['plage|mer|ocean','🏖️'],['camping|tente|bivouac','🏕️'],['resto|restaurant|diner|dejeuner|manger','🍽️'],['cafe|brunch|petit-dej','🥐'],['cine|film','🎬'],['theatre|spectacle|opera','🎭'],['musee|expo|exposition','🖼️'],['japon|tokyo|kyoto','🗾'],['italie|rome|naples|pizza','🍕'],['venise','🛶'],['paris','🗼'],['new york|etats-unis|usa|californie','🗽'],['londres|angleterre','💂'],['espagne|seville|barcelone|madrid','💃'],['grece|athenes|santorin','🏛️'],['egypte|maroc|desert','🐪'],['islande|norvege|laponie|aurore','❄️'],['safari|kenya|tanzanie|afrique','🦁'],['montgolfiere','🎈'],['parachute|parapente|saut','🪂'],['plongee|snorkeling','🤿'],['surf','🏄'],['piscine|nager','🏊'],['spa|thermes|massage|hammam','🧖'],['parc|asterix|manege|attraction','🎢'],['zoo|aquarium','🐠'],['cheval|equitation','🐴'],['anniversaire|fete','🎂'],['mariage','💍'],['noel','🎄'],['bricolage|reparer|travaux|peinture','🔨'],['jardin|plante|potager','🪴'],['maison|appart|demenager|meuble|canape','🏠'],['cuisine|recette|gateau','🧑‍🍳'],['livre|lire|librairie','📚'],['photo|album','📷'],['jeu|jeux|escape','🎲'],['appeler|telephoner|rappeler','📞'],['acheter|courses|achat','🛒'],['voyage|avion|vol|partir','✈️'],['train','🚆'],['week-?end','🧳']].map(([k,e])=>[RegExp('(^|[^a-z])('+k+')s?(?![a-z])'),e]),EMO=/\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+const lettres=t=>Intl.Segmenter?[...new Intl.Segmenter('fr',{granularity:'grapheme'}).segment(t)].map(x=>x.segment):[...t];
+const emos=t=>lettres(t).filter(x=>EMO.test(x));
+const devine=t=>{const s=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'");return IMG.find(([r])=>r.test(s))?.[1]||emos(t)[0]||'📌'};
+const ligne=p=>`<li class="${p.fait?'fait':''}"><span class="im" aria-hidden="true">${esc(p.img||devine(p.titre))}</span><div class="it"><button class="ti" data-a="projet" data-id="${esc(p.id)}">${esc(p.titre.replace(p.img||devine(p.titre),'').trim()||p.titre)}</button>${p.note?`<p>${note(p.note)}</p>`:''}</div><button class="ck ${p.par=='m'?'m':'p'}" data-a="cocher" data-id="${esc(p.id)}" role="checkbox" aria-checked="${!!p.fait}" aria-label="${esc(p.titre)}, fait"><i><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></li>`;
 // Chaque thème garde son bloc : un ajout venu de l'autre téléphone n'efface pas ce qu'on est en train de taper.
 const blocs=new Map,montres=new Set;
 function bloc(t){const e=document.createElement('section');e.innerHTML=`<div class="hd"><h2></h2><button class="ic" data-a="theme" data-id="${esc(t.id)}"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19l1-5L15 3l4 4L8 18z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button></div><form class="add" data-k="projet" data-theme="${esc(t.id)}"><input id="a-${esc(t.id)}" maxlength="200" placeholder="Ajouter un projet" autocomplete="off" enterkeyhint="done"><button aria-label="Ajouter">+</button></form><div class="l"></div>`;$('#plus').before(e);blocs.set(t.id,e);return e}
@@ -99,19 +105,23 @@ setInterval(()=>{if(!pret)return;if(Date.now()-vu>50000){const o=ws;relier();o.c
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pret||Date.now()-vu>25000)){const o=ws;relier();o?.close()}});
 function choisir(){$('#qui').innerHTML=`<h2>Qui es-tu ?</h2><p>Ce téléphone s'en souviendra.</p><div class="row"><button class="p" data-me="p">${nom('p')}</button><button class="m" data-me="m">${nom('m')}</button></div>`;if(!$('#qui').open)$('#qui').showModal()}
 $('#qui').addEventListener('cancel',e=>{if(!me)e.preventDefault()});
+// Une image laissée telle quelle reste automatique, et suit le titre s'il change.
+const image=x=>{const p=st.projets.find(p=>p.id==ouvert.id),e=emos(x).pop()||'';return e==(p.img||devine(p.titre))?{}:{img:e}};
 const fiche=(h,k,id)=>{ouvert={k,id};$('#dlg').innerHTML=`<form class="g" data-k="modif" tabindex="-1" autofocus>${h}<p class="err" id="err" role="alert"></p><div class="row"><button>Enregistrer</button><button type="button" class="txt" data-a="fermer">Fermer</button><button type="button" class="txt d" data-a="suppr">Supprimer</button></div></form>`;$('#dlg').showModal()};
 const A={
 qui:choisir,fermer(){$('#dlg').close()},annuler(){const f=annuler;$('#toast').hidden=true;f?.()},
 faits(id){montres.has(id)?montres.delete(id):montres.add(id);draw()},
 cocher(id){const p=st.projets.find(p=>p.id==id),f=!p.fait;tenter({t:'put',k:'projet',id,fait:f},()=>f&&toast('C\'est fait !',()=>tenter({t:'put',k:'projet',id,fait:false})))},
-projet(id){const p=st.projets.find(p=>p.id==id);fiche(`<label>Projet<textarea class="f" id="f-t" rows="2" maxlength="200" required>${esc(p.titre)}</textarea></label><label>Note ou lien<textarea class="f" id="f-n" rows="3" maxlength="2000">${esc(p.note)}</textarea></label><label>Thème<select class="f" id="f-th">${st.themes.map(t=>`<option value="${esc(t.id)}" ${t.id==p.theme?'selected':''}>${esc(t.nom)}</option>`).join('')}</select></label><p class="petit">Ajouté par ${nom(p.par)} le ${jour(p.le)}${p.fait?`, fait le ${jour(p.fait)}`:''}</p>`,'projet',id)},
+projet(id){const p=st.projets.find(p=>p.id==id);fiche(`<label>Projet<textarea class="f" id="f-t" rows="2" maxlength="200" required>${esc(p.titre)}</textarea></label><div class="g2"><label for="f-i">Image</label><div class="im2"><input class="f" id="f-i" value="${esc(p.img||devine(p.titre))}" autocomplete="off"><span class="petit">Touche la case et choisis un emoji sur ton clavier. Vide : l'appli en choisit un.</span></div></div><label>Note ou lien<textarea class="f" id="f-n" rows="3" maxlength="2000">${esc(p.note)}</textarea></label><label>Thème<select class="f" id="f-th">${st.themes.map(t=>`<option value="${esc(t.id)}" ${t.id==p.theme?'selected':''}>${esc(t.nom)}</option>`).join('')}</select></label><p class="petit">Ajouté par ${nom(p.par)} le ${jour(p.le)}${p.fait?`, fait le ${jour(p.fait)}`:''}</p>`,'projet',id)},
 theme(id){const t=st.themes.find(t=>t.id==id),n=st.projets.filter(p=>p.theme==id).length;fiche(`<label>Nom du thème<input class="f" id="f-nom" maxlength="40" required value="${esc(t.nom)}" autocomplete="off"></label>${n?`<p class="petit">Supprimer ce thème retire aussi ${n>1?`ses ${n} projets`:'son projet'}.</p>`:''}`,'theme',id)},
 suppr(){const o=ouvert;envoyer({t:'del',...o}).then(()=>{$('#dlg').close();toast(o.k=='theme'?'Thème supprimé':'Projet supprimé',()=>tenter({t:'back',...o}))},e=>$('#err').textContent='Pas supprimé : '+e.message+'.')}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.me){me=d.me;ecrireLS('projets-moi'+SUF,me);$('#qui').close();draw()}else if(d.a)A[d.a](d.id)});
+// Dans la case « Image », le dernier emoji tapé remplace le précédent.
+document.addEventListener('input',e=>{if(e.target.id=='f-i'&&!e.isComposing){const l=emos(e.target.value);e.target.value=l.pop()||''}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.k,b=f.querySelector('button');if(b.disabled)return;
  if(k=='modif'){const v=i=>$(i).value.trim(),o=ouvert;b.disabled=true;
-  try{await envoyer({t:'put',...o,...(o.k=='theme'?{nom:v('#f-nom')}:{titre:v('#f-t'),note:v('#f-n'),theme:$('#f-th').value})});$('#dlg').close();toast('Enregistré')}
+  try{await envoyer({t:'put',...o,...(o.k=='theme'?{nom:v('#f-nom')}:{titre:v('#f-t'),...image(v('#f-i')),note:v('#f-n'),theme:$('#f-th').value})});$('#dlg').close();toast('Enregistré')}
   catch(x){$('#err').textContent='Pas enregistré : '+x.message+'.';b.disabled=false}return}
  const i=f.querySelector('input'),t=i.value.trim();if(!t)return i.focus();b.disabled=true;
  // Le texte reste dans la case tant que le serveur n'a pas confirmé ; le clavier reste ouvert pour enchaîner.
