@@ -254,5 +254,12 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(!draft.t.trim
 $('#dlg').addEventListener('close',()=>{draft=null;nq++});
 const c=lireLS('cine-copie'+SUF);if(c)recevoir(c);
 $('#off').hidden=false;relier();
+// Mise à jour toute seule : si le site a une page plus récente que celle ouverte, on la recharge
+// (jamais pendant une saisie, et une seule fois par version).
+async function majour(){if(document.hidden||document.querySelector('dialog[open]')||/^(q|cq)$/.test(document.activeElement?.id))return;
+ try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const h=await r.text(),v=r.headers.get('etag')||String(h.length);
+  if(!h.includes('</html>')||['style','body>script'].every(k=>h.includes($(k).textContent))||sessionStorage.getItem('cine-maj')==v||document.querySelector('dialog[open]'))return;
+  sessionStorage.setItem('cine-maj',v);location.reload()}catch{}}
+majour();document.addEventListener('visibilitychange',majour);setInterval(majour,1800000);
 }
 </script></body></html>
