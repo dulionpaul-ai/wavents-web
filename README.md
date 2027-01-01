@@ -38,6 +38,9 @@ Ciné à deux (01/01/2027, page privée de Paul, noindex) : `cine-a-deux/`,
 carnet de films partagé sur un Worker Cloudflare, voir
 `outils/cine-a-deux/README.md`.
 
+Projets (01/01/2027, page privée de Paul, noindex) : `projets/`, listes de
+projets partagées sur un Worker Cloudflare, voir `outils/projets/README.md`.
+
 Kits de diffusion (20/11/2026, pages noindex, hors plan du site) :
 `affiche/` (affiche A4 « Que faire ce week-end autour de <commune> ? »
 pour les vitrines, une par commune de `AFFICHE_COMMUNES`), `sejour/` (les

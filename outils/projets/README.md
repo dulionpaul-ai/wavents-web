@@ -1,0 +1,25 @@
+# Projets
+
+Listes de projets partagées entre deux téléphones, rangées par thème :
+ajout rapide, case à cocher, note ou lien facultatif. Volontairement simple
+(Paul, 01/01/2027) : pas de tirage au sort, d'étapes, de sous-listes, de
+compte à rebours ni d'idée surprise. Pas de code d'accès : le lien suffit,
+comme Ciné à deux.
+
+- Page : `static/projets/index.html` → https://wavents.fr/projets/
+  (publiée par `pages.yml` à chaque push sur `main`).
+- Serveur : Worker Cloudflare `projets`, Durable Object `Listes` (SQLite).
+  Code : `worker.js`. Il n'accepte que les pages de wavents.fr.
+- Données (projets, prénoms) : côté Cloudflare, jamais dans ce dépôt public.
+  Une suppression masque seulement (`gone`), et chaque ancienne version est
+  gardée dans la table `histo`.
+- Liste de test : `?liste=essai`. Ne jamais tester sur la vraie liste.
+
+Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :
+
+```sh
+cd outils/projets && A=<id du compte> && \
+curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/projets" \
+ -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"LISTES","class_name":"Listes"}]};type=application/json' \
+ -F "worker.js=@worker.js;type=application/javascript+module"
+```
