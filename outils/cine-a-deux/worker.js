@@ -96,13 +96,31 @@ async function tmdb(env, chemin, params) {
   if (!r.ok) throw Error(r.status === 401 ? "clé TMDB refusée" : "TMDB ne répond pas");
   return r.json();
 }
+// Humeurs du catalogue : [genres TMDB voulus, genres exclus]. Mêmes clés que HUM dans la page.
+const HUMEURS = {
+  feel: ["35|10751|10402", "27|53|80|10752|18"], triste: ["18", "35|28|53|27|80|878|12"], rire: ["35", "27"], love: ["10749", "27|53"],
+  peur: ["27|53|9648", "16"], action: ["28|12", "27"], evasion: ["14|878", "27"],
+};
+const jour = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const liste = (f) => ({ tid: f.id, t: f.title, y: int(f.release_date, 2100) || "", po: f.poster_path || "" });
+async function idees(u, env) {
+  const g = (k) => u.searchParams.get(k), page = Math.max(1, int(g("page"), 50)), h = Object.hasOwn(HUMEURS, g("humeur")) && HUMEURS[g("humeur")];
+  const o = { region: "FR", include_adult: "false", page, sort_by: "popularity.desc", "vote_count.gte": 300 };
+  if (g("tri") === "top") Object.assign(o, { sort_by: "vote_average.desc", "vote_count.gte": 2500 });
+  if (g("tri") === "cine") Object.assign(o, { "vote_count.gte": 0, with_release_type: "3|2", "release_date.gte": jour(-45), "release_date.lte": jour(0) });
+  if (h) Object.assign(o, { with_genres: h[0], without_genres: h[1].replaceAll("|", ",") });
+  if (g("court") === "1") Object.assign(o, { "with_runtime.gte": 60, "with_runtime.lte": 119 });
+  const d = await tmdb(env, "discover/movie", o);
+  return { films: d.results.filter((f) => f.poster_path).map(liste), fin: page >= Math.min(50, d.total_pages) };
+}
 export async function films(u, env) {
   if (!env.TMDB_TOKEN) return { off: true };
+  if (u.pathname === "/idees") return idees(u, env);
   if (u.pathname === "/cherche") {
     const q = txt(u.searchParams.get("q"), 100);
     if (q.length < 2) return { films: [] };
     const d = await tmdb(env, "search/movie", { query: q, region: "FR", include_adult: "false" });
-    return { films: d.results.slice(0, 7).map((f) => ({ tid: f.id, t: f.title, y: int(f.release_date, 2100) || "", po: f.poster_path || "" })) };
+    return { films: d.results.slice(0, u.searchParams.get("large") ? 20 : 7).map(liste) };
   }
   const f = await tmdb(env, "movie/" + int(u.searchParams.get("id"), 1e9), { append_to_response: "credits" });
   return {
@@ -117,7 +135,7 @@ export async function films(u, env) {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (u.pathname === "/cherche" || u.pathname === "/fiche") {
+    if (["/cherche", "/fiche", "/idees"].includes(u.pathname)) {
       const site = "https://wavents.fr", rep = (o, status = 200) => Response.json(o, { status, headers: { "access-control-allow-origin": site, vary: "origin" } });
       if (req.headers.get("Origin") !== site) return rep({ e: "refusé" }, 403);
       try { return rep(await films(u, env)); } catch (e) { return rep({ e: e.message }, 502); }

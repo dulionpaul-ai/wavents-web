@@ -11,6 +11,9 @@ Pas de code d'accès (choix de Paul, 01/01/2027) : le lien suffit.
 - Données (films, avis, prénoms) : dans le carnet côté Cloudflare, jamais
   dans ce dépôt public. Un film supprimé est seulement masqué (`gone`), et
   chaque ancienne version est gardée dans la table `histo`.
+- Catalogue « Trouver des idées » : `/idees` du Worker (TMDB discover). Les
+  humeurs (feel good, triste…) se règlent à deux endroits, mêmes clés :
+  `HUMEURS` dans `worker.js` et `HUM` dans la page.
 - Recherche et fiches (titre, affiche, résumé, acteurs) : TMDB, par `/cherche`
   et `/fiche` du Worker. Clé dans le secret `TMDB_TOKEN` du Worker (jamais
   ici) ; sans elle, la recherche se tait et on tape les titres à la main.
