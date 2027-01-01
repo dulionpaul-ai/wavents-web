@@ -7,6 +7,9 @@ const txt = (v, n) => String(v ?? "").trim().slice(0, n);
 const int = (v, max) => Math.min(max, Math.max(0, parseInt(v, 10) || 0));
 const note = (v) => Math.min(10, Math.max(0, Math.round((Number(v) || 0) * 2) / 2));
 const avis = (v) => ({ n: note(v?.n), w: txt(v?.w, 2000), f: (Array.isArray(v?.f) ? v.f : []).slice(0, 12).map((x) => txt(x, 30)) });
+const image = (v) => (/^\/[\w-]+\.(jpg|png)$/.test(v || "") ? v : "");
+// Fiche TMDB enregistrée avec le film (absente pour un film tapé à la main).
+const fiche = (x) => ({ tid: int(x.tid, 1e9), po: image(x.po), bd: image(x.bd), res: txt(x.res, 2000), act: txt(x.act, 300), gen: txt(x.gen, 120) });
 const KEY = (k) => k === "p" || k === "m";
 
 export class Carnet extends DurableObject {
@@ -52,7 +55,7 @@ export class Carnet extends DurableObject {
       const kind = x.kind === "voir" ? "voir" : "vus";
       if (kind === "vus" && !/^\d{4}-\d\d-\d\d$/.test(x.date)) throw Error("date manquante");
       const f = {
-        id, kind, t, y: int(x.y, 2100) || "", d: txt(x.d, 120), min: int(x.min, 999), a: txt(x.a, 20), lieu: txt(x.lieu, 40),
+        id, kind, t, y: int(x.y, 2100) || "", d: txt(x.d, 120), min: int(x.min, 999), a: txt(x.a, 20), ...fiche("tid" in x ? x : old || {}), lieu: txt(x.lieu, 40),
         date: kind === "vus" ? x.date : "",
         vp: old ? old.vp : !!x.vp, vm: old ? old.vm : !!x.vm,
         p: old ? old.p : avis(), m: old ? old.m : avis(),
@@ -83,9 +86,42 @@ export class Carnet extends DurableObject {
   webSocketClose(ws) { try { ws.close(); } catch {} }
 }
 
+// Recherche et fiches TMDB. Le secret TMDB_TOKEN accepte le jeton de lecture ou la clé courte.
+async function tmdb(env, chemin, params) {
+  const u = new URL("https://api.themoviedb.org/3/" + chemin), t = env.TMDB_TOKEN.trim();
+  for (const [k, v] of Object.entries({ language: "fr-FR", ...params })) u.searchParams.set(k, v);
+  const court = /^[0-9a-f]{32}$/i.test(t);
+  if (court) u.searchParams.set("api_key", t);
+  const r = await fetch(u, { headers: { accept: "application/json", ...(court ? {} : { authorization: "Bearer " + t }) } });
+  if (!r.ok) throw Error(r.status === 401 ? "clé TMDB refusée" : "TMDB ne répond pas");
+  return r.json();
+}
+export async function films(u, env) {
+  if (!env.TMDB_TOKEN) return { off: true };
+  if (u.pathname === "/cherche") {
+    const q = txt(u.searchParams.get("q"), 100);
+    if (q.length < 2) return { films: [] };
+    const d = await tmdb(env, "search/movie", { query: q, region: "FR", include_adult: "false" });
+    return { films: d.results.slice(0, 7).map((f) => ({ tid: f.id, t: f.title, y: int(f.release_date, 2100) || "", po: f.poster_path || "" })) };
+  }
+  const f = await tmdb(env, "movie/" + int(u.searchParams.get("id"), 1e9), { append_to_response: "credits" });
+  return {
+    film: {
+      tid: f.id, t: f.title, y: int(f.release_date, 2100) || "", min: f.runtime || 0, po: f.poster_path || "", bd: f.backdrop_path || "", res: f.overview || "",
+      d: f.credits.crew.filter((c) => c.job === "Director").map((c) => c.name).join(", "),
+      act: f.credits.cast.slice(0, 5).map((c) => c.name).join(", "), gen: f.genres.map((g) => g.name).join(", "),
+    },
+  };
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === "/cherche" || u.pathname === "/fiche") {
+      const site = "https://wavents.fr", rep = (o, status = 200) => Response.json(o, { status, headers: { "access-control-allow-origin": site, vary: "origin" } });
+      if (req.headers.get("Origin") !== site) return rep({ e: "refusé" }, 403);
+      try { return rep(await films(u, env)); } catch (e) { return rep({ e: e.message }, 502); }
+    }
     if (u.pathname !== "/ws") return Response.redirect("https://wavents.fr/cine-a-deux/", 302);
     if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket attendu", { status: 426 });
     if (req.headers.get("Origin") !== "https://wavents.fr") return new Response("Refusé", { status: 403 });

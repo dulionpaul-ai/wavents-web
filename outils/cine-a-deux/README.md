@@ -11,6 +11,10 @@ Pas de code d'accès (choix de Paul, 01/01/2027) : le lien suffit.
 - Données (films, avis, prénoms) : dans le carnet côté Cloudflare, jamais
   dans ce dépôt public. Un film supprimé est seulement masqué (`gone`), et
   chaque ancienne version est gardée dans la table `histo`.
+- Recherche et fiches (titre, affiche, résumé, acteurs) : TMDB, par `/cherche`
+  et `/fiche` du Worker. Clé dans le secret `TMDB_TOKEN` du Worker (jamais
+  ici) ; sans elle, la recherche se tait et on tape les titres à la main.
+  `keep_bindings` garde ce secret à chaque déploiement.
 - Carnet de test : `?carnet=essai`. Ne jamais tester sur le vrai carnet.
 
 Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :
@@ -18,6 +22,6 @@ Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettr
 ```sh
 cd outils/cine-a-deux && A=<id du compte> && \
 curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/cine-a-deux" \
- -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"CARNET","class_name":"Carnet"}]};type=application/json' \
+ -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"CARNET","class_name":"Carnet"}],"keep_bindings":["secret_text"]};type=application/json' \
  -F "worker.js=@worker.js;type=application/javascript+module"
 ```
