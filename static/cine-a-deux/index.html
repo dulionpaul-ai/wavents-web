@@ -74,6 +74,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--p)}.m input
 #dlg .stub{border-top-color:var(--line);margin-bottom:16px}#pro h3{margin:0 0 10px;font-size:20px}#pro{margin-bottom:18px}.defile{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-22px;padding:0 22px 8px;scroll-padding-left:22px}.defile>div{flex:0 0 112px;scroll-snap-align:start;position:relative}.defile [data-idee]{background:none;color:var(--ink);padding:0;border-radius:10px;text-align:left;font-size:14px;line-height:1.25;font-weight:500;width:100%;display:block}.defile img{width:112px;height:168px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px;background:#dcb5b0}.defile .plus{position:absolute;right:0;top:124px;width:44px;height:44px;min-height:44px;padding:0;border:7px solid transparent;background:#2a0510a6 padding-box;color:#fff;font-size:20px;line-height:1;text-align:center;border-radius:50%;font-weight:700}.defile .plus:disabled{background:var(--ink) padding-box;font-size:16px}
 .x{position:sticky;top:-10px;z-index:3;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:-12px 0 4px -12px;border:4px solid transparent;border-radius:50%;background:#2a05108c padding-box;color:#fff}
 button:not(.ouvre):active{transform:scale(.95)}
+.resu.court{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;margin-bottom:0}.resu:has(+.suite){cursor:pointer;margin-bottom:0}button.suite{display:block;padding-left:0;padding-right:0;margin:0 0 4px}
 /* Rideau d'ouverture (une fois par lancement) */
 html.lev body::before,#rid i{background:repeating-linear-gradient(90deg,#7d1024 0,#c0203c 20px,#a5182f 36px,#6a0c1e 52px)}
 html.lev body::before{content:'';position:fixed;inset:0;z-index:50}
@@ -179,7 +180,9 @@ async function charger(suite){const n=++cat.n,q=cat.q.trim(),page=suite?cat.page
 let tirage=null,trouve=null,origine=null;
 // Croix en haut à gauche de chaque fenêtre, toujours visible quand on fait défiler.
 const X='<button type="button" class="x" data-a="close" aria-label="Fermer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>';
-const ouvrir=()=>{const d=$('#dlg');if(!d.open)d.showModal();d.scrollTop=0};
+const ouvrir=()=>{const d=$('#dlg');if(!d.open)d.showModal();d.scrollTop=0;replier()};
+// Résumé long : 4 lignes puis « … », un toucher montre la suite (ou replie).
+const replier=()=>{const r=$('#dlg .resu');if(!r)return;const h=parseFloat(getComputedStyle(r).lineHeight);if(r.scrollHeight<h*5.5)return;r.classList.add('court');r.insertAdjacentHTML('afterend','<button type="button" class="txt suite" data-a="suite" aria-expanded="false">Lire la suite</button>');r.onclick=()=>A.suite()};
 const aVoir=f=>({...infos(neuf('voir',f)),id:'t'+f.tid+'-'+Date.now().toString(36)});
 // « Dans le même genre » : films proches, sans ceux déjà vus ou déjà dans la liste.
 async function proches(tid){const z=$('#pro');z.innerHTML='<h3>Dans le même genre</h3><p>Je cherche…</p>';let h='';
@@ -188,9 +191,9 @@ async function proches(tid){const z=$('#pro');z.innerHTML='<h3>Dans le même gen
  catch{h='<p>Les idées ne répondent pas pour le moment.</p>'}
  if(z.isConnected)z.innerHTML='<h3>Dans le même genre</h3>'+h}
 async function idee(tid,depuis){const d=$('#dlg'),ret=depuis?`<button data-a="fiche" data-id="${esc(depuis)}">Retour</button>`:'';origine=depuis;d.innerHTML=X+'<p>Je récupère la fiche…</p>';ouvrir();
- try{const{film}=await demander('/fiche?id='+tid);if(!d.open)return;trouve=film;const deja=dejala(tid);d.innerHTML=X+fiche(film,`${deja?`<b>${deja=='Vu'?'Déjà vu ensemble':'Déjà dans votre liste'}</b>`:'<button class="go" data-a="cote">Mettre de côté</button><button data-a="vuidee">On l\'a vu</button>'}${ret}`);d.scrollTop=0}
+ try{const{film}=await demander('/fiche?id='+tid);if(!d.open)return;trouve=film;const deja=dejala(tid);d.innerHTML=X+fiche(film,`${deja?`<b>${deja=='Vu'?'Déjà vu ensemble':'Déjà dans votre liste'}</b>`:'<button class="go" data-a="cote">Mettre de côté</button><button data-a="vuidee">On l\'a vu</button>'}${ret}`);d.scrollTop=0;replier()}
  catch{if(d.open)d.innerHTML=X+'<p>La fiche ne répond pas. Réessaie dans un instant.</p>'}}
-const fiche=(f,b,plus='')=>`<div class="fi">${art(f)}<div><h2>${esc(f.t)}</h2><p>${meta(f)}</p><p>${esc(f.gen)}</p></div></div><p>${esc(f.res||(f.tid?'Pas de résumé en français.':'Film ajouté à la main, sans fiche.'))}</p>${f.act?`<p><b>Avec</b> ${esc(f.act)}</p>`:''}${plus}<div class="row">${b}${f.tid?`<a href="https://www.themoviedb.org/movie/${+f.tid}?language=fr-FR" target="_blank" rel="noopener">Voir sur TMDB</a>`:''}</div>`;
+const fiche=(f,b,plus='')=>`<div class="fi">${art(f)}<div><h2>${esc(f.t)}</h2><p>${meta(f)}</p><p>${esc(f.gen)}</p></div></div><p class="resu">${esc(f.res||(f.tid?'Pas de résumé en français.':'Film ajouté à la main, sans fiche.'))}</p>${f.act?`<p><b>Avec</b> ${esc(f.act)}</p>`:''}${plus}<div class="row">${b}${f.tid?`<a href="https://www.themoviedb.org/movie/${+f.tid}?language=fr-FR" target="_blank" rel="noopener">Voir sur TMDB</a>`:''}</div>`;
 // Bilan d'une année (films notés à deux pour ne pas dévoiler une note cachée)
 const bilan=()=>{const ans=[...new Set(st.vus.map(f=>f.date.slice(0,4)))].sort().reverse();if(!ans.length)return'';if(!ans.includes(st.an))st.an=ans[0];
  const l=st.vus.filter(f=>f.date.startsWith(st.an)),b=l.filter(both),plus=x=>{const c={};x.forEach(k=>k&&(c[k]=(c[k]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]},haut=k=>[...b].sort((x,y)=>y[k].n-x[k].n)[0],
@@ -259,6 +262,7 @@ deux(){draft.deux=1;form()},
 fiche(id){const f=[...st.vus,...st.voir].find(f=>f.id==id);if(!f)return;const vu=f.kind=='vus',i=esc(f.id);origine=vu?f.id:null;$('#dlg').innerHTML=X+fiche(f,vu?'':`<button class="go" data-a="seen" data-id="${i}">On l'a vu</button><button class="txt" data-a="del" data-id="${i}">Retirer de la liste</button>`,vu?`<p>Vu le ${jour(f.date)}<br>${esc(f.lieu)}</p><div class="stub">${who(f,me)}${who(f,autre(me))}</div><button class="${f[me].n?'':'go'} avis" data-a="edit" data-id="${i}">${f[me].n?'Modifier ma note':'Donner mon avis'}</button><div id="pro"></div>`:'');ouvrir();if(f.kind=='vus'&&f.tid)proches(f.tid)},
 async plusun(tid,b){b.disabled=true;const q=b.getBoundingClientRect();try{const{film}=await demander('/fiche?id='+tid);await envoyer({t:'put',film:aVoir(film)});b.textContent='✓';gerbe(q.left+22,q.top+22,6);b.setAttribute('aria-label','Dans votre liste');toast('Ajouté à votre liste')}catch{b.disabled=false;toast('Pas ajouté. Réessaie dans un instant.')}},
 close(){$('#dlg').close()},
+suite(){const c=$('#dlg .resu').classList.toggle('court'),b=$('#dlg .suite');b.textContent=c?'Lire la suite':'Réduire';b.setAttribute('aria-expanded',!c)},
 del(id){id=id||draft.id;tenter({t:'del',id},()=>{$('#dlg').close();parti=id;toast('Film retiré',true)})},
 revoir(){const film=infos(draft);film.kind='voir';tenter({t:'put',film},()=>{$('#dlg').close();st.tab='voir';draw();toast('Remis dans « À voir »')})},
 vp(id){vote(id,'p')},vm(id){vote(id,'m')},
