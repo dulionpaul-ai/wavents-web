@@ -17,6 +17,8 @@ comme Ciné à deux.
   À chaque changement, augmenter `?v=` dans la page et le manifeste.
 - Image de chaque projet : emoji choisi (`img`), sinon deviné d'après le titre
   par la table `IMG` de la page. La couleur de la case dit qui a ajouté.
+- Photo d'accueil : `plage.jpg`, Unsplash (licence Unsplash, réutilisation libre),
+  photo-1505881502353-a1986add3762.
 - Liste de test : `?liste=essai`. Ne jamais tester sur la vraie liste.
 
 Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :
