@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#2e0510">
+<title>Ciné à deux</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Ciné à deux">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Shrikhand&display=swap">
+<style>
+:root{--bg:#4a0a1a;--deep:#2e0510;--wine:#6b1428;--paper:#fff3ee;--ink:#2a0510;--soft:#75404c;--hot:#ff5a4a;--p:#2450d6;--m:#ff9cc0;--line:#ecd0c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--paper);color-scheme:light;font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.08}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;padding:8px 18px;border-radius:99px;background:var(--wine);color:var(--paper);font-weight:700}
+button.go{background:var(--hot);color:var(--ink)}button.txt{background:none;padding:8px 0;text-decoration:underline;text-underline-offset:3px;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.w{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--deep)}
+header .w{display:grid;gap:8px 40px;padding-top:18px}
+header h1{font-size:30px}
+#room svg{display:block;width:100%;height:auto}
+#last{padding-bottom:26px}#last h2{font-size:clamp(32px,5vw,50px);margin:2px 0 6px}#last .row{margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dim{color:#f0bfc3}
+@media(min-width:900px){header .w{grid-template-columns:5fr 7fr;align-items:center}header h1{grid-column:1/-1}}
+nav{position:fixed;z-index:5;left:50%;translate:-50%;bottom:14px;width:min(430px,calc(100% - 24px));display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:4px;padding:6px;border-radius:99px;background:var(--paper);box-shadow:0 8px 30px #1a0208b0}
+nav button{background:none;color:var(--ink);padding:0;min-height:48px}nav [aria-pressed=true]{background:var(--bg);color:var(--paper)}
+nav .go{background:var(--hot);color:var(--ink);font-size:28px;line-height:1}
+main{padding-top:30px}main h2{font-size:34px;margin-bottom:14px}
+.tools{margin-bottom:20px}.tools input{flex:1 1 200px}
+.tools input,.tools select{min-height:46px;border:0;border-radius:99px;padding:0 18px;background:var(--wine);color:var(--paper)}.tools input::placeholder{color:#f0bfc3}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:18px}
+.tk{background:var(--paper);color:var(--ink);border-radius:16px;display:grid;grid-template-columns:118px 1fr;overflow:hidden;grid-template-rows:auto 1fr}
+.tk>svg{width:118px;height:100%;min-height:165px;display:block}
+.tk .top{padding:14px 16px;display:flex;flex-direction:column;gap:2px}.tk h3{font-size:20px;line-height:1.2}.tk .s{color:var(--soft);font-size:14px}
+.tk .top button{margin-top:auto;align-self:start;color:var(--ink)}
+.stub{grid-column:1/-1;border-top:3px dotted var(--bg);display:grid;grid-template-columns:1fr 1fr}
+.who{padding:14px 14px 16px}.who+.who{border-left:1px solid var(--line)}
+.who b{display:flex;align-items:center;gap:8px}
+.n{display:inline-grid;place-items:center;min-width:46px;height:38px;padding:0 8px;border-radius:12px 12px 6px 6px;font-size:20px;font-weight:700}
+.p .n{background:var(--p);color:#fff}.m .n{background:var(--m);color:var(--ink)}
+.who p{font-size:15px;margin-top:8px}.who small{display:block;margin-top:6px;font-size:13px;color:var(--soft)}
+.pick{background:var(--hot);color:var(--ink);border-radius:20px;padding:20px;margin-bottom:22px;display:grid;gap:14px}.pick h2{margin:0}
+.pick .res{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center}.pick .res svg{width:110px;border-radius:10px;display:block}.pick .res h3{font-size:25px;line-height:1.15}
+.pick button{background:var(--ink);color:var(--paper)}.pick button[aria-pressed=false]{background:#ffffff66;color:var(--ink)}
+.votes{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:3px dotted var(--bg);grid-column:1/-1}
+.votes button{padding:8px 14px;background:#f6ddd6;color:var(--ink);font-size:15px}.votes .p[aria-pressed=true]{background:var(--p);color:#fff}.votes .m[aria-pressed=true]{background:var(--m)}.votes .go{margin-left:auto;background:var(--hot)}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.st>div{background:var(--paper);color:var(--ink);border-radius:20px;padding:20px}.st h3{font-size:18px;margin-bottom:8px}.st .big{font:400 76px/1 Shrikhand,serif}
+.st .hot{background:var(--hot)}
+.bar{display:grid;grid-template-columns:84px 1fr 34px;gap:10px;align-items:center;margin-top:10px}.bar i{display:block;height:24px;border-radius:6px;background:var(--wine)}.bar .p{background:var(--p)}.bar .m{background:var(--m)}
+.duel{display:grid;grid-template-columns:84px 1fr;gap:14px}.duel svg{width:84px;border-radius:8px}
+dialog{border:0;border-radius:22px;background:var(--paper);color:var(--ink);width:min(620px,calc(100% - 20px));max-height:92dvh;padding:22px;overflow:auto}dialog::backdrop{background:#1a0208cc}
+dialog h2{font-size:30px;margin-bottom:14px}form{display:grid;gap:14px}label{display:grid;gap:4px;font-weight:500}
+.f{width:100%;min-height:46px;border:1.5px solid #c99a98;border-radius:10px;padding:8px 12px;background:#fff;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+fieldset{border:0;margin:0;padding:16px;border-radius:16px;display:grid;gap:12px;background:#dfe6ff}fieldset.m{background:#ffe0ec}
+fieldset header{all:unset;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--p)}.m input[type=range]{accent-color:#c92c6c}
+.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{background:#fff;color:var(--ink);font-weight:500;padding:6px 13px;font-size:15px}.ch [aria-pressed=true]{background:var(--ink);color:#fff}
+#toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:92px;background:var(--ink);color:#fff;border-radius:99px;padding:6px 20px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94%}#toast[hidden]{display:none}
+.empty{padding:40px 0;font-size:18px}.note{margin-top:30px;font-size:14px}
+@media(max-width:420px){.two.d{grid-template-columns:1fr}.who{padding-inline:12px}}
+#qui{text-align:center}#qui .row{justify-content:center;margin-top:18px}#qui button{min-width:130px;min-height:120px;border-radius:52px 52px 14px 14px;font-size:22px;background:var(--p);color:#fff}#qui .m{background:var(--m);color:var(--ink)}
+#off{background:var(--hot);color:var(--ink);text-align:center;padding:6px 16px;font-weight:700}#off[hidden]{display:none}
+.aff{display:flex;gap:14px;align-items:center}.aff svg{width:70px;border-radius:8px;flex:none}.err{color:#a8102c;font-weight:700}
+</style></head><body>
+<div id="off" role="status" hidden>Connexion au carnet…</div>
+<header><div class="w"><h1>Ciné à deux</h1><div id="last"></div><div id="room"></div></div></header>
+<main class="w"><div id="view"></div></main>
+<nav aria-label="Navigation"><button data-tab="vus">Vus</button><button data-tab="voir">À voir</button><button data-tab="nous">Nous</button><button class="go" data-a="add" aria-label="Ajouter un film">+</button></nav>
+<dialog id="dlg"></dialog><dialog id="qui"></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FEEL=['Larmes','Fou rire','Frissons','Suspense','Émerveillement','Tendresse','Réflexion','Ennui'],LIEU=['À la maison','Au cinéma','En voyage','Chez des amis'];
+const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const stars=f=>[[25,40],[60,85],[150,30],[178,95],[35,150],[110,55],[170,170],[90,20]].map(([x,y],i)=>C(x,y,i%3?1.5:2.6,f)).join('');
+const win=(f,a)=>a.map(([x,y])=>R(x,y,8,11,f)).join('');
+const ART={
+lune:(a,b,c)=>stars(c)+C(132,104,30,c)+C(121,98,26,a)+P('M0 190Q60 140 120 178T200 160V280H0Z',b)+P('M0 222Q90 180 200 214V280H0Z','#1d1440')+R(53,116,4,104,'#0e0a26')+C(55,112,9,c)+C(55,112,17,c+'44')+P('M96 212l6-34 6 34zM116 212l5-30 9 30z',c)+C(102,173,5,c)+C(121,177,5,c),
+escalier:(a,b,c)=>R(118,0,82,120,c)+P('M118 120L200 120V280H0V250H30V224H58V198H84V172H104V146H118Z',b)+P('M118 120L200 120V136H118V162H104V188H84V214H58V240H30V266H0V250H30V224H58V198H84V172H104V146H118Z','#0c1a16')+P('M152 120v-44q0-10 8-10t8 10v44z',a)+C(160,58,8,a),
+flamme:(a,b,c)=>P('M0 214Q100 184 200 214V280H0Z','#10202a')+P('M100 54Q158 118 146 172Q138 224 100 224Q62 224 54 176Q50 142 78 118Q82 138 94 140Q104 104 100 54Z',b)+P('M102 128Q130 160 122 190Q116 216 100 216Q80 216 78 190Q78 172 92 160Q102 150 102 128Z',c),
+piscine:(a,b,c)=>R(0,118,200,162,b)+[136,172,208,244].map(y=>P(`M0 ${y}q12-9 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0v5q-12 9-25 0t-25 0-25 0-25 0-25 0-25 0-25 0-25 0z`,'#ffffff66')).join('')+[40,100,160].map(x=>P(`M${x-11} 132q-6-44 2-62l8 2-1 60zM${x+11} 132q6-44-2-62l-8 2 1 60z`,c)).join(''),
+montagne:(a,b,c)=>P('M-20 190L70 62 128 148 158 106 230 200V280H-20Z',b)+P('M70 62L96 101 78 96 68 110 52 96 40 105ZM158 106l16 22-14-3-12 6-8-3z','#fff')+P('M0 196Q100 170 200 200V280H0Z','#fff')+R(92,160,48,34,'#5a2c20')+P('M84 164L116 138 148 164Z',c)+R(111,170,11,14,'#ffe28a'),
+anneau:(a,b,c)=>stars('#fff')+C(100,138,46,b)+P('M100 92a46 46 0 0 1 0 92q30-46 0-92','#00000038')+`<ellipse cx="100" cy="138" rx="88" ry="17" fill="none" stroke="${c}" stroke-width="7" transform="rotate(-16 100 138)"/>`,
+tour:(a,b,c)=>C(140,92,34,c)+P('M100 40Q103 150 146 224H122Q112 194 100 194T78 224H54Q97 150 100 40Z',b)+R(80,142,40,6,b)+R(68,180,64,7,b)+P('M0 224H200V280H0Z','#0d3325'),
+hotel:(a,b,c)=>P('M0 200L50 120 90 190 150 110 200 180V280H0Z',c)+R(34,120,132,104,b)+R(78,92,44,132,b)+P('M72 92L100 62 128 92Z','#8c2b52')+R(28,114,144,7,'#fff')+win('#8c2b52',[44,62,86,106,130,148].flatMap(x=>[132,156,180].map(y=>[x,y])))+R(92,202,16,22,'#8c2b52')+P('M0 224H200V280H0Z','#fff'),
+parapluie:(a,b,c)=>[20,55,90,140,180,35,160].map((x,i)=>R(x,24+i*33,2.5,20,'#ffffff90')).join('')+P('M28 142a72 72 0 0 1 144 0q-12-13-24 0-12-13-24 0-12-13-24 0-12-13-24 0-12-13-24 0-12-13-24 0z',b)+P('M100 70q-30 28-24 72 12-13 24 0 12-13 24 0 6-44-24-72z',c)+`<path d="M100 60V206q0 15 14 15t14-14" fill="none" stroke="#2a2340" stroke-width="5"/>`,
+dune:(a,b,c)=>C(130,104,38,c)+P('M0 170Q70 120 130 168T200 160V280H0Z',b)+P('M0 216Q80 150 200 226V280H0Z','#7a2f14')+P('M93 180l5-22q4-5 8 0l4 24z','#2b0f08')+C(102,151,5,'#2b0f08'),
+train:(a,b,c)=>C(100,92,30,c)+R(0,160,200,120,b)+R(22,126,156,34,'#c8402f')+R(22,148,156,5,'#fff1d6')+[30,56,82,108,134,160].map(x=>R(x,132,14,12,'#ffe9a8')).join('')+R(22,166,156,12,'#c8402f55')+[200,225,250].map((y,i)=>R(30+i*30,y,70,3,'#ffffff66')).join(''),
+ville:(a,b,c)=>C(84,106,31,c)+C(117,106,31,'#ffffffa0')+P('M0 180V160H26V130H50V172H74V146H98V180H120V120H146V164H168V140H200V280H0Z',b)+win(c,[[8,172],[34,142],[82,160],[128,134],[128,156],[178,156],[56,190],[108,196]]),
+route:(a,b,c)=>C(100,120,42,c)+R(0,142,200,138,b)+P('M94 142H106L170 280H30Z','#2b0f08')+P('M99 150h2l1 18h-4zM98 182h4l2 26h-8zM95 222h10l3 40H92z',c)+P('M0 142L30 104 58 142ZM150 142l28-26 22 26z','#7a2412')};
+// Couleurs de chaque affiche dessinée.
+const COUL={lune:['#3b2a86','#2b1d66','#ffd45e'],montagne:['#9fd0e8','#5f8fb4','#c8402f'],anneau:['#101c3d','#d98a4a','#ffe0b0'],piscine:['#ffe3c2','#1fa3b8','#f0a07c'],escalier:['#17332b','#2f6b55','#f3e6a0'],flamme:['#24506b','#ff6b35','#ffd27a'],tour:['#2f8a55','#c22a2a','#ffe07a'],hotel:['#f7c9d0','#ee8fa8','#c79ac0'],ville:['#6a7fd0','#26306b','#ffc48a'],dune:['#f2b66d','#c8692e','#fff0cf'],train:['#35588f','#4f8fbd','#fff3c9'],parapluie:['#58a7c4','#ff5f86','#ffd0dc'],route:['#f2762e','#b8401c','#ffd98a']},MOTIFS=Object.keys(COUL);
+const art=(f,x='')=>{const a=COUL[f.a]?f.a:'lune';return`<svg viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" ${x}>${R(0,0,200,280,COUL[a][0])}${ART[a](...COUL[a])}</svg>`};
+const lireLS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},ecrireLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const essai=new URLSearchParams(location.search).get('carnet')=='essai',SUF=essai?'-essai':'';
+let st={tab:'vus',q:'',sort:'date',court:false,pick:null,vus:[],voir:[]},names=null,me=lireLS('cine-moi'+SUF),draft=null,parti=null,tm;
+const nom=k=>esc(names?.[k]||''),autre=k=>k=='p'?'m':'p';
+const today=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const jour=(s,o={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('fr-FR',o)};
+const nb=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1}),dur=m=>m?(m>59?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min'):'',meta=f=>[f.d,f.y,dur(f.min)].filter(Boolean).map(esc).join(', ');
+const both=f=>f.p.n&&f.m.n,avg=f=>both(f)?(f.p.n+f.m.n)/2:0;
+// La note de l'autre reste cachée tant qu'on n'a pas donné la sienne.
+const cache=(f,k)=>k!=me&&f[k].n&&!f[me].n;
+const who=(f,k)=>{const v=f[k],c=cache(f,k);return`<div class="who ${k}"><b><span class="n">${!v.n?'–':c?'?':nb(v.n)}</span>${nom(k)}</b>${!v.n?'<p>Pas encore de note.</p>':c?'<p>Note cachée tant que tu n\'as pas donné la tienne.</p>':`<p>${esc(v.w)}</p><small>${v.f.map(esc).join(', ')}</small>`}</div>`};
+function room(){
+ const f=[...st.vus].sort((a,b)=>b.date.localeCompare(a.date))[0]||{t:'',a:'lune',vide:1,p:{n:0},m:{n:0}};
+ const seat=(x,k,bg,sh,fg)=>`${P(`M${x} 500V372q0-52 52-52h56q52 0 52 52V500Z`,bg)}${P(`M${x+118} 321q42 5 42 51V500h-22V372q0-34-20-51z`,sh)}${P(`M${x-16} 500v-52q0-14 14-14t14 14v52zM${x+148} 500v-52q0-14 14-14t14 14v52z`,sh)}<text x="${x+78}" y="362" text-anchor="middle" font-size="25" font-weight="700" fill="${fg}">${nom(k)}</text><text x="${x+78}" y="428" text-anchor="middle" font-size="62" font-family="Shrikhand,serif" fill="${fg}">${!f[k].n?'–':cache(f,k)?'?':nb(f[k].n)}</text>`;
+ let back='';for(const[y,s,c]of[[262,.55,'#5a0f20'],[292,.75,'#741628']])for(let x=-20;x<680;x+=92*s+14)back+=P(`M${x} ${y+90}v-62q0-28 28-28h${92*s-56<6?6:92*s-56}q28 0 28 28v62z`,c);
+ $('#room').innerHTML=`<svg viewBox="0 0 640 500" role="img" aria-label="Salle de cinéma, deux fauteuils face à l'écran">${R(0,0,640,500,'#2e0510')}${P('M110 24H530L640 330H0Z','#4a0a1a')}${P('M0 0H92Q70 130 84 300H0ZM640 0H548Q570 130 556 300H640Z','#a5182f')}${P('M22 0h16q-6 150 0 300H22zM58 0h14q-12 150-2 300H56zM602 0h16v300h-16q6-150 0-300zM568 0h14q-2 150 2 300h-14q10-150-2-300z','#7d1024')}${R(104,18,432,232,'#fff3ee')}${art(f,'x="112" y="26" width="416" height="216"')}${back}${P('M0 372Q320 340 640 372V500H0Z','#3a0713')}${seat(138,'p','#2450d6','#173795','#fff')}${seat(346,'m','#ff9cc0','#d9688f','#2a0510')}${P('M302 410h38l-5 64h-28z','#fff3ee')}${P('M309 410h7l2 64h-7zM325 410h7l-4 64h-6z','#ff5a4a')}${[[306,406],[316,399],[327,401],[336,407],[321,408]].map(([x,y])=>C(x,y,8,'#ffe7ae')).join('')}</svg>`;
+ const e=Math.abs(f.p.n-f.m.n);
+ $('#last').innerHTML=f.vide?`<h2>La séance peut commencer</h2><p class="dim">Notez votre premier film, ou mettez-en de côté pour ce soir.</p><div class="row"><button class="go" data-a="add">Ajouter un film vu</button><button data-a="addw">Mettre un film de côté</button></div>`
+ :`<p class="dim">Dernière séance, ${jour(f.date,{weekday:'long',day:'numeric',month:'long'})}</p><h2>${esc(f.t)}</h2><p>${both(f)?(e<1?'Vous êtes sur la même longueur d\'onde.':`${nom(f.p.n>f.m.n?'p':'m')} a préféré, de ${nb(e)} point${e>=2?'s':''}.`):!f[me].n?'Il manque ton avis.':`Il manque l'avis de ${nom(autre(me))}.`}</p><div class="row">${f[me].n?'<button class="go" data-a="add">Ajouter un film vu</button>':`<button class="go" data-a="edit" data-id="${esc(f.id)}">Donner mon avis</button>`}<button data-tab="voir">On regarde quoi ce soir ?</button></div>`}
+const listVus=()=>{const q=st.q.toLowerCase(),l=st.vus.filter(f=>(f.t+f.d+f.y).toLowerCase().includes(q)).sort(st.sort=='date'?(a,b)=>b.date.localeCompare(a.date):st.sort=='note'?(a,b)=>avg(b)-avg(a):(a,b)=>(both(b)?Math.abs(b.p.n-b.m.n):-1)-(both(a)?Math.abs(a.p.n-a.m.n):-1));
+ return l.map(f=>`<article class="tk">${art(f)}<div class="top"><h3>${esc(f.t)}</h3><p class="s">${meta(f)}</p><p>${jour(f.date)}<br>${esc(f.lieu)}</p><button class="txt" data-a="edit" data-id="${esc(f.id)}">${f[me].n?'Modifier':'Donner mon avis'}</button></div><div class="stub">${who(f,me)}${who(f,autre(me))}</div></article>`).join('')||'<p class="empty">Aucun film ici pour le moment.</p>'};
+const V={
+vus:()=>`<h2>Films vus</h2><div class="tools row"><input id="q" type="search" placeholder="Chercher un film" aria-label="Chercher un film" value="${esc(st.q)}"><select id="sort" aria-label="Trier">${[['date','Plus récents'],['note','Mieux notés'],['ecart','Plus gros désaccords']].map(([v,l])=>`<option value="${v}" ${st.sort==v?'selected':''}>${l}</option>`).join('')}</select></div><div class="list" id="list">${listVus()}</div>`,
+voir:()=>{const k=st.voir.find(f=>f.id==st.pick);return`<div class="pick"><h2>On regarde quoi ce soir ?</h2>${k?`<div class="res">${art(k)}<div><h3>${esc(k.t)}</h3><p>${meta(k)}</p></div></div>`:'<p>Laissez le hasard trancher. Les films qui vous tentent tous les deux ont deux fois plus de chances.</p>'}<div class="row"><button data-a="draw">${k?'Tirer un autre film':'Tirer un film au sort'}</button><button data-a="court" aria-pressed="${st.court}">Moins de 2 h</button></div></div>
+<div class="row" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0">À voir</h2><button class="go" data-a="addw">Mettre un film de côté</button></div><div class="list">${[...st.voir].sort((a,b)=>b.vp+b.vm-a.vp-a.vm).map(f=>`<article class="tk">${art(f)}<div class="top"><h3>${esc(f.t)}</h3><p class="s">${meta(f)}</p><p>${f.vp&&f.vm?'Envie partagée':f.vp?'Une envie de '+nom('p')+'':f.vm?'Une envie de '+nom('m')+'':'À décider'}</p><button class="txt" data-a="del" data-id="${esc(f.id)}">Retirer</button></div><div class="votes"><button class="p" data-a="vp" data-id="${esc(f.id)}" aria-pressed="${!!f.vp}">${nom('p')}</button><button class="m" data-a="vm" data-id="${esc(f.id)}" aria-pressed="${!!f.vm}">${nom('m')}</button><button class="go" data-a="seen" data-id="${esc(f.id)}">On l'a vu</button></div></article>`).join('')||'<p class="empty">La liste est vide. Mettez de côté les films qui vous tentent.</p>'}</div>`},
+nous:()=>{const b=st.vus.filter(both),moi=`<p class="note">Sur ce téléphone, tu es ${nom(me)}. <button class="txt" data-a="qui">Changer</button></p>`;if(!b.length)return'<h2>Vos goûts</h2><p class="empty">Notez un premier film tous les deux pour comparer vos goûts.</p>'+moi;
+ const mean=k=>b.reduce((s,f)=>s+f[k].n,0)/b.length,gap=f=>Math.abs(f.p.n-f.m.n),acc=Math.round(100-b.reduce((s,f)=>s+gap(f),0)/b.length*10),top=[...b].sort((x,y)=>avg(y)-avg(x))[0],duel=[...b].sort((x,y)=>gap(y)-gap(x))[0],mo={};
+ st.vus.forEach(f=>{const k=f.date.slice(0,7);mo[k]=(mo[k]||0)+1});const mx=Math.max(...Object.values(mo)),h=st.vus.reduce((s,f)=>s+(f.min||0),0);
+ const fe=k=>{const c={};b.forEach(f=>f[k].f.forEach(x=>c[x]=(c[x]||0)+1));return Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>x[0]).join(' et ')||'à découvrir'};
+ const card=(t,f)=>`<div><h3>${t}</h3><div class="duel">${art(f)}<div><b>${esc(f.t)}</b><div class="bar" style="grid-template-columns:1fr 34px"><i class="p" style="width:${f.p.n*10}%"></i>${nb(f.p.n)}</div><div class="bar" style="grid-template-columns:1fr 34px"><i class="m" style="width:${f.m.n*10}%"></i>${nb(f.m.n)}</div></div></div></div>`;
+ return`<h2>Vos goûts</h2><div class="st"><div class="hot"><h3>Vous êtes d'accord à</h3><p class="big">${acc} %</p><p>calculé sur ${b.length} film${b.length>1?'s notés':' noté'} à deux</p></div><div><h3>Note moyenne</h3>${['p','m'].map(k=>`<div class="bar">${nom(k)}<i class="${k}" style="width:${mean(k)*10}%"></i><b>${nb(mean(k))}</b></div>`).join('')}<p style="margin-top:14px">${nom('p')} ressent surtout : ${fe('p')}.<br>${nom('m')} ressent surtout : ${fe('m')}.</p></div>${card('Votre préféré à deux',top)}${gap(duel)?card('Votre plus gros désaccord',duel):''}<div><h3>${st.vus.length} films, ${Math.round(h/60)} h ensemble</h3>${Object.keys(mo).sort().slice(-6).map(k=>`<div class="bar">${jour(k+'-01',{month:'short',year:'2-digit'})}<i style="width:${mo[k]/mx*100}%"></i><b>${mo[k]}</b></div>`).join('')}</div></div>${moi}`}};
+function draw(){if(!names||!me)return;room();
+ if(document.activeElement?.id=='q'&&st.tab=='vus')$('#list').innerHTML=listVus();else $('#view').innerHTML=V[st.tab]();
+ document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab==st.tab))}
+function toast(t,annuler){$('#toast').innerHTML=`<span>${esc(t)}</span>${annuler?'<button class="txt" data-a="undo">Annuler</button>':''}`;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#toast').hidden=true,annuler?7000:3500)}
+
+// Liaison avec le carnet partagé
+let ws,pret=false,essais=0,vu=0,num=0;const attente=new Map;
+function recevoir(d){names=d.names;st.vus=d.films.filter(f=>f.kind=='vus');st.voir=d.films.filter(f=>f.kind=='voir');if(!me&&names)choisir();draw()}
+function relier(){clearTimeout(relier.t);const w=ws=new WebSocket('wss://cine-a-deux.dulionpaul.workers.dev/ws'+(essai?'?carnet=essai':''));vu=Date.now();
+ w.onmessage=e=>{if(w!=ws)return;vu=Date.now();if(e.data=='pong')return;const d=JSON.parse(e.data);
+  if(d.t=='state'){pret=true;essais=0;$('#off').hidden=true;ecrireLS('cine-copie'+SUF,d);recevoir(d)}
+  else{const a=attente.get(d.r);attente.delete(d.r);a?.(d.t=='ok'?null:d.e||'refusé')}};
+ w.onclose=()=>{if(w!=ws)return;pret=false;$('#off').hidden=false;attente.forEach(a=>a('connexion coupée'));attente.clear();relier.t=setTimeout(relier,Math.min(15000,1000*2**essais++))}}
+const envoyer=m=>new Promise((ok,ko)=>{if(!pret)return ko(Error('pas de connexion'));const r=++num,t=setTimeout(()=>fin('pas de réponse'),10000),fin=e=>{clearTimeout(t);attente.delete(r);e?ko(Error(e)):ok()};attente.set(r,fin);ws.send(JSON.stringify({...m,r}))});
+const tenter=(m,puis)=>envoyer(m).then(puis,e=>toast('Pas enregistré : '+e.message+'.'));
+setInterval(()=>{if(!pret)return;if(Date.now()-vu>50000)ws.close(),ws.onclose();else ws.send('ping')},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pret||Date.now()-vu>25000)){const o=ws;relier();o?.close()}});
+
+function choisir(){$('#qui').innerHTML=`<h2>Choisis ton fauteuil</h2><p>Ce téléphone s'en souviendra.</p><div class="row"><button data-me="p">${nom('p')}</button><button class="m" data-me="m">${nom('m')}</button></div>`;if(!$('#qui').open)$('#qui').showModal()}
+$('#qui').addEventListener('cancel',e=>{if(!me)e.preventDefault()});
+
+const fld=(k,l,x='')=>`<label>${l}<input class="f" id="f-${k}" data-k="${k}" value="${esc(draft[k]||'')}" ${x}></label>`;
+const avis=k=>{const v=draft[k];return`<fieldset class="${k}"><header><span>${nom(k)}</span><span id="o-${k}">${v.n?nb(v.n)+' / 10':'Pas encore de note'}</span></header><input type="range" id="f-${k}n" data-n="${k}" min="0" max="10" step="0.5" value="${v.n}" aria-label="Note de ${nom(k)} sur 10"><div class="ch">${FEEL.map(x=>`<button type="button" data-feel="${k}" data-x="${x}" aria-pressed="${v.f.includes(x)}">${x}</button>`).join('')}</div><label>${k==me?'Mon ressenti':'Son ressenti'}<textarea class="f" id="f-${k}w" data-w="${k}" rows="2" maxlength="2000">${esc(v.w)}</textarea></label></fieldset>`};
+function form(){const w=draft.kind=='voir',o=autre(me),ed=!!draft.id&&!draft.from;
+ $('#dlg').innerHTML=`<h2>${w?'Mettre de côté':ed?'Modifier la séance':'On a vu…'}</h2><form id="fm">${fld('t','Titre du film','required maxlength="200" autocomplete="off"')}${w?'':`<div class="two d">${fld('date','Vu le','type="date" required')}<label>Où<select class="f" id="f-lieu" data-k="lieu">${LIEU.map(l=>`<option ${l==draft.lieu?'selected':''}>${l}</option>`).join('')}</select></label></div>${avis(me)}${draft.deux?avis(o):draft[o].n&&!draft.avant?`<p>${nom(o)} a déjà donné sa note. Tu la verras après avoir enregistré la tienne.</p>`:`<button type="button" data-a="deux">${draft[o].n?'Modifier':'Remplir'} aussi l'avis de ${nom(o)}</button>`}`}<div class="aff"><span id="aff">${art(draft)}</span><button type="button" data-a="motif">Changer l'affiche</button></div><div class="two">${fld('y','Année de sortie','inputmode="numeric" maxlength="4"')}${fld('min','Durée (minutes)','inputmode="numeric" maxlength="3"')}</div>${fld('d','Réalisation','maxlength="120"')}${w?`<div class="ch"><button type="button" data-v="vp" aria-pressed="${!!draft.vp}">${nom('p')} en a envie</button><button type="button" data-v="vm" aria-pressed="${!!draft.vm}">${nom('m')} en a envie</button></div>`:''}<p class="err" id="err" role="alert"></p><div class="row"><button class="go" id="ok">Enregistrer</button><button type="button" data-a="close">Fermer</button>${ed?'<button type="button" class="txt" data-a="revoir">Remettre dans « À voir »</button><button type="button" class="txt" data-a="del">Supprimer</button>':''}</div></form>`;if(!$('#dlg').open){$('#dlg').showModal();$('#dlg').scrollTop=0}}
+const vide=()=>({n:0,w:'',f:[]}),copie=x=>JSON.parse(JSON.stringify(x));
+const neuf=(kind,o={})=>({kind,t:'',y:'',d:'',min:'',date:today(),lieu:LIEU[0],p:vide(),m:vide(),vp:kind=='voir'&&me=='p',vm:kind=='voir'&&me=='m',a:MOTIFS[Math.floor(Math.random()*MOTIFS.length)],...o});
+const infos=({id,kind,t,y,d,min,date,lieu,a,vp,vm})=>({id,kind,t,y,d,min,date,lieu,a,vp,vm});
+const A={
+add(){draft=neuf('vus');form()},addw(){draft=neuf('voir');form()},qui(){choisir()},
+edit(id){const f=st.vus.find(f=>f.id==id);if(!f)return;draft={...copie(f),avant:f[me].n};form()},
+seen(id){const f=st.voir.find(f=>f.id==id);if(!f)return;draft={...copie(f),kind:'vus',date:today(),lieu:f.lieu||LIEU[0],from:1,avant:f[me].n};form()},
+deux(){draft.deux=1;form()},
+motif(){draft.a=MOTIFS[(MOTIFS.indexOf(draft.a)+1)%MOTIFS.length];$('#aff').innerHTML=art(draft)},
+close(){$('#dlg').close()},
+del(id){id=id||draft.id;tenter({t:'del',id},()=>{$('#dlg').close();parti=id;toast('Film retiré',true)})},
+revoir(){const film=infos(draft);film.kind='voir';tenter({t:'put',film},()=>{$('#dlg').close();st.tab='voir';draw();toast('Remis dans « À voir »')})},
+vp(id){vote(id,'p')},vm(id){vote(id,'m')},
+court(){st.court=!st.court;st.pick=null;draw()},
+draw(){let l=st.voir.filter(f=>!st.court||(f.min&&f.min<120));if(l.length>1)l=l.filter(f=>f.id!=st.pick);l=l.flatMap(f=>f.vp&&f.vm?[f,f]:[f]);st.pick=l.length?l[Math.floor(Math.random()*l.length)].id:null;draw()},
+undo(){$('#toast').hidden=true;tenter({t:'back',id:parti},()=>toast('Film remis'))}};
+const vote=(id,k)=>{const f=st.voir.find(f=>f.id==id);if(f)tenter({t:'vote',id,k,v:!f['v'+k]})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.me){me=d.me;ecrireLS('cine-moi'+SUF,me);$('#qui').close();draw()}
+ else if(d.tab){st.tab=d.tab;draw();$('main').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(d.feel){const f=draft[d.feel].f,i=f.indexOf(d.x);i<0?f.push(d.x):f.splice(i,1);b.setAttribute('aria-pressed',i<0)}
+ else if(d.v){draft[d.v]=!draft[d.v];b.setAttribute('aria-pressed',draft[d.v])}
+ else if(d.a&&names&&me)A[d.a](d.id)});
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(t.id=='q'){st.q=t.value;$('#list').innerHTML=listVus()}else if(t.id=='sort'){st.sort=t.value;$('#list').innerHTML=listVus()}
+ else if(d.k)draft[d.k]=t.value;else if(d.w)draft[d.w].w=t.value;
+ else if(d.n){draft[d.n].n=+t.value;$('#o-'+d.n).textContent=+t.value?nb(+t.value)+' / 10':'Pas encore de note'}});
+document.addEventListener('submit',async e=>{e.preventDefault();if(!draft.t.trim())return;const b=$('#ok');b.disabled=true;
+ // L'identifiant est gardé : un second essai après une coupure n'ajoute pas le film deux fois.
+ const film=infos(draft);film.id=draft.id||(draft.neuf??=Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+ const m={t:'put',film};if(film.kind=='vus'){m.avis={[me]:draft[me]};if(draft.deux)m.avis[autre(me)]=draft[autre(me)]}
+ try{await envoyer(m);st.pick=st.pick==film.id?null:st.pick;st.tab=film.kind;$('#dlg').close();draw();toast(film.kind=='vus'?'Séance enregistrée':'Film mis de côté')}
+ catch(x){$('#err').textContent='Pas enregistré : '+x.message+'. Réessaie dans un instant.';b.disabled=false}});
+$('#dlg').addEventListener('close',()=>draft=null);
+const c=lireLS('cine-copie'+SUF);if(c)recevoir(c);
+$('#off').hidden=false;relier();
+}
+</script></body></html>

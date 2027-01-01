@@ -1,0 +1,23 @@
+# Ciné à deux
+
+Carnet de films partagé entre deux téléphones : films vus (date, lieu, note
+et ressenti de chacun), liste « À voir », tirage au sort, goûts comparés.
+Pas de code d'accès (choix de Paul, 01/01/2027) : le lien suffit.
+
+- Page : `static/cine-a-deux/index.html` → https://wavents.fr/cine-a-deux/
+  (publiée par `pages.yml` à chaque push sur `main`).
+- Serveur : Worker Cloudflare `cine-a-deux`, Durable Object `Carnet`
+  (SQLite). Code : `worker.js`. Il n'accepte que les pages de wavents.fr.
+- Données (films, avis, prénoms) : dans le carnet côté Cloudflare, jamais
+  dans ce dépôt public. Un film supprimé est seulement masqué (`gone`), et
+  chaque ancienne version est gardée dans la table `histo`.
+- Carnet de test : `?carnet=essai`. Ne jamais tester sur le vrai carnet.
+
+Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :
+
+```sh
+cd outils/cine-a-deux && A=<id du compte> && \
+curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/cine-a-deux" \
+ -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"CARNET","class_name":"Carnet"}]};type=application/json' \
+ -F "worker.js=@worker.js;type=application/javascript+module"
+```

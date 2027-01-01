@@ -34,6 +34,10 @@ Jeu de Noël en famille (13/12/2026, page privée de Paul, noindex) :
 `jeu-de-noel/`, salle de jeu sur un Worker Cloudflare, voir
 `outils/jeu-de-noel/README.md`.
 
+Ciné à deux (01/01/2027, page privée de Paul, noindex) : `cine-a-deux/`,
+carnet de films partagé sur un Worker Cloudflare, voir
+`outils/cine-a-deux/README.md`.
+
 Kits de diffusion (20/11/2026, pages noindex, hors plan du site) :
 `affiche/` (affiche A4 « Que faire ce week-end autour de <commune> ? »
 pour les vitrines, une par commune de `AFFICHE_COMMUNES`), `sejour/` (les
