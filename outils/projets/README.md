@@ -13,6 +13,8 @@ comme Ciné à deux.
 - Données (projets, prénoms) : côté Cloudflare, jamais dans ce dépôt public.
   Une suppression masque seulement (`gone`), et chaque ancienne version est
   gardée dans la table `histo`.
+- Icône : post-it punaisé (choix de Paul et Margaux), dessin dans `icone.svg`.
+  À chaque changement, augmenter `?v=` dans la page et le manifeste.
 - Liste de test : `?liste=essai`. Ne jamais tester sur la vraie liste.
 
 Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :
