@@ -50,14 +50,20 @@ form.g{display:grid;gap:14px;outline:0}label{display:grid;gap:4px;font-weight:70
 .petit{font-size:14px;color:#555070}.err{color:#a81f35;font-weight:700}.err:empty{display:none}
 #qui{text-align:center}#qui .row{justify-content:center;margin-top:18px}#qui .row button{flex:1;min-height:96px;border-radius:20px;font-size:21px}#qui .p{background:var(--p)}#qui .m{background:var(--m);color:var(--ink)}
 #toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:22px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 20px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94%}
+.conf{position:fixed;z-index:7;width:11px;height:11px;border-radius:3px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.b1{animation:flotte 7s ease-in-out infinite alternate}.b2{animation:flotte 5.5s -2s ease-in-out infinite alternate-reverse}
+dialog[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:voile .3s}#toast{animation:monte .25s cubic-bezier(.2,.8,.2,1)}
+.add button{transition:transform .15s}.add button:active{transform:scale(.88)}.ck:active i{transform:scale(.85)}.ck i{transition:transform .15s,background .15s}}
+@keyframes flotte{from{transform:translate(-5px,7px)}to{transform:translate(6px,-7px)}}@keyframes monte{from{transform:translateY(40px);opacity:0}}@keyframes voile{from{opacity:0}}
 </style></head><body>
 <header><svg viewBox="0 0 800 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
 <defs><linearGradient id="ciel" x2="0" y2="1"><stop stop-color="#8fd3ff"/><stop offset="1" stop-color="#ffe3c4"/></linearGradient><clipPath id="b"><path id="bp" d="M0-52c32 0 50 22 50 47 0 27-27 42-37 59h-26c-10-17-37-32-37-59 0-25 18-47 50-47z"/></clipPath></defs>
 <path fill="url(#ciel)" d="M0 0h800v300H0z"/><circle cx="470" cy="196" r="46" fill="#ffd23f"/>
 <path d="M280 262q90-86 168-40 70-88 168-30 84-60 184 0v108H280z" fill="#a9b9f2"/><path d="M0 262q120-60 250-22 130-46 262 0 130-44 288-12v72H0z" fill="#6f86de"/>
 <path d="M0 282q180-44 400-12 210-34 400 0v30H0z" fill="#1b1440"/>
-<g id="ba" transform="translate(708 92) scale(1.05)"><use href="#bp" fill="#2450d6"/><g clip-path="url(#b)"><path d="M-14-60h28q12 60-2 120h-24q-14-60-2-120z" fill="#fff"/><path d="M22-60h40V60H8q34-50 14-120z" fill="#1b144030"/></g><path d="M-11 54l3 18M11 54l-3 18" stroke="#1b1440" stroke-width="2"/><path d="M-11 72h22l-3 17H-8z" fill="#8a4b2a"/></g>
-<g transform="translate(588 142) scale(.78)"><use href="#bp" fill="#ff9cc0"/><g clip-path="url(#b)"><path d="M-14-60h28q12 60-2 120h-24q-14-60-2-120z" fill="#fff"/><path d="M22-60h40V60H8q34-50 14-120z" fill="#1b144030"/></g><path d="M-11 54l3 18M11 54l-3 18" stroke="#1b1440" stroke-width="2"/><path d="M-11 72h22l-3 17H-8z" fill="#8a4b2a"/></g>
+<g class="b1"><g transform="translate(708 92) scale(1.05)"><use href="#bp" fill="#2450d6"/><g clip-path="url(#b)"><path d="M-14-60h28q12 60-2 120h-24q-14-60-2-120z" fill="#fff"/><path d="M22-60h40V60H8q34-50 14-120z" fill="#1b144030"/></g><path d="M-11 54l3 18M11 54l-3 18" stroke="#1b1440" stroke-width="2"/><path d="M-11 72h22l-3 17H-8z" fill="#8a4b2a"/></g></g>
+<g class="b2"><g transform="translate(588 142) scale(.78)"><use href="#bp" fill="#ff9cc0"/><g clip-path="url(#b)"><path d="M-14-60h28q12 60-2 120h-24q-14-60-2-120z" fill="#fff"/><path d="M22-60h40V60H8q34-50 14-120z" fill="#1b144030"/></g><path d="M-11 54l3 18M11 54l-3 18" stroke="#1b1440" stroke-width="2"/><path d="M-11 72h22l-3 17H-8z" fill="#8a4b2a"/></g></g>
 </svg><div><h1>Projets</h1><p id="bilan"></p></div></header>
 <div id="off" role="status" hidden>Connexion en cours…</div>
 <main id="main"><section class="plus" id="plus"><div class="hd"><h2>Nouveau thème</h2></div><form class="add" data-k="theme"><input id="nt" maxlength="40" placeholder="Restos, maison, week-ends…" aria-label="Nom du nouveau thème" autocomplete="off" enterkeyhint="done"><button aria-label="Créer le thème">+</button></form><p class="moi" id="moi"></p></section></main>
@@ -78,10 +84,21 @@ const IMG=[['australie','🦘'],['disney','🏰'],['puy du fou','⚔️'],['croi
 const lettres=t=>Intl.Segmenter?[...new Intl.Segmenter('fr',{granularity:'grapheme'}).segment(t)].map(x=>x.segment):[...t];
 const emos=t=>lettres(t).filter(x=>EMO.test(x));
 const devine=t=>{const s=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'");return IMG.find(([r])=>r.test(s))?.[1]||emos(t)[0]||'📌'};
-const ligne=p=>`<li class="${p.fait?'fait':''}"><span class="im" aria-hidden="true">${esc(p.img||devine(p.titre))}</span><div class="it"><button class="ti" data-a="projet" data-id="${esc(p.id)}">${esc(p.titre.replace(p.img||devine(p.titre),'').trim()||p.titre)}</button>${p.note?`<p>${note(p.note)}</p>`:''}</div><button class="ck ${p.par=='m'?'m':'p'}" data-a="cocher" data-id="${esc(p.id)}" role="checkbox" aria-checked="${!!p.fait}" aria-label="${esc(p.titre)}, fait"><i><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></li>`;
+const ligne=p=>`<li class="${p.fait?'fait':''}" data-li="${esc(p.id)}"><span class="im" aria-hidden="true">${esc(p.img||devine(p.titre))}</span><div class="it"><button class="ti" data-a="projet" data-id="${esc(p.id)}">${esc(p.titre.replace(p.img||devine(p.titre),'').trim()||p.titre)}</button>${p.note?`<p>${note(p.note)}</p>`:''}</div><button class="ck ${p.par=='m'?'m':'p'}" data-a="cocher" data-id="${esc(p.id)}" role="checkbox" aria-checked="${!!p.fait}" aria-label="${esc(p.titre)}, fait"><i><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button></li>`;
 // Chaque thème garde son bloc : un ajout venu de l'autre téléphone n'efface pas ce qu'on est en train de taper.
 const blocs=new Map,montres=new Set;
 function bloc(t){const e=document.createElement('section');e.innerHTML=`<div class="hd"><h2></h2><button class="ic" data-a="theme" data-id="${esc(t.id)}"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19l1-5L15 3l4 4L8 18z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button></div><form class="add" data-k="projet" data-theme="${esc(t.id)}"><input id="a-${esc(t.id)}" maxlength="200" placeholder="Ajouter un projet" autocomplete="off" enterkeyhint="done"><button aria-label="Ajouter">+</button></form><div class="l"></div>`;$('#plus').before(e);blocs.set(t.id,e);return e}
+// Petits mouvements, coupés si le téléphone demande moins d'animations.
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches,R=Math.random,anime=(e,k,d,o={})=>calme||!e?null:e.animate(k,{duration:d,easing:'cubic-bezier(.3,1.5,.5,1)',...o});
+const saut=e=>anime(e,[{transform:'none'},{transform:'translateY(-11px) rotate(-12deg)',offset:.3},{transform:'translateY(0) rotate(9deg)',offset:.6},{transform:'none'}],650,{easing:'ease-in-out'});
+function gerbe(x,y){if(calme)return;for(let i=0;i<14;i++){const e=document.createElement('i'),a=-Math.PI*(.1+.8*R()),v=50+70*R();e.className='conf';e.style.cssText=`left:${x-5}px;top:${y-5}px;background:${['#2450d6','#ff9cc0','#fff','#ffd23f','#1b1440'][i%5]}`;document.body.append(e);
+ e.animate([{transform:'scale(.3)'},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v}px) rotate(${R()*300}deg)`,offset:.45,easing:'ease-in'},{transform:`translate(${Math.cos(a)*v*1.3}px,${Math.sin(a)*v+110}px) rotate(${R()*600}deg)`,opacity:0}],{duration:800+300*R(),easing:'cubic-bezier(.1,.8,.4,1)'}).onfinish=()=>e.remove()}}
+// De temps en temps, une image de la liste fait un petit saut.
+setInterval(()=>{if(calme||document.hidden||document.querySelector('dialog[open]'))return;const l=[...document.querySelectorAll('li:not(.fait) .im')].filter(e=>{const b=e.getBoundingClientRect();return b.top>0&&b.bottom<innerHeight});saut(l[Math.floor(R()*l.length)])},6000);
+let connus=null;
+// Un projet ou un thème qui arrive, même de l'autre téléphone, entre en douceur.
+function entrees(){const ids=new Set([...st.projets,...st.themes].map(x=>x.id));if(connus){for(const li of document.querySelectorAll('li[data-li]'))if(!connus.has(li.dataset.li)){anime(li,[{transform:'translateY(-18px) scale(.94)',opacity:0},{transform:'none',opacity:1}],420);setTimeout(saut,350,li.querySelector('.im'))}
+  for(const[id,e]of blocs)if(!connus.has(id))anime(e.querySelector('h2'),[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],450)}connus=ids}
 function draw(){
  const ids=new Set(st.themes.map(t=>t.id));for(const[id,e]of blocs)if(!ids.has(id)){e.remove();blocs.delete(id)}
  for(const t of st.themes){const e=blocs.get(t.id)||bloc(t),l=st.projets.filter(p=>p.theme==t.id),a=l.filter(p=>!p.fait).sort((x,y)=>y.le.localeCompare(x.le)),f=l.filter(p=>p.fait).sort((x,y)=>y.fait.localeCompare(x.fait)),v=montres.has(t.id);
@@ -89,7 +106,7 @@ function draw(){
   e.querySelector('.l').innerHTML=(a.length?`<ul>${a.map(ligne).join('')}</ul>`:f.length?'':'<p class="vide">Rien ici pour le moment.</p>')+(f.length?`<button class="txt" data-a="faits" data-id="${esc(t.id)}" aria-expanded="${v}">${v?'Masquer':'Voir'} ${f.length>1?`les ${f.length} projets faits`:'le projet fait'}</button>${v?`<ul>${f.map(ligne).join('')}</ul>`:''}`:'')}
  const vis=st.projets.filter(p=>ids.has(p.theme)),n=vis.filter(p=>!p.fait).length,f=vis.length-n;
  $('#bilan').textContent=n||f?`${n} à faire${f?`, ${f} fait${s(f)}`:''}`:'';
- $('#moi').innerHTML=me&&names?`Sur ce téléphone, tu es ${nom(me)}. <button class="txt" data-a="qui">Changer</button>`:''}
+ $('#moi').innerHTML=me&&names?`Sur ce téléphone, tu es ${nom(me)}. <button class="txt" data-a="qui">Changer</button>`:'';entrees()}
 function toast(t,undo){annuler=undo||null;$('#toast').innerHTML=`<span>${esc(t)}</span>${undo?'<button class="txt" data-a="annuler">Annuler</button>':''}`;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#toast').hidden=true,6000)}
 // Liaison avec le serveur, reprise toute seule quand le téléphone se réveille.
 let ws,pret=false,num=0,essais=0,vu=0,rl;const attente=new Map;
@@ -111,12 +128,14 @@ const fiche=(h,k,id)=>{ouvert={k,id};$('#dlg').innerHTML=`<form class="g" data-k
 const A={
 qui:choisir,fermer(){$('#dlg').close()},annuler(){const f=annuler;$('#toast').hidden=true;f?.()},
 faits(id){montres.has(id)?montres.delete(id):montres.add(id);draw()},
-cocher(id){const p=st.projets.find(p=>p.id==id),f=!p.fait;tenter({t:'put',k:'projet',id,fait:f},()=>f&&toast('C\'est fait !',()=>tenter({t:'put',k:'projet',id,fait:false})))},
+async cocher(id,b){const p=st.projets.find(p=>p.id==id),f=!p.fait,li=b.closest('li');if(li.dataset.va)return;li.dataset.va=1;
+ if(f&&pret){li.classList.add('fait');b.setAttribute('aria-checked',true);anime(b.firstChild,[{transform:'scale(.6)'},{transform:'scale(1.3)',offset:.5},{transform:'none'}],400);saut(li.querySelector('.im'));const q=b.getBoundingClientRect();gerbe(q.left+q.width/2,q.top+q.height/2);if(!calme)await new Promise(r=>setTimeout(r,600))}
+ try{await envoyer({t:'put',k:'projet',id,fait:f});if(f)toast('C\'est fait !',()=>tenter({t:'put',k:'projet',id,fait:false}))}catch(e){draw();toast('Pas enregistré : '+e.message+'.')}},
 projet(id){const p=st.projets.find(p=>p.id==id);fiche(`<label>Projet<textarea class="f" id="f-t" rows="2" maxlength="200" required>${esc(p.titre)}</textarea></label><div class="g2"><label for="f-i">Image</label><div class="im2"><input class="f" id="f-i" value="${esc(p.img||devine(p.titre))}" autocomplete="off"><span class="petit">Touche la case et choisis un emoji sur ton clavier. Vide : l'appli en choisit un.</span></div></div><label>Note ou lien<textarea class="f" id="f-n" rows="3" maxlength="2000">${esc(p.note)}</textarea></label><label>Thème<select class="f" id="f-th">${st.themes.map(t=>`<option value="${esc(t.id)}" ${t.id==p.theme?'selected':''}>${esc(t.nom)}</option>`).join('')}</select></label><p class="petit">Ajouté par ${nom(p.par)} le ${jour(p.le)}${p.fait?`, fait le ${jour(p.fait)}`:''}</p>`,'projet',id)},
 theme(id){const t=st.themes.find(t=>t.id==id),n=st.projets.filter(p=>p.theme==id).length;fiche(`<label>Nom du thème<input class="f" id="f-nom" maxlength="40" required value="${esc(t.nom)}" autocomplete="off"></label>${n?`<p class="petit">Supprimer ce thème retire aussi ${n>1?`ses ${n} projets`:'son projet'}.</p>`:''}`,'theme',id)},
 suppr(){const o=ouvert;envoyer({t:'del',...o}).then(()=>{$('#dlg').close();toast(o.k=='theme'?'Thème supprimé':'Projet supprimé',()=>tenter({t:'back',...o}))},e=>$('#err').textContent='Pas supprimé : '+e.message+'.')}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.me){me=d.me;ecrireLS('projets-moi'+SUF,me);$('#qui').close();draw()}else if(d.a)A[d.a](d.id)});
+ if(d.me){me=d.me;ecrireLS('projets-moi'+SUF,me);$('#qui').close();draw()}else if(d.a)A[d.a](d.id,b)});
 // Dans la case « Image », le dernier emoji tapé remplace le précédent.
 document.addEventListener('input',e=>{if(e.target.id=='f-i'&&!e.isComposing){const l=emos(e.target.value);e.target.value=l.pop()||''}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.k,b=f.querySelector('button');if(b.disabled)return;
