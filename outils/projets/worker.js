@@ -34,6 +34,15 @@ export async function vapid(endpoint, jwk) {
 // Seuls les vrais services de notification des navigateurs sont appelés.
 const SERVICES = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 
+// Période d'un projet : { a, b } (mois « 2027-02 »), { an } (« cette année-là ou après »), { d1, d2 } (dates précises) ou rien.
+const MOIS = /^20\d\d-(0[1-9]|1[0-2])$/, DATE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+export function periode(q) {
+  if (!q) return null;
+  if (DATE.test(q.d1)) return { d1: q.d1, d2: DATE.test(q.d2) && q.d2 > q.d1 ? q.d2 : "" };
+  if (Number.isInteger(q.an) && q.an > 2000 && q.an < 2100) return { an: q.an };
+  if (MOIS.test(q.a) && MOIS.test(q.b) && q.a <= q.b) return { a: q.a, b: q.b };
+  throw Error("période refusée");
+}
 const txt = (v, n) => String(v ?? "").trim().slice(0, n);
 
 export class Listes extends DurableObject {
@@ -99,6 +108,10 @@ export class Listes extends DurableObject {
       if ("img" in m) n.img = txt(m.img, 24);
       if ("theme" in m) n.theme = txt(m.theme, 60);
       if ("non" in m) n.non = m.non ? new Date().toISOString() : ""; // abandonné
+      if ("go" in m) n.go = m.go ? new Date().toISOString() : ""; // lancé (« On le fait ! »)
+      if ("q" in m) n.q = periode(m.q);
+      if ("du" in m) n.du = ["j", "w", "s", "g"].includes(m.du) ? m.du : "";
+      if ("dc" in m) n.dc = Math.max(-104, Math.min(104, Math.trunc(Number(m.dc)) || 0)); // rappel décalé, en semaines
       if ("fait" in m) n.fait = m.fait ? new Date().toISOString() : "";
       if (!n.titre) throw Error("titre manquant");
       if (!this.lire("theme", n.theme)) throw Error("thème inconnu");
@@ -107,6 +120,22 @@ export class Listes extends DurableObject {
       return;
     }
     if (!old) throw Error("élément inconnu");
+    // « À prévoir » et « Nos mots » : une ligne à la fois, pour que deux téléphones ne s'écrasent pas.
+    if ((m.t === "pr" || m.t === "mo") && k === "projet") {
+      const pr = m.t === "pr", l = [...(old[m.t] || [])], i = txt(m.i, 60), n = l.findIndex((x) => x.i === i);
+      if (!i) throw Error("élément inconnu");
+      if (m.del) { if (n < 0) return; l.splice(n, 1); }
+      else {
+        if (n < 0 && l.length >= (pr ? 60 : 200)) throw Error("liste pleine");
+        const o = n < 0 ? (pr ? { i, t: "", q: "", ok: "" } : { i, t: "", par: m.par === "m" ? "m" : "p", le: new Date().toISOString() }) : { ...l[n] };
+        if ("t2" in m) o.t = txt(m.t2, pr ? 120 : 1000);
+        if (pr && "q" in m) o.q = ["p", "m", "2"].includes(m.q) ? m.q : "";
+        if (pr && "ok" in m) o.ok = m.ok ? new Date().toISOString() : "";
+        if (!o.t) throw Error("texte manquant");
+        if (n < 0) l.push(o); else l[n] = o;
+      }
+      return this.ecrire(k, { ...old, [m.t]: l }, old);
+    }
     if (m.t === "del" || m.t === "back") this.sql.exec("UPDATE objets SET gone = ? WHERE id = ?", m.t === "del" ? 1 : 0, id);
     else throw Error("demande inconnue");
   }

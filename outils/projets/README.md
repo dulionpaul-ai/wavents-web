@@ -2,8 +2,8 @@
 
 Listes de projets partagées entre deux téléphones, rangées par thème :
 ajout rapide, case à cocher, note ou lien facultatif. Volontairement simple
-(Paul, 01/01/2027) : pas de tirage au sort, d'étapes, de sous-listes, de
-compte à rebours ni d'idée surprise. Pas de code d'accès : le lien suffit,
+(Paul, 01/01/2027) : pas de tirage au sort ni d'idée surprise, et ajouter une
+idée reste un simple titre. Pas de code d'accès : le lien suffit,
 comme Ciné à deux.
 
 - Page : `static/projets/index.html` → https://wavents.fr/projets/
@@ -20,6 +20,16 @@ comme Ciné à deux.
 - Ajout : un seul bouton en bas (choix de Paul, 02/01/2027), jamais un par
   thème ; la fiche propose le dernier thème utilisé et permet d'en créer un.
 - Thème : toucher son nom pour le renommer ou le supprimer (pas de crayon).
+- Projets lancés (choix de Paul, 02/01/2027) : toucher une idée ouvre sa page ;
+  « On le fait ! » remplit `go` et la fait monter dans « C'est lancé ».
+  `q` : période (`a`/`b` mois, `an`, ou `d1`/`d2` dates), `du` : durée
+  (`j` journée, `w` week-end, `s` semaine, `g` plus long), `dc` : rappel décalé
+  en semaines. `pr` : « À prévoir » (`q` : `p`, `m`, `2` les deux, vide personne) ;
+  `mo` : « Nos mots ». Ces deux listes changent ligne par ligne (`t:"pr"`, `t:"mo"`).
+- « À gérer maintenant », sous l'accueil : un seul projet à la fois, quand on
+  arrive à moins de 2 semaines du moment conseillé (départ moins l'avance de
+  `DUREE`). « Plus tard » le cache une semaine, sur ce téléphone seulement.
+  Ce rappel est seulement dans l'appli, pas en notification.
 - Dates posées par le serveur, jamais saisies : création `le`, fait `fait`,
   abandon `non`. Un retour en arrière vide la date ; l'ancienne reste dans `histo`.
 - Notifications (Web Push) : l'autre est prévenu d'un ajout, seulement d'un
@@ -31,8 +41,8 @@ comme Ciné à deux.
 - Abandon : la croix d'un projet remplit `non` ; il sort des chiffres, reste
   consultable sous le thème et peut être repris.
 - Fiches : fermeture par une croix translucide en haut à gauche (choix de Paul).
-- Accueil : photo, mot du jour et nombre de projets à faire et faits ; en
-  défilant, il se réduit en bandeau qui garde les deux chiffres (`--k`, 0 à 1).
+- Accueil : photo, mot du jour et nombre d'idées, de projets lancés et faits ; en
+  défilant, il se réduit en bandeau qui garde les trois chiffres (`--k`, 0 à 1).
 - Ouverture « La rencontre » (personnages à tête de photo, emojis en secours) :
   à chaque lancement, un toucher la passe ; sautée après une mise à jour
   automatique. `?ouverture` dans l'adresse la force.
