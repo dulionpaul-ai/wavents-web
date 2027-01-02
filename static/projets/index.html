@@ -33,7 +33,8 @@ section{padding:26px max(20px,2.4vw) 30px;background:var(--c)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}h2{font-size:32px}
 .it .petit{font-size:14px;color:inherit}.nt{background:none;color:inherit;padding:0;border-radius:4px;text-align:left;font-weight:400;line-height:1.05;overflow-wrap:anywhere}
 /* Un seul bouton d'ajout, toujours sous le pouce. */
-#plusun{position:fixed;z-index:5;left:50%;translate:-50%;bottom:max(18px,env(safe-area-inset-bottom));min-height:60px;padding:8px 28px 8px 22px;border:3px solid #fff;font-size:20px;display:flex;align-items:center;gap:10px}#plusun span{font:400 34px/1 "Lilita One",system-ui,sans-serif}
+#plusun{position:fixed;z-index:5;left:50%;translate:-50%;bottom:max(20px,env(safe-area-inset-bottom));min-height:64px;padding:6px 26px 6px 8px;border:4px solid #fff;border-radius:24px;background:#ff7fb0;color:var(--ink);font:400 25px/1 "Lilita One",system-ui,sans-serif;display:flex;align-items:center;gap:12px;white-space:nowrap;rotate:-2deg;box-shadow:0 6px 0 var(--ink)}
+#plusun span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fff;font:28px/1 system-ui,sans-serif}
 .choix{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.choix legend{font-weight:700;margin-bottom:6px;padding:0}
 .choix label{position:relative;display:block}.choix input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.choix span{display:block;padding:9px 16px;border-radius:99px;background:var(--c,#eceaf4);border:3px solid transparent;overflow-wrap:anywhere}
 .choix input:checked+span{border-color:var(--ink)}.choix input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
@@ -51,20 +52,20 @@ li:last-child{border:0}
 .ck.p{--w:var(--p)}.ck.m{--w:#e0467f}
 .g2{display:grid;gap:4px}#f-i{font-size:26px;width:84px;text-align:center}.im2{display:flex;gap:12px;align-items:center}.im2 .petit{font-weight:400}
 .vide{padding:16px 2px 0}
-.plus{background:var(--ink);color:#fff;padding-bottom:104px}.plus :focus-visible{outline-color:#ffd23f}.plus .moi{font-size:15px}
+.plus{background:var(--ink);color:#fff;padding-bottom:112px}.plus :focus-visible{outline-color:#ffd23f}.plus .moi{font-size:15px}
 dialog{border:0;border-radius:24px;background:#fff;color:var(--ink);width:min(520px,calc(100% - 24px));max-height:90dvh;padding:22px;overflow:auto}dialog::backdrop{background:#1b1440b8}
 form.g{display:grid;gap:14px;outline:0}label{display:grid;gap:4px;font-weight:700}
 .f{width:100%;min-height:48px;border:2px solid #8a84a8;border-radius:12px;padding:10px 12px;background:#fff;font-weight:400}
 .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.row .d{margin-left:auto;color:#a81f35}
 .petit{font-size:14px;color:#555070}.err{color:#a81f35;font-weight:700}.err:empty{display:none}
 #qui{text-align:center}#qui .row{justify-content:center;margin-top:18px}#qui .row button{flex:1;min-height:96px;border-radius:20px;font-size:21px}#qui .p{background:var(--p)}#qui .m{background:var(--m);color:var(--ink)}
-#toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:92px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 20px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94%}
+#toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:104px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 20px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94%}
 .conf{position:fixed;z-index:7;width:11px;height:11px;border-radius:3px;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
 #plage{animation:flotte 24s ease-in-out infinite alternate}
 dialog[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:voile .3s}#toast{animation:monte .25s cubic-bezier(.2,.8,.2,1)}
-#plusun{transition:transform .15s}#plusun:active{transform:scale(.92)}.ck:active i{transform:scale(.85)}.ck i{transition:transform .15s,background .15s}}
-@keyframes flotte{from{transform:scale(1.01)}to{transform:scale(1.09) translate(-1.5%,1%)}}@keyframes monte{from{transform:translateY(40px);opacity:0}}@keyframes voile{from{opacity:0}}
+#plusun{transition:transform .12s,box-shadow .12s;animation:danse 6s ease-in-out infinite}#plusun:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}.ck:active i{transform:scale(.85)}.ck i{transition:transform .15s,background .15s}}
+@keyframes danse{0%,84%,100%{rotate:-2deg}87%{rotate:3deg}90%{rotate:-5deg}93%{rotate:3deg}96%{rotate:-3deg}}@keyframes flotte{from{transform:scale(1.01)}to{transform:scale(1.09) translate(-1.5%,1%)}}@keyframes monte{from{transform:translateY(40px);opacity:0}}@keyframes voile{from{opacity:0}}
 #ouv{display:none;position:fixed;inset:0;z-index:20;background:#7cc6fe;overflow:hidden}.ouv #ouv{display:block}.ouv body{overflow:hidden}
 #sc{position:absolute;inset:0;margin:auto;width:min(100%,56dvh);container-type:size}#sc>*{position:absolute}
 .pe{left:0;top:0;width:36cqw;aspect-ratio:150/267}.pe img{position:absolute;inset:0;width:100%;height:100%;opacity:0}.e{left:0;top:0;line-height:1;white-space:nowrap}.pl2,.tt{font-family:"Lilita One",system-ui,sans-serif}.tt{left:12cqw;top:57cqh;font-size:11cqw;line-height:1}
@@ -77,7 +78,7 @@ try{const q=location.search,maj=sessionStorage.getItem('projets-sans');sessionSt
 <header><div id="haut"><img src="plage.jpg" alt="" id="plage"><div id="titre"><h1>Projets</h1><p id="mot"></p></div><div id="cles" hidden><div><b id="n-a"></b>à faire</div><div><b id="n-f"></b><span id="t-f"></span></div></div></div></header>
 <div id="off" role="status" hidden>Connexion en cours…</div>
 <main id="main"><section class="plus" id="plus"><p class="moi" id="moi"></p></section></main>
-<button id="plusun" data-a="ajouter"><span aria-hidden="true">+</span>Ajouter</button>
+<button id="plusun" data-a="ajouter" aria-label="Ajouter un projet"><span aria-hidden="true"><i style="font-style:normal">💡</i></span>Une idée ?</button>
 <dialog id="aj" aria-label="Ajouter un projet"><form class="g" data-k="ajout"><label>Nouveau projet<input class="f" id="a-t" maxlength="200" placeholder="Week-end au ski, resto…" autocomplete="off" enterkeyhint="done" autofocus></label><fieldset class="choix" id="a-th"></fieldset><label id="a-nl" hidden>Nom du thème<input class="f" id="a-n" maxlength="40" placeholder="Restos, maison, week-ends…" autocomplete="off" enterkeyhint="done"></label><p class="err" id="a-err" role="alert"></p><div class="row"><button>Ajouter</button><button type="button" class="txt" data-a="fermeraj">Fermer</button></div></form></dialog>
 <dialog id="dlg"></dialog><dialog id="qui"></dialog><div id="toast" role="status" hidden></div>
 <script>
@@ -171,7 +172,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(!th&&!n)return $('#a-n').focus();if(th&&!t)return $('#a-t').focus();b.disabled=true;$('#a-err').textContent='';
  try{if(!th){th=neuf();await envoyer({t:'put',k:'theme',id:th,nom:n});$('#a-n').value='';if(t){const r=f.querySelector('.choix input[value=""]');r.parentNode.insertAdjacentHTML('beforebegin',`<label><input type="radio" name="th" value="${th}" checked><span>${esc(n)}</span></label>`);$('#a-nl').hidden=true}}
   ecrireLS('projets-theme'+SUF,th);let id;if(t){id=neuf();await envoyer({t:'put',k:'projet',id,titre:t,theme:th,par:me});$('#a-t').value=''}
-  $('#aj').close();(id?document.querySelector(`li[data-li="${id}"]`):blocs.get(th))?.scrollIntoView({block:'center',behavior:calme?'auto':'smooth'})}
+  $('#aj').close();const q=$('#plusun').getBoundingClientRect();gerbe(q.left+q.width/2,q.top);(id?document.querySelector(`li[data-li="${id}"]`):blocs.get(th))?.scrollIntoView({block:'center',behavior:calme?'auto':'smooth'})}
  catch(x){$('#a-err').textContent='Pas enregistré : '+x.message+'.'}b.disabled=false});
 const c=lireLS('projets-copie'+SUF);if(c)recevoir(c);
 $('#off').hidden=false;relier();
@@ -210,6 +211,8 @@ async function ouverture(){const H=document.documentElement,o=$('#ouv'),c=$('#sc
   pop(q,50,y,d+900,240);part(q,50,y,d+1230);go(e,[{transform:P(50,y,'scale(.2)'),opacity:0},{transform:P(50,y),opacity:1,offset:.4},{transform:P(50,y,'scale(1.3) rotate(25deg)'),opacity:0}],420,{delay:d+1360});
   go(r,[{transform:P(50,y,'scale(0)')},{transform:P(50,y)}],220,{delay:d+1380,easing:B});go(r,[{transform:P(50,y),opacity:1},{transform:P(50,y-2),opacity:1,offset:.25,easing:'ease-in'},{transform:P(20.5,yl,'scale(.35)'),opacity:1}],330,{delay:d+1620,fill:F});go(r,[{opacity:1},{opacity:0}],40,{delay:d+1940,fill:F})});
  const sort=(d,t)=>{const a=go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.1)'}],t,{delay:d,fill:F,easing:'ease-in'});a.onfinish=fini};sort(FIN,380);o.onclick=()=>{o.onclick=null;sort(0,180)}}
+// Le bouton d'ajout change d'image toutes les deux secondes.
+if(!calme){const im=$('#plusun i'),l=['💡','🌴','🎿','🎶','🍕','⛵','💃','🏕️','✈️'];let n=0;setInterval(()=>{if(document.hidden)return;im.textContent=l[++n%l.length];anime(im,[{transform:'translateY(16px) scale(.3) rotate(-40deg)',opacity:0},{transform:'none',opacity:1}],380)},2000)}
 const haut=()=>{const e=$('header'),b=80;document.body.style.setProperty('--k',Math.min(1,Math.max(0,scrollY/(e.offsetHeight-b))).toFixed(4))};
 addEventListener('scroll',haut,{passive:true});addEventListener('resize',haut);haut();
 ouverture();majour();document.addEventListener('visibilitychange',majour);setInterval(majour,1800000);
