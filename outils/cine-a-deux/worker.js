@@ -78,14 +78,22 @@ export class Carnet extends DurableObject {
     return statut;
   }
   async noter(...x) { await this.ctx.storage.put("envois", [...((await this.ctx.storage.get("envois")) || []), [new Date().toISOString(), ...x]].slice(-20)); }
+  // Google répond parfois 404 ou 410 à une adresse toute neuve : on réessaie avant de la croire périmée.
+  async insister(abo, message) {
+    for (const s of [0, 2, 4]) {
+      if (s) await new Promise((ok) => setTimeout(ok, s * 1000));
+      this.dernier = await this.pousser(abo, message);
+      if (this.dernier !== 404 && this.dernier !== 410) return true;
+    }
+    return false;
+  }
   async poster(abo, message) {
     try {
       const r = await fetch(abo.e, {
         method: "POST", body: await chiffrer(JSON.stringify(message), abo.p, abo.a),
         headers: { authorization: await signer(abo.e, await this.cles()), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "172800", urgency: "high" },
       });
-      if (r.status === 404 || r.status === 410) await this.oublier(abo.e);
-      else if (!r.ok) console.log("notification refusée", r.status, (await r.text()).slice(0, 200));
+      if (!r.ok) console.log("notification refusée", r.status, (await r.text()).slice(0, 200));
       return r.status;
     } catch (e) { console.log("notification", e.message); return 0; }
   }
@@ -94,7 +102,12 @@ export class Carnet extends DurableObject {
   async prevenir(qui, f) {
     const n = await this.ctx.storage.get("names"), l = (await this.ctx.storage.get("abos")) || [];
     const message = { titre: `${n?.[qui] || "Ciné à deux"} a ajouté un film à voir`, texte: f.t + (f.y ? ` (${f.y})` : ""), image: f.bd, tag: f.id };
-    await Promise.all(l.filter((a) => a.k !== qui).map((a) => this.pousser(a, message)));
+    await Promise.all(l.filter((a) => a.k !== qui).map(async (a) => {
+      // Une adresse périmée est retirée et retenue : à sa prochaine ouverture, le téléphone en crée une neuve.
+      if (await this.insister(a, message)) return;
+      await this.oublier(a.e);
+      await this.ctx.storage.put("morts", [...((await this.ctx.storage.get("morts")) || []), a.e].slice(-20));
+    }));
   }
   lire(id) {
     const r = this.sql.exec("SELECT j FROM films WHERE id = ?", id).toArray()[0];
@@ -118,11 +131,13 @@ export class Carnet extends DurableObject {
         await this.noter(a.k, h, "refusé");
         throw Error("abonnement refusé (" + h + ")");
       }
+      if (!m.essai && ((await this.ctx.storage.get("morts")) || []).includes(a.e)) throw Error("adresse périmée");
       await this.oublier(a.e);
       await this.ctx.storage.put("abos", [...(await this.ctx.storage.get("abos")), a].slice(-8));
       if (m.essai) {
-        const s = await this.pousser(a, { titre: "C'est activé", texte: "Une notification arrivera ici quand un film sera ajouté à votre liste.", tag: "essai" });
-        if (s < 200 || s > 299) throw Error("le service de notification a répondu " + s);
+        const vivant = await this.insister(a, { titre: "C'est activé", texte: "Une notification arrivera ici quand un film sera ajouté à votre liste.", tag: "essai" });
+        if (!vivant) { await this.oublier(a.e); throw Error("adresse périmée"); }
+        if (this.dernier < 200 || this.dernier > 299) throw Error("le service de notification a répondu " + this.dernier);
       }
       return true;
     }

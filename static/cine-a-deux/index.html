@@ -258,14 +258,18 @@ function relier(){clearTimeout(relier.t);const w=ws=new WebSocket('wss://'+SRV+'
   if(d.t=='state'){pret=true;essais=0;$('#off').hidden=true;ecrireLS('cine-copie'+SUF,d);recevoir(d)}
   else{const a=attente.get(d.r);attente.delete(d.r);a?.(d.t=='ok'?null:d.e||'refusé')}};
  w.onclose=()=>{if(w!=ws)return;pret=false;$('#off').hidden=false;attente.forEach(a=>a('connexion coupée'));attente.clear();relier.t=setTimeout(relier,Math.min(15000,1000*2**essais++))}}
-const envoyer=m=>new Promise((ok,ko)=>{if(!pret)return ko(Error('pas de connexion'));const r=++num,t=setTimeout(()=>fin('pas de réponse'),10000),fin=e=>{clearTimeout(t);attente.delete(r);e?ko(Error(e)):ok()};attente.set(r,fin);ws.send(JSON.stringify({...m,qui:me,r}))});
+const envoyer=m=>new Promise((ok,ko)=>{if(!pret)return ko(Error('pas de connexion'));const r=++num,t=setTimeout(()=>fin('pas de réponse'),m.essai?20000:10000),fin=e=>{clearTimeout(t);attente.delete(r);e?ko(Error(e)):ok()};attente.set(r,fin);ws.send(JSON.stringify({...m,qui:me,r}))});
 // Notifications : ce téléphone est prévenu quand l'autre ajoute un film à « À voir ».
 const notif={sub:null,cle:'',pret:false,ok:'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,tu:lireLS('cine-notif'+SUF)};
 const abonner=essai=>envoyer({t:'abo',k:me,sub:notif.sub.toJSON(),essai});
+// Nouvelle adresse. La pause compte : Chrome rend sinon celle qu'il est en train d'effacer.
+async function neuve(r){const a=await r.pushManager.getSubscription();if(a){await a.unsubscribe();await new Promise(ok=>setTimeout(ok,3000))}
+ const c=Uint8Array.from(atob(notif.cle.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0));return notif.sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:c})}
+const verifier=async r=>{try{await abonner(true)}catch(e){if(!/périmée/.test(e.message))throw e;await neuve(r);await abonner(true)}};
 async function suivreNotif(){if(!notif.ok||notif.pret||!me||!notif.cle)return;notif.pret=true;
- try{const r=await navigator.serviceWorker.register('sw.js');notif.sub=await r.pushManager.getSubscription();if(notif.sub)await abonner();notif.err=''}catch(e){notif.err=e.message}draw()}
+ try{const r=await navigator.serviceWorker.register('sw.js');notif.sub=await r.pushManager.getSubscription();if(notif.sub)await abonner().catch(async e=>{if(!/périmée/.test(e.message))throw e;await neuve(r);await abonner(true)});notif.err=''}catch(e){notif.err=e.message}draw()}
 if(notif.ok)navigator.serviceWorker.addEventListener('message',e=>{if(e.data=='voir'&&me){$('#dlg').close();st.tab='voir';draw();haut()}});
-const invite=()=>notif.ok&&notif.pret&&!notif.sub&&!notif.tu&&Notification.permission!='denied'?`<div class="inv"><p><b>Être prévenu quand ${nom(autre(me))} ajoute un film ?</b></p><div class="row"><button class="go" data-a="notifOui">Activer</button><button class="txt" data-a="notifNon">Non merci</button></div>${notif.err?`<p class="dim" style="margin:10px 0 0">Pas activé : ${esc(notif.err)}.</p>`:''}</div>`:'';
+const invite=()=>notif.ok&&notif.pret&&(!notif.sub||notif.err)&&!notif.tu&&Notification.permission!='denied'?`<div class="inv"><p><b>Être prévenu quand ${nom(autre(me))} ajoute un film ?</b></p><div class="row"><button class="go" data-a="notifOui">Activer</button><button class="txt" data-a="notifNon">Non merci</button></div>${notif.err?`<p class="dim" style="margin:10px 0 0">Pas activé : ${esc(notif.err)}.</p>`:''}</div>`:'';
 const reglage=()=>!notif.ok?(/iPhone|iPad/.test(navigator.userAgent)?'Pour les notifications, ouvre Ciné à deux depuis l\'icône de ton écran d\'accueil.<br>':''):`Notifications ${notif.sub&&!notif.err?'activées':'désactivées'}.${notif.err?' '+esc(notif.err)+'.':''} ${notif.sub?'<button class="txt" data-a="notifTest">Tester</button> ':''}<button class="txt" data-a="${notif.sub?'notifStop':'notifOui'}">${notif.sub?'Désactiver':'Activer'}</button><br>`;
 const tenter=(m,puis)=>envoyer(m).then(puis,e=>toast('Pas enregistré : '+e.message+'.'));
 setInterval(()=>{if(!pret)return;if(Date.now()-vu>50000)ws.close(),ws.onclose();else ws.send('ping')},20000);
@@ -302,12 +306,9 @@ async plusun(tid,b){b.disabled=true;const q=b.getBoundingClientRect();try{const{
 close(){$('#dlg').close()},
 async notifOui(_,b){if(b)b.disabled=true;try{
   const p=await Notification.requestPermission();if(p!='granted')throw Error(p=='denied'?'les notifications sont bloquées dans les réglages du téléphone':'autorisation non donnée');
-  const r=await navigator.serviceWorker.ready;await(await r.pushManager.getSubscription())?.unsubscribe();
-  const c=Uint8Array.from(atob(notif.cle.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0));
-  notif.sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:c});
-  try{await abonner(true)}catch(e){await notif.sub.unsubscribe();notif.sub=null;throw e}notif.err='';
+  if(b)b.textContent='Activation…';const r=await navigator.serviceWorker.ready;notif.sub=await r.pushManager.getSubscription()||await neuve(r);await verifier(r);notif.err='';
   toast('Notifications activées')}catch(e){notif.err=e.message;toast('Pas activé : '+e.message+'.')}draw()},
-async notifTest(_,b){b.disabled=true;try{await abonner(true);notif.err='';toast('Test envoyé : il arrive dans quelques secondes')}catch(e){notif.err=e.message;toast('Le test a échoué : '+e.message+'.')}draw()},
+async notifTest(_,b){b.disabled=true;try{b.textContent='Test en cours…';await verifier(await navigator.serviceWorker.ready);notif.err='';toast('Test envoyé : il arrive dans quelques secondes')}catch(e){notif.err=e.message;toast('Le test a échoué : '+e.message+'.')}draw()},
 notifNon(){ecrireLS('cine-notif'+SUF,notif.tu=1);draw();toast('Tu peux les activer dans « Nous »')},
 async notifStop(){const s=notif.sub;notif.sub=null;notif.tu=1;ecrireLS('cine-notif'+SUF,1);try{await envoyer({t:'desabo',e:s.endpoint})}catch{}try{await s.unsubscribe()}catch{}draw();toast('Notifications désactivées')},
 affiche(){$('#dlg').innerHTML=X+annees().map(a=>{const l=delan(a);return`<h2>${l.length} ${pl(l.length,'film','films')} en ${esc(a)}</h2><div class="affs mur">${l.map(f=>`<button data-a="fiche" data-id="${esc(f.id)}" aria-label="${esc(f.t)}">${art(f)}</button>`).join('')}</div>`}).join('');ouvrir()},
