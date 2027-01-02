@@ -22,6 +22,12 @@ comme Ciné à deux.
 - Thème : toucher son nom pour le renommer ou le supprimer (pas de crayon).
 - Dates posées par le serveur, jamais saisies : création `le`, fait `fait`,
   abandon `non`. Un retour en arrière vide la date ; l'ancienne reste dans `histo`.
+- Notifications (Web Push) : l'autre est prévenu d'un ajout, seulement d'un
+  ajout, 30 s après le dernier (idées regroupées). Texte seul, identique sur
+  Samsung et iPhone (choix de Paul). iPhone : uniquement dans l'appli installée
+  sur l'écran d'accueil. Téléphone : `static/projets/sw.js` ; envoi : `worker.js`.
+  Clé privée : secret `VAPID` du Worker (JWK), la publique est `CLE` dans la
+  page. Changer l'une oblige à changer l'autre et à réactiver sur chaque téléphone.
 - Abandon : la croix d'un projet remplit `non` ; il sort des chiffres, reste
   consultable sous le thème et peut être repris.
 - Fiches : fermeture par une croix translucide en haut à gauche (choix de Paul).
@@ -43,7 +49,7 @@ Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettr
 ```sh
 cd outils/projets && A=<id du compte> && \
 curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/projets" \
- -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"LISTES","class_name":"Listes"}]};type=application/json' \
+ -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"LISTES","class_name":"Listes"}],"keep_bindings":["secret_text"]};type=application/json' \
  -F "worker.js=@worker.js;type=application/javascript+module" \
  -F "personnages.txt=@personnages.txt;type=text/plain"
 ```

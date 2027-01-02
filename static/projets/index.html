@@ -28,6 +28,8 @@ h1{display:flex;align-items:center;gap:calc(14px - var(--k)*6px);height:calc(60p
 #cles{right:max(20px,4vw);bottom:calc(20px - var(--k)*10px);width:calc(min(100% - 40px,460px) - var(--k)*(min(100% - 40px,460px) - var(--cw,176px)));height:calc(92px - var(--k)*32px);display:grid;grid-template-columns:1fr 1fr;gap:calc(12px - var(--k)*4px);color:var(--ink)}
 #cles div{display:grid;align-content:center;justify-items:center;border-radius:calc(22px - var(--k)*8px);background:#fff;font-weight:700;line-height:1.1;font-size:calc(17px - var(--k)*3px)}#cles div+div{background:#ffd23f}
 #cles b{font:400 calc(44px - var(--k)*18px)/1 "Lilita One",system-ui,sans-serif}
+#cloche{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px max(20px,2.4vw);background:#fff}#cloche span{font-size:30px}#cloche p{font-weight:700;line-height:1.3}#cloche button{grid-column:2;justify-self:start}#cloche button:not(.txt){background:#ff7fb0;color:var(--ink)}#cloche .txt{grid-row:2;justify-self:end}#cloche button:not(.txt){grid-row:2}
+li.vu{animation:vu 1.6s ease-out 2}@keyframes vu{0%,60%{background:#ffffffb0}}
 #off{position:sticky;top:var(--b);z-index:3;padding:8px 20px;background:#fff;font-weight:500;text-align:center}[hidden]{display:none!important}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 section{padding:26px max(20px,2.4vw) 30px;background:var(--c)}
@@ -74,11 +76,12 @@ dialog[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop
 .bu{left:0;top:0;width:32cqw;height:27cqw;border-radius:50%;background:#fff}.bu::before,.bu::after{content:"";position:absolute;background:#fff;border-radius:50%;width:6cqw;height:6cqw;bottom:-6cqw;left:13cqw}.bu::after{width:3.4cqw;height:3.4cqw;bottom:-11cqw;left:14.5cqw}
 </style>
 <script>// Ouverture : à chaque lancement, sauf juste après une mise à jour automatique (« ?ouverture » la force).
-try{const q=location.search,maj=sessionStorage.getItem('projets-sans');sessionStorage.removeItem('projets-sans');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(q.includes('ouverture')||!maj&&localStorage.getItem('projets-moi'+(q.includes('essai')?'-essai':'')))){document.documentElement.classList.add('ouv');setTimeout(()=>document.documentElement.classList.remove('ouv'),9000)}}catch{}</script></head><body>
+try{const q=location.search,maj=sessionStorage.getItem('projets-sans');sessionStorage.removeItem('projets-sans');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(q.includes('ouverture')||!maj&&!q.includes('voir=')&&localStorage.getItem('projets-moi'+(q.includes('essai')?'-essai':'')))){document.documentElement.classList.add('ouv');setTimeout(()=>document.documentElement.classList.remove('ouv'),9000)}}catch{}</script></head><body>
 <div id="ouv" aria-hidden="true"><div id="sc"></div></div>
 <header><div id="haut"><img src="plage.jpg" alt="" id="plage"><div id="titre"><h1>Projets<span id="tetes" aria-hidden="true"></span></h1><p id="mot"></p></div><div id="cles" hidden><div><b id="n-a"></b>à faire</div><div><b id="n-f"></b><span id="t-f"></span></div></div></div></header>
 <div id="off" role="status" hidden>Connexion en cours…</div>
-<main id="main"><section class="plus" id="plus"><p class="moi" id="moi"></p></section></main>
+<div id="cloche" hidden><span aria-hidden="true">🔔</span><p></p><button data-a="notif">Oui !</button><button class="txt" data-a="plustard">Plus tard</button></div>
+<main id="main"><section class="plus" id="plus"><p class="moi" id="moi"></p><p class="moi" id="etatn"></p></section></main>
 <button id="plusun" data-a="ajouter" aria-label="Ajouter un projet"><span aria-hidden="true"><i style="font-style:normal">💡</i></span>Une idée ?</button>
 <dialog id="aj" aria-label="Ajouter un projet"><form class="g" data-k="ajout"><button type="button" class="x" data-a="fermeraj" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 15 15" aria-hidden="true"><path d="M2 2l11 11M13 2L2 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><label>Nouveau projet<input class="f" id="a-t" maxlength="200" placeholder="Week-end au ski, resto…" autocomplete="off" enterkeyhint="done" autofocus></label><fieldset class="choix" id="a-th"></fieldset><label id="a-nl" hidden>Nom du thème<input class="f" id="a-n" maxlength="40" placeholder="Restos, maison, week-ends…" autocomplete="off" enterkeyhint="done"></label><p class="err" id="a-err" role="alert"></p><div class="row"><button>Ajouter</button></div></form></dialog>
 <dialog id="dlg"></dialog><dialog id="qui"></dialog><div id="toast" role="status" hidden></div>
@@ -125,10 +128,10 @@ function draw(){
 function toast(t,undo){annuler=undo||null;$('#toast').innerHTML=`<span>${esc(t)}</span>${undo?'<button class="txt" data-a="annuler">Annuler</button>':''}`;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#toast').hidden=true,6000)}
 // Liaison avec le serveur, reprise toute seule quand le téléphone se réveille.
 let ws,pret=false,num=0,essais=0,vu=0,rl;const attente=new Map;
-function recevoir(d){names=d.names;st={themes:d.themes,projets:d.projets};if(!me&&names)choisir();draw()}
+function recevoir(d){names=d.names;st={themes:d.themes,projets:d.projets};if(!me&&names)choisir();draw();montrer()}
 function relier(){clearTimeout(rl);pret=false;const w=ws=new WebSocket('wss://'+SRV+'/ws'+(essai?'?liste=essai':''));vu=Date.now();
  w.onmessage=e=>{if(w!=ws)return;vu=Date.now();if(e.data=='pong')return;const d=JSON.parse(e.data);
-  if(d.t=='state'){pret=true;essais=0;$('#off').hidden=true;ecrireLS('projets-copie'+SUF,d);recevoir(d)}
+  if(d.t=='state'){const neuve=!pret;pret=true;essais=0;$('#off').hidden=true;if(neuve)setTimeout(()=>{cloche();abonner().catch(()=>0)},0);ecrireLS('projets-copie'+SUF,d);recevoir(d)}
   else attente.get(d.r)?.(d.t=='err'?d.e:null)};
  w.onclose=()=>{if(w!=ws)return;pret=false;$('#off').hidden=false;[...attente.values()].forEach(a=>a('connexion coupée'));rl=setTimeout(relier,Math.min(15000,1000*2**essais++))}}
 const envoyer=m=>new Promise((ok,ko)=>{if(!pret)return ko(Error('pas de connexion'));const r=++num,t=setTimeout(()=>fin('pas de réponse'),10000),fin=e=>{clearTimeout(t);attente.delete(r);e?ko(Error(e)):ok()};attente.set(r,fin);ws.send(JSON.stringify({...m,r}))});
@@ -160,7 +163,7 @@ projet(id){const p=st.projets.find(p=>p.id==id);fiche(`<label>Projet<textarea cl
 theme(id){const t=st.themes.find(t=>t.id==id),n=st.projets.filter(p=>p.theme==id).length;fiche(`<label>Nom du thème<input class="f" id="f-nom" maxlength="40" required value="${esc(t.nom)}" autocomplete="off"></label>${n?`<p class="petit">Supprimer ce thème retire aussi ${n>1?`ses ${n} projets`:'son projet'}.</p>`:''}`,'theme',id)},
 suppr(){const o=ouvert;envoyer({t:'del',...o}).then(()=>{$('#dlg').close();toast(o.k=='theme'?'Thème supprimé':'Projet supprimé',()=>tenter({t:'back',...o}))},e=>$('#err').textContent='Pas supprimé : '+e.message+'.')}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.me){me=d.me;ecrireLS('projets-moi'+SUF,me);$('#qui').close();draw()}else if(d.a)A[d.a](d.id,b)});
+ if(d.me){me=d.me;ecrireLS('projets-moi'+SUF,me);$('#qui').close();draw();cloche();abonner().catch(()=>0)}else if(d.a)A[d.a](d.id,b)});
 // Dans la case « Image », le dernier emoji tapé remplace le précédent.
 document.addEventListener('change',e=>{if(e.target.name=='th'){$('#a-nl').hidden=!!e.target.value;if(!e.target.value)$('#a-n').focus()}});
 $('#aj').addEventListener('click',e=>{if(e.target==e.currentTarget)e.target.close()});
@@ -173,9 +176,26 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  const t=$('#a-t').value.trim(),n=$('#a-n').value.trim();let th=f.elements.th.value;
  if(!th&&!n)return $('#a-n').focus();if(th&&!t)return $('#a-t').focus();b.disabled=true;$('#a-err').textContent='';
  try{if(!th){th=neuf();await envoyer({t:'put',k:'theme',id:th,nom:n});$('#a-n').value='';if(t){const r=f.querySelector('.choix input[value=""]');r.parentNode.insertAdjacentHTML('beforebegin',`<label><input type="radio" name="th" value="${th}" checked><span>${esc(n)}</span></label>`);$('#a-nl').hidden=true}}
-  ecrireLS('projets-theme'+SUF,th);let id;if(t){id=neuf();await envoyer({t:'put',k:'projet',id,titre:t,theme:th,par:me});$('#a-t').value=''}
+  ecrireLS('projets-theme'+SUF,th);let id;if(t){id=neuf();await envoyer({t:'put',k:'projet',id,titre:t,theme:th,par:me,emo:devine(t)});$('#a-t').value=''}
   $('#aj').close();const q=$('#plusun').getBoundingClientRect();gerbe(q.left+q.width/2,q.top);(id?document.querySelector(`li[data-li="${id}"]`):blocs.get(th))?.scrollIntoView({block:'center',behavior:calme?'auto':'smooth'})}
  catch(x){$('#a-err').textContent='Pas enregistré : '+x.message+'.'}b.disabled=false});
+// Notifications : seul l'autre est prévenu. Sur iPhone, elles n'existent que dans l'appli installée sur l'écran d'accueil.
+const CLE='BOUxQofthVbOeh0dJC9iSKt1erz7C3oVlWm_04_ew7t2wJwxe_QidwDB70_mIVJrkGvBhFimP3tlVh1L0j5wm28',NK='projets-notif'+SUF,peutN=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,lautre=()=>nom(me=='p'?'m':'p');
+function cloche(){if(!me||!names)return;const v=lireLS(NK),p=peutN()?Notification.permission:'';$('#cloche').hidden=!(p=='default'&&!v||p=='granted'&&!v);$('#cloche p').innerHTML=`Une notification quand ${lautre()} a une idée ?`;
+ const ios=/iPhone|iPad/.test(navigator.userAgent);
+ $('#etatn').innerHTML=!p?(ios?'Notifications : ouvre Projets depuis l\'icône de ton écran d\'accueil.':''):p=='denied'?'Notifications bloquées dans les réglages du téléphone.':v=='oui'?'Notifications activées. <button class="txt" data-a="couper">Couper</button>':'<button class="txt" data-a="notif">Activer les notifications</button>'}
+// Renvoyé à chaque ouverture : le téléphone peut changer d'adresse, et « qui » peut changer aussi.
+async function abonner(demande){if(!demande&&(lireLS(NK)!='oui'||!peutN()||Notification.permission!='granted')||!me)return;
+ const g=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+ const a=await g.pushManager.getSubscription()||await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:CLE}),k=a.toJSON();
+ await envoyer({t:'sub',qui:me,endpoint:k.endpoint,p256dh:k.keys.p256dh,auth:k.keys.auth})}
+Object.assign(A,{plustard(){ecrireLS(NK,'non');cloche()},
+async notif(){try{if(await Notification.requestPermission()!='granted'){ecrireLS(NK,'non');cloche();return toast('Notifications non activées')}await abonner(true);ecrireLS(NK,'oui');toast('C\'est bon, tu seras au courant !')}catch(x){toast('Pas activé : '+x.message)}cloche()},
+async couper(){try{const g=await navigator.serviceWorker.getRegistration(),a=await g?.pushManager.getSubscription();if(a){await envoyer({t:'unsub',endpoint:a.endpoint});await a.unsubscribe()}ecrireLS(NK,'non');toast('Notifications coupées')}catch(x){toast('Pas coupé : '+x.message)}cloche()}});
+// Arrivée depuis une notification : on montre l'idée, dès qu'elle est dans la liste.
+let avoir=new URLSearchParams(location.search).get('voir');if(avoir)history.replaceState(null,'',location.pathname+(essai?'?liste=essai':''));
+function montrer(){const li=avoir&&document.querySelector(`li[data-li="${CSS.escape(avoir)}"]`);if(!li)return;avoir=null;setTimeout(()=>{li.scrollIntoView({block:'center',behavior:calme?'auto':'smooth'});li.classList.add('vu')},150)}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.voir){avoir=e.data.voir;montrer()}});
 const c=lireLS('projets-copie'+SUF);if(c)recevoir(c);
 $('#off').hidden=false;relier();
 // Mise à jour toute seule, comme Ciné à deux : jamais pendant une saisie, une seule fois par version.

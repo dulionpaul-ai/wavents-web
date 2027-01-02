@@ -5,6 +5,35 @@ import { DurableObject } from "cloudflare:workers";
 // Images de l'ouverture (têtes de photo) : fichier déployé à part, jamais dans le dépôt public.
 import perso from "./personnages.txt";
 
+// Notifications (Web Push) : chiffrement RFC 8291 et signature VAPID, sans dépendance.
+const enc = new TextEncoder(), B = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const U = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const colle = (...l) => { const o = new Uint8Array(l.reduce((n, a) => n + a.length, 0)); let i = 0; for (const a of l) { o.set(a, i); i += a.length; } return o; };
+const P256 = { name: "ECDH", namedCurve: "P-256" };
+async function hkdf(salt, ikm, info, n) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, n * 8));
+}
+export async function chiffrer(sub, texte) {
+  const ua = B(sub.p256dh), eph = await crypto.subtle.generateKey(P256, true, ["deriveBits"]);
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey)), salt = crypto.getRandomValues(new Uint8Array(16));
+  const cle = await crypto.subtle.importKey("raw", ua, P256, false, []);
+  const commun = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: cle }, eph.privateKey, 256));
+  const ikm = await hkdf(B(sub.auth), commun, colle(enc.encode("WebPush: info\0"), ua, as), 32);
+  const cek = await crypto.subtle.importKey("raw", await hkdf(salt, ikm, enc.encode("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["encrypt"]);
+  const iv = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\0"), 12);
+  const corps = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cek, colle(enc.encode(texte), new Uint8Array([2]))));
+  return colle(salt, new Uint8Array([0, 0, 16, 0, as.length]), as, corps);
+}
+export async function vapid(endpoint, jwk) {
+  const j = JSON.parse(jwk), k = await crypto.subtle.importKey("jwk", j, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const t = U(enc.encode('{"typ":"JWT","alg":"ES256"}')) + "." + U(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: "https://wavents.fr/" })));
+  const s = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, enc.encode(t));
+  return `vapid t=${t}.${U(s)}, k=${U(colle(new Uint8Array([4]), B(j.x), B(j.y)))}`;
+}
+// Seuls les vrais services de notification des navigateurs sont appelés.
+const SERVICES = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
+
 const txt = (v, n) => String(v ?? "").trim().slice(0, n);
 
 export class Listes extends DurableObject {
@@ -13,7 +42,8 @@ export class Listes extends DurableObject {
     this.sql = ctx.storage.sql;
     // k : « theme » ou « projet ». Rien n'est effacé : gone = 1 masque.
     this.sql.exec(`CREATE TABLE IF NOT EXISTS objets (id TEXT PRIMARY KEY, k TEXT NOT NULL, j TEXT NOT NULL, gone INTEGER NOT NULL DEFAULT 0);
-      CREATE TABLE IF NOT EXISTS histo (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT, j TEXT, le TEXT);`);
+      CREATE TABLE IF NOT EXISTS histo (n INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT, j TEXT, le TEXT);
+      CREATE TABLE IF NOT EXISTS abonnes (endpoint TEXT PRIMARY KEY, qui TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL);`);
     if (!this.compte("theme")) ["Voyages", "Envies"].forEach((nom, c) => this.ecrire("theme", { id: "depart-" + c, nom, c }));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
@@ -43,6 +73,14 @@ export class Listes extends DurableObject {
       await this.ctx.storage.put("names", { p: txt(m.p, 30), m: txt(m.m, 30) });
       return;
     }
+    if (m.t === "sub") {
+      const e = String(m.endpoint ?? ""), c = [m.p256dh, m.auth].map((v) => txt(v, 200));
+      if (e.length > 1000 || !SERVICES.test(e) || B(c[0]).length !== 65 || B(c[1]).length !== 16) throw Error("abonnement refusé");
+      if (this.sql.exec("SELECT COUNT(*) c FROM abonnes WHERE endpoint <> ?", e).one().c >= 20) throw Error("trop d'appareils");
+      this.sql.exec("INSERT OR REPLACE INTO abonnes VALUES (?, ?, ?, ?)", e, m.qui === "m" ? "m" : "p", ...c);
+      return true;
+    }
+    if (m.t === "unsub") { this.sql.exec("DELETE FROM abonnes WHERE endpoint = ?", String(m.endpoint ?? "")); return true; }
     const k = m.k === "theme" ? "theme" : "projet", id = txt(m.id, 60);
     if (!id) throw Error("élément inconnu");
     const old = this.lire(k, id);
@@ -64,24 +102,55 @@ export class Listes extends DurableObject {
       if ("fait" in m) n.fait = m.fait ? new Date().toISOString() : "";
       if (!n.titre) throw Error("titre manquant");
       if (!this.lire("theme", n.theme)) throw Error("thème inconnu");
-      return this.ecrire(k, n, old);
+      this.ecrire(k, n, old);
+      if (!old) await this.prevoir({ id, par: n.par, emo: txt(m.emo, 24) });
+      return;
     }
     if (!old) throw Error("élément inconnu");
     if (m.t === "del" || m.t === "back") this.sql.exec("UPDATE objets SET gone = ? WHERE id = ?", m.t === "del" ? 1 : 0, id);
     else throw Error("demande inconnue");
   }
+  // Une notification part 30 s après le dernier ajout (2 min au plus) : les idées à la suite sont regroupées.
+  async prevoir(i) {
+    const f = (await this.ctx.storage.get("file")) || { debut: Date.now(), l: [] };
+    f.l.push(i);
+    await this.ctx.storage.put("file", f);
+    await this.ctx.storage.setAlarm(Math.min(Date.now() + 30000, f.debut + 120000));
+  }
+  async alarm() {
+    const f = await this.ctx.storage.get("file");
+    await this.ctx.storage.delete("file");
+    const names = (await this.ctx.storage.get("names")) || {};
+    for (const par of ["p", "m"]) {
+      // Titre relu au dernier moment ; une idée supprimée ou abandonnée entre-temps n'est pas annoncée.
+      const idees = (f?.l || []).filter((i) => i.par === par).flatMap((i) => {
+        const r = this.sql.exec("SELECT j FROM objets WHERE id = ? AND gone = 0", i.id).toArray()[0], o = r && JSON.parse(r.j);
+        return o && !o.non && !o.fait ? [{ id: i.id, titre: o.titre.slice(0, 120), emo: o.img || i.emo }] : [];
+      });
+      if (!idees.length) continue;
+      const texte = JSON.stringify({ par, nom: names[par] || "", n: idees.length, idees: idees.slice(0, 5) });
+      for (const a of this.sql.exec("SELECT * FROM abonnes WHERE qui <> ?", par).toArray()) await this.pousser(a, texte);
+    }
+  }
+  async pousser(a, texte) {
+    try {
+      const r = await fetch(a.endpoint, { method: "POST", body: await chiffrer(a, texte), headers: { Authorization: await vapid(a.endpoint, this.env.VAPID), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high" } });
+      if (r.status === 404 || r.status === 410) this.sql.exec("DELETE FROM abonnes WHERE endpoint = ?", a.endpoint);
+      else if (!r.ok) console.log("notification refusée", r.status, (await r.text()).slice(0, 200));
+    } catch (e) { console.log("notification en échec", e.message); }
+  }
   async webSocketMessage(ws, raw) {
-    let m;
+    let m, prive;
     try {
       if (typeof raw !== "string" || raw.length > 20000) throw Error("message refusé");
       m = JSON.parse(raw);
-      await this.agir(m);
+      prive = await this.agir(m);
     } catch (e) {
       ws.send(JSON.stringify({ t: "err", r: m?.r, e: e.message }));
       return;
     }
-    const s = await this.etat();
-    for (const c of this.ctx.getWebSockets()) try { c.send(s); } catch {}
+    const s = prive ? "" : await this.etat();
+    if (s) for (const c of this.ctx.getWebSockets()) try { c.send(s); } catch {}
     ws.send(JSON.stringify({ t: "ok", r: m.r }));
   }
   webSocketClose(ws) { try { ws.close(); } catch {} }
