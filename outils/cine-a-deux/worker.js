@@ -160,12 +160,12 @@ export class Carnet extends DurableObject {
 }
 
 // Recherche et fiches TMDB. Le secret TMDB_TOKEN accepte le jeton de lecture ou la clé courte.
-async function tmdb(env, chemin, params) {
+async function tmdb(env, chemin, params, garde = 0) {
   const u = new URL("https://api.themoviedb.org/3/" + chemin), t = env.TMDB_TOKEN.trim();
   for (const [k, v] of Object.entries({ language: "fr-FR", ...params })) u.searchParams.set(k, v);
   const court = /^[0-9a-f]{32}$/i.test(t);
   if (court) u.searchParams.set("api_key", t);
-  const r = await fetch(u, { headers: { accept: "application/json", ...(court ? {} : { authorization: "Bearer " + t }) } });
+  const r = await fetch(u, { headers: { accept: "application/json", ...(court ? {} : { authorization: "Bearer " + t }) }, ...(garde && { cf: { cacheEverything: true, cacheTtl: garde } }) });
   if (!r.ok) throw Error(r.status === 401 ? "clé TMDB refusée" : "TMDB ne répond pas");
   return r.json();
 }
@@ -176,6 +176,10 @@ const HUMEURS = {
 };
 const jour = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const liste = (f) => ({ tid: f.id, t: f.title, y: int(f.release_date, 2100) || "", po: f.poster_path || "" });
+// Vraies durées : le filtre de durée de TMDB compte aussi les versions alternatives (Dune 2 y passe pour un court).
+const durees = async (ids, env) => Object.fromEntries(await Promise.all(ids.map(async (id) => [id, (await tmdb(env, "movie/" + id, {}, 2592e3).catch(() => ({}))).runtime || 0])));
+const GENRES = { 28: "Action", 12: "Aventure", 16: "Animation", 35: "Comédie", 80: "Crime", 99: "Documentaire", 18: "Drame", 10751: "Familial", 14: "Fantastique", 36: "Histoire", 27: "Horreur", 10402: "Musique", 9648: "Mystère", 10749: "Romance", 878: "Science-Fiction", 10770: "Téléfilm", 53: "Thriller", 10752: "Guerre", 37: "Western" };
+const numeros = (u, max) => [...new Set(txt(u.searchParams.get("ids"), 600).split(",").map((x) => int(x, 1e9)).filter(Boolean))].slice(0, max);
 async function idees(u, env) {
   const g = (k) => u.searchParams.get(k), page = Math.max(1, int(g("page"), 50)), h = Object.hasOwn(HUMEURS, g("humeur")) && HUMEURS[g("humeur")];
   const o = { region: "FR", include_adult: "false", page, sort_by: "popularity.desc", "vote_count.gte": 300 };
@@ -184,11 +188,22 @@ async function idees(u, env) {
   if (h) Object.assign(o, { with_genres: h[0], without_genres: h[1].replaceAll("|", ",") });
   if (g("court") === "1") Object.assign(o, { "with_runtime.gte": 60, "with_runtime.lte": 119 });
   const d = await tmdb(env, "discover/movie", o);
-  return { films: d.results.filter((f) => f.poster_path).map(liste), fin: page >= Math.min(50, d.total_pages) };
+  let l = d.results.filter((f) => f.poster_path);
+  if (g("court") === "1") { const m = await durees(l.map((f) => f.id), env); l = l.filter((f) => m[f.id] && m[f.id] < 120); }
+  return { films: l.map(liste), fin: page >= Math.min(50, d.total_pages) };
 }
 export async function films(u, env) {
   if (!env.TMDB_TOKEN) return { off: true };
   if (u.pathname === "/idees") return idees(u, env);
+  if (u.pathname === "/durees") return { min: await durees(numeros(u, 40), env) };
+  // « Pour vous » : films proches de chaque film demandé ; c'est la page qui les classe selon vos notes.
+  if (u.pathname === "/pourvous") {
+    const l = await Promise.all(numeros(u, 15).map(async (id) => {
+      const [a, b] = await Promise.all([1, 2].map((page) => tmdb(env, `movie/${id}/recommendations`, { page }, 86400).catch(() => null)));
+      return a && [id, [...a.results, ...(b?.results || [])].filter((f) => f.poster_path && f.vote_count >= 300).map((f) => ({ ...liste(f), v: f.vote_average, c: f.vote_count, gen: f.genre_ids.map((g) => GENRES[g]).filter(Boolean).join(", ") }))];
+    }));
+    return { proches: Object.fromEntries(l.filter(Boolean)) };
+  }
   if (u.pathname === "/proches") {
     const id = "movie/" + int(u.searchParams.get("id"), 1e9);
     let r = (await tmdb(env, id + "/recommendations", {})).results;
@@ -214,7 +229,7 @@ export async function films(u, env) {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
-    if (["/cherche", "/fiche", "/idees", "/proches"].includes(u.pathname)) {
+    if (["/cherche", "/fiche", "/idees", "/proches", "/pourvous", "/durees"].includes(u.pathname)) {
       const site = "https://wavents.fr", rep = (o, status = 200) => Response.json(o, { status, headers: { "access-control-allow-origin": site, vary: "origin" } });
       if (req.headers.get("Origin") !== site) return rep({ e: "refusé" }, 403);
       try { return rep(await films(u, env)); } catch (e) { return rep({ e: e.message }, 502); }

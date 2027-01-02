@@ -14,6 +14,10 @@ Pas de code d'accès (choix de Paul, 01/01/2027) : le lien suffit.
 - Catalogue « Trouver des idées » : `/idees` du Worker (TMDB discover). Les
   humeurs (feel good, triste…) se règlent à deux endroits, mêmes clés :
   `HUMEURS` dans `worker.js` et `HUM` dans la page.
+- « Pour vous » : `/pourvous` du Worker rend les films proches (TMDB) de ceux
+  du carnet ; la page les classe (`classer`) selon les notes visibles, la liste
+  « À voir », les genres et la qualité. `/durees` donne les vraies durées : le
+  filtre de durée de TMDB compte aussi les versions alternatives.
 - Recherche et fiches (titre, affiche, résumé, acteurs) : TMDB, par `/cherche`
   et `/fiche` du Worker. Clé dans le secret `TMDB_TOKEN` du Worker (jamais
   ici) ; sans elle, la recherche se tait et on tape les titres à la main.
