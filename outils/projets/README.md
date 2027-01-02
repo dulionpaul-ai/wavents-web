@@ -17,8 +17,11 @@ comme Ciné à deux.
   À chaque changement, augmenter `?v=` dans la page et le manifeste.
 - Image de chaque projet : emoji choisi (`img`), sinon deviné d'après le titre
   par la table `IMG` de la page. La couleur de la case dit qui a ajouté.
-- Ouverture « La rencontre » (personnages à tête de photo, emojis en secours) : une fois par jour et par téléphone, un
-  toucher la passe ; `?ouverture` dans l'adresse la rejoue.
+- Accueil : photo, mot du jour et nombre de projets à faire et faits ; en
+  défilant, il se réduit en bandeau qui garde les deux chiffres (`--k`, 0 à 1).
+- Ouverture « La rencontre » (personnages à tête de photo, emojis en secours) :
+  à chaque lancement, un toucher la passe ; sautée après une mise à jour
+  automatique. `?ouverture` dans l'adresse la force.
 - Personnages : `personnages.txt`, servi par le Worker sur `/personnages` et
   ignoré par git : ne jamais le mettre dans ce dépôt public. Accord de Paul et
   Margaux (02/01/2027), sans code d'accès. Avant de redéployer, le récupérer :
