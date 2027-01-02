@@ -23,9 +23,9 @@ header{position:sticky;top:calc(var(--b) - var(--h));z-index:4;height:var(--h);c
 #haut::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#06305f99,#06305f00 70%)}
 #plage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 62%}
 #titre,#cles{position:absolute;z-index:1}#titre{left:max(20px,4vw);right:20px;top:calc(20px + var(--k)*3px)}
-h1{display:flex;align-items:center;gap:calc(14px - var(--k)*6px);height:calc(60px - var(--k)*26px);font-size:calc(56px - var(--k)*26px)}#tetes{display:flex;flex:none}#tetes img{height:calc(80px - var(--k)*34px);width:auto}#tetes img+img{margin-left:calc(-8px + var(--k)*1px)}h1{white-space:nowrap}#tetes img{height:calc(80px - var(--k)*var(--t,34px))}@media(max-width:384px){body{--t:42px;--cw:148px}}@media(max-width:345px){h1{gap:6px;font-size:calc(48px - var(--k)*18px)}#tetes{opacity:calc(1 - var(--k)*3)}}
+h1{white-space:nowrap;font-size:calc(56px - var(--k)*26px)}
 #mot{max-width:24em;margin-top:6px;font-weight:500;opacity:calc(1 - var(--k)*3)}#mot b{display:block;font-size:20px}#mot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cles{right:max(20px,4vw);bottom:calc(20px - var(--k)*10px);width:calc(min(100% - 40px,460px) - var(--k)*(min(100% - 40px,460px) - var(--cw,176px)));height:calc(92px - var(--k)*32px);display:grid;grid-template-columns:1fr 1fr;gap:calc(12px - var(--k)*4px);color:var(--ink)}
+#cles{right:max(20px,4vw);bottom:calc(20px - var(--k)*10px);width:calc(min(100% - 40px,460px) - var(--k)*(min(100% - 40px,460px) - 176px));height:calc(92px - var(--k)*32px);display:grid;grid-template-columns:1fr 1fr;gap:calc(12px - var(--k)*4px);color:var(--ink)}
 #cles div{display:grid;align-content:center;justify-items:center;border-radius:calc(22px - var(--k)*8px);background:#fff;font-weight:700;line-height:1.1;font-size:calc(17px - var(--k)*3px)}#cles div+div{background:#ffd23f}
 #cles b{font:400 calc(44px - var(--k)*18px)/1 "Lilita One",system-ui,sans-serif}
 #cloche{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px max(20px,2.4vw);background:#fff}#cloche span{font-size:30px}#cloche p{font-weight:700;line-height:1.3}#cloche button{grid-column:2;justify-self:start}#cloche button:not(.txt){background:#ff7fb0;color:var(--ink)}#cloche .txt{grid-row:2;justify-self:end}#cloche button:not(.txt){grid-row:2}
@@ -36,8 +36,8 @@ section{padding:26px max(20px,2.4vw) 30px;background:var(--c)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}h2{font-size:32px}
 .it .petit{font-size:14px;color:inherit}.nt{background:none;color:inherit;padding:0;border-radius:4px;text-align:left;font-weight:400;line-height:1.05;overflow-wrap:anywhere}
 /* Un seul bouton d'ajout, toujours sous le pouce. */
-#plusun{position:fixed;z-index:5;left:50%;translate:-50%;bottom:max(20px,env(safe-area-inset-bottom));min-height:64px;padding:6px 26px 6px 8px;border:4px solid #fff;border-radius:24px;background:#ff7fb0;color:var(--ink);font:400 25px/1 "Lilita One",system-ui,sans-serif;display:flex;align-items:center;gap:12px;white-space:nowrap;rotate:-2deg;box-shadow:0 6px 0 var(--ink)}
-#plusun span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fff;font:28px/1 system-ui,sans-serif}
+#plusun{position:fixed;z-index:5;left:50%;translate:-50%;bottom:max(20px,env(safe-area-inset-bottom));min-height:48px;padding:4px 18px 4px 6px;border:3px solid #fff;border-radius:18px;background:#ff7fb0;color:var(--ink);font:400 19px/1 "Lilita One",system-ui,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap;rotate:-2deg;box-shadow:0 4px 0 var(--ink)}
+#plusun span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;font:20px/1 system-ui,sans-serif}
 .choix{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.choix legend{font-weight:700;margin-bottom:6px;padding:0}
 .choix label{position:relative;display:block}.choix input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.choix span{display:block;padding:9px 16px;border-radius:99px;background:var(--c,#eceaf4);border:3px solid transparent;overflow-wrap:anywhere}
 .choix input:checked+span{border-color:var(--ink)}.choix input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
@@ -55,19 +55,19 @@ li:last-child{border:0}
 .ck.p{--w:var(--p)}.ck.m{--w:#e0467f}
 .g2{display:grid;gap:4px}#f-i{font-size:26px;width:84px;text-align:center}.im2{display:flex;gap:12px;align-items:center}.im2 .petit{font-weight:400}
 .vide{padding:16px 2px 0}
-.plus{background:var(--ink);color:#fff;padding-bottom:112px}.plus :focus-visible{outline-color:#ffd23f}.plus .moi{font-size:15px}
+.plus{background:var(--ink);color:#fff;padding-bottom:94px}.plus :focus-visible{outline-color:#ffd23f}.plus .moi{font-size:15px}
 dialog{border:0;border-radius:24px;background:#fff;color:var(--ink);width:min(520px,calc(100% - 24px));max-height:90dvh;padding:22px;overflow:auto}dialog::backdrop{background:#1b1440b8}
 .x{justify-self:start;width:44px;height:44px;margin:-8px 0 -6px -8px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1b144017;color:#1b1440b3}form.g{display:grid;gap:14px;outline:0}label{display:grid;gap:4px;font-weight:700}
 .f{width:100%;min-height:48px;border:2px solid #8a84a8;border-radius:12px;padding:10px 12px;background:#fff;font-weight:400}
 .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.row .d{margin-left:auto;color:#a81f35}
 .petit{font-size:14px;color:#555070}.err{color:#a81f35;font-weight:700}.err:empty{display:none}
 #qui{text-align:center}#qui .row{justify-content:center;margin-top:18px}#qui .row button{flex:1;min-height:96px;border-radius:20px;font-size:21px}#qui .p{background:var(--p)}#qui .m{background:var(--m);color:var(--ink)}
-#toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:104px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 20px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94%}
+#toast{position:fixed;z-index:6;left:50%;translate:-50%;bottom:86px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 20px;display:flex;gap:14px;align-items:center;width:max-content;max-width:94%}
 .conf{position:fixed;z-index:7;width:11px;height:11px;border-radius:3px;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
 #plage{animation:flotte 24s ease-in-out infinite alternate}
 dialog[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:voile .3s}#toast{animation:monte .25s cubic-bezier(.2,.8,.2,1)}
-#plusun{transition:transform .12s,box-shadow .12s;animation:danse 6s ease-in-out infinite}#plusun:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}.ck:active i{transform:scale(.85)}.ck i{transition:transform .15s,background .15s}}
+#plusun{transition:transform .12s,box-shadow .12s;animation:danse 6s ease-in-out infinite}#plusun:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.ck:active i{transform:scale(.85)}.ck i{transition:transform .15s,background .15s}}
 @keyframes danse{0%,84%,100%{rotate:-2deg}87%{rotate:3deg}90%{rotate:-5deg}93%{rotate:3deg}96%{rotate:-3deg}}@keyframes flotte{from{transform:scale(1.01)}to{transform:scale(1.09) translate(-1.5%,1%)}}@keyframes monte{from{transform:translateY(40px);opacity:0}}@keyframes voile{from{opacity:0}}
 #ouv{display:none;position:fixed;inset:0;z-index:20;background:#7cc6fe;overflow:hidden}.ouv #ouv{display:block}.ouv body{overflow:hidden}
 #sc{position:absolute;inset:0;margin:auto;width:min(100%,56dvh);container-type:size}#sc>*{position:absolute}
@@ -76,9 +76,9 @@ dialog[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop
 .bu{left:0;top:0;width:32cqw;height:27cqw;border-radius:50%;background:#fff}.bu::before,.bu::after{content:"";position:absolute;background:#fff;border-radius:50%;width:6cqw;height:6cqw;bottom:-6cqw;left:13cqw}.bu::after{width:3.4cqw;height:3.4cqw;bottom:-11cqw;left:14.5cqw}
 </style>
 <script>// Ouverture : à chaque lancement, sauf juste après une mise à jour automatique (« ?ouverture » la force).
-try{const q=location.search,maj=sessionStorage.getItem('projets-sans');sessionStorage.removeItem('projets-sans');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(q.includes('ouverture')||!maj&&!q.includes('voir=')&&localStorage.getItem('projets-moi'+(q.includes('essai')?'-essai':'')))){document.documentElement.classList.add('ouv');setTimeout(()=>document.documentElement.classList.remove('ouv'),9000)}}catch{}</script></head><body>
+try{const q=location.search,maj=sessionStorage.getItem('projets-sans');sessionStorage.removeItem('projets-sans');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(q.includes('ouverture')||!maj&&!q.includes('voir=')&&localStorage.getItem('projets-moi'+(q.includes('essai')?'-essai':'')))){document.documentElement.classList.add('ouv');setTimeout(()=>document.documentElement.classList.remove('ouv'),11500)}}catch{}</script></head><body>
 <div id="ouv" aria-hidden="true"><div id="sc"></div></div>
-<header><div id="haut"><img src="plage.jpg" alt="" id="plage"><div id="titre"><h1>Projets<span id="tetes" aria-hidden="true"></span></h1><p id="mot"></p></div><div id="cles" hidden><div><b id="n-a"></b>à faire</div><div><b id="n-f"></b><span id="t-f"></span></div></div></div></header>
+<header><div id="haut"><img src="plage.jpg" alt="" id="plage"><div id="titre"><h1>Projets</h1><p id="mot"></p></div><div id="cles" hidden><div><b id="n-a"></b>à faire</div><div><b id="n-f"></b><span id="t-f"></span></div></div></div></header>
 <div id="off" role="status" hidden>Connexion en cours…</div>
 <div id="cloche" hidden><span aria-hidden="true">🔔</span><p></p><button data-a="notif">Oui !</button><button class="txt" data-a="plustard">Plus tard</button></div>
 <main id="main"><section class="plus" id="plus"><p class="moi" id="moi"></p><p class="moi" id="etatn"></p></section></main>
@@ -208,31 +208,30 @@ async function majour(){if(occupe())return;
 // Les personnages (têtes de photo) viennent du serveur, jamais de ce dépôt ; gardés sur le téléphone. Sans eux : emojis.
 async function personnages(){const k='projets-perso';let p=lireLS(k);
  const f=fetch('https://projets.dulionpaul.workers.dev/personnages').then(r=>r.ok?r.json():null).then(n=>{if(n){try{localStorage.setItem(k,JSON.stringify(n))}catch{}}return n}).catch(()=>null);
- const mettre=q=>{if(q?.tetes)$('#tetes').innerHTML=['lui','elle'].map(n=>`<img src="${esc(q.tetes[n])}" alt="">`).join('')};mettre(p);f.then(mettre);
  p=p||await Promise.race([f,new Promise(r=>setTimeout(r,1800))]);if(!p)return null;
  const t={};await Promise.all(['lui','elle'].flatMap(q=>Object.entries(p[q]).map(([n,u])=>{const i=new Image();i.src=u;i.alt='';(t[q]=t[q]||{})[n]=i;return i.decode()})));return t}
-async function ouverture(){const H=document.documentElement,o=$('#ouv'),c=$('#sc');if(!H.classList.contains('ouv')){personnages().catch(()=>0);return o.remove()}
+async function ouverture(){const H=document.documentElement,o=$('#ouv'),c=$('#sc');if(!H.classList.contains('ouv'))return o.remove();
  o.onclick=()=>{H.classList.remove('ouv');o.remove()};const T=await personnages().catch(()=>null);if(!o.isConnected||!H.classList.contains('ouv'))return o.remove();
  const B='cubic-bezier(.3,1.6,.5,1)',I='cubic-bezier(.7,0,.85,.3)',F='forwards',go=(e,k,d,x={})=>e.animate(k,{duration:d,fill:'both',easing:'cubic-bezier(.2,.8,.2,1)',...x});
  const P=(x,y,s='')=>`translate(${x}cqw,${y}cqh) translate(-50%,-50%) ${s}`,ajoute=(t,z,k='e')=>{const e=document.createElement('div');e.className=k;e.textContent=t;if(z)e.style.fontSize=z+'cqw';c.append(e);return e};
  const pop=(e,x,y,d,t=380)=>go(e,[{transform:P(x,y,'scale(0)')},{transform:P(x,y)}],t,{delay:d,easing:B}),part=(e,x,y,d)=>go(e,[{transform:P(x,y),opacity:1},{transform:P(x,y,'scale(0)'),opacity:0}],200,{delay:d,fill:F,easing:I});
  const hop=(e,x,d)=>go(e,[{transform:P(x,43)},{transform:P(x,40.5,'scale(.96,1.06)')},{transform:P(x,43,'scale(1.06,.94)')},{transform:P(x,43)}],300,{delay:d,fill:F,easing:'ease-in-out'});
- const fini=()=>{H.classList.remove('ouv');o.remove()},D=T?800:0,FIN=4550+D+(T?300:0);
+ const fini=()=>{H.classList.remove('ouv');o.remove()},D=T?800:0,R=900,FIN=4550+D+2*R+(T?300:0); // R : temps où le projet né de la fusion reste à l'écran
  // Poses : [instant, pose]… ; chaque image n'est visible que pendant sa pose.
  const bonhomme=(q,x,x0,ps)=>{const e=ajoute('',0,'pe');for(const[n,i]of Object.entries(T[q])){e.append(i);go(i,[...ps.map(([t,p])=>({opacity:+(p==n),visibility:p==n?'visible':'hidden',offset:t/FIN,easing:'steps(1,end)'})),{opacity:+(ps.at(-1)[1]==n),visibility:ps.at(-1)[1]==n?'visible':'hidden'}],FIN,{easing:'linear'})}go(e,[{transform:P(x0,41)},{transform:P(x,41)}],800,{easing:'ease-out'});return e};
- const poses=r=>{const l=[0,1,2,3,4,5].map(i=>[i*133,i%2?'marche2':'marche1']);l.push([800,'debout']);for(const i of[0,1]){const d=500+D+i*1750;l.push([d+r,'coucou'],[d+900,'debout'],[d+1380,'saute']);if(!i)l.push([d+1720,'debout'])}return l};
+ const poses=r=>{const l=[0,1,2,3,4,5].map(i=>[i*133,i%2?'marche2':'marche1']);l.push([800,'debout']);for(const i of[0,1]){const d=500+D+i*(1750+R);l.push([d+r,'coucou'],[d+900,'debout'],[d+1380,'saute']);if(!i)l.push([d+1720+R,'debout'])}return l};
  const lui=T?bonhomme('lui',23,-22,poses(-20)):ajoute('🧔🏻',30),elle=T?bonhomme('elle',77,122,poses(240)):ajoute('👩🏻',30);if(!T){pop(lui,22,43,0);pop(elle,78,43,120)}
  const joie=(e,x,d)=>go(e,[{transform:P(x,41)},{transform:P(x,36.5),easing:'ease-in'},{transform:P(x,41)}],340,{delay:d,fill:F,easing:'ease-out'});
  go(ajoute('Nos projets',0,'tt'),[{opacity:0,transform:'translateY(3cqh)'},{opacity:1,transform:'none'}],350,{delay:250});
- [['🌴','☀️','🏝️','Une île au soleil'],['🏔️','❄️','🎿','Week-end au ski']].forEach(([a,b,z,m],i)=>{const d=500+D+i*1750,y=T?15:19,yl=68+i*8.7,l=ajoute('',0,'li'+(i?' r':''));l.innerHTML=`<span>${z}</span><em style="font-style:normal">${m}</em><b></b>`;l.style.top=`calc(${yl}cqh - 6.5cqw)`;
-  go(l,[{transform:'translateY(5cqh)',opacity:0},{transform:'none',opacity:1}],320,{delay:300+i*80});for(const e of[l.children[0],l.children[1]])go(e,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],280,{delay:d+1900,easing:B});go(l,[{transform:'none'},{transform:'scale(1.06)'},{transform:'none'}],280,{delay:d+1890,fill:F});
+ [['🌴','☀️','🏝️','Une île au soleil'],['🏔️','❄️','🎿','Week-end au ski']].forEach(([a,b,z,m],i)=>{const d=500+D+i*(1750+R),y=T?15:19,yl=68+i*8.7,l=ajoute('',0,'li'+(i?' r':''));l.innerHTML=`<span>${z}</span><em style="font-style:normal">${m}</em><b></b>`;l.style.top=`calc(${yl}cqh - 6.5cqw)`;
+  go(l,[{transform:'translateY(5cqh)',opacity:0},{transform:'none',opacity:1}],320,{delay:300+i*80});for(const e of[l.children[0],l.children[1]])go(e,[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'none'}],280,{delay:d+1900+R,easing:B});go(l,[{transform:'none'},{transform:'scale(1.06)'},{transform:'none'}],280,{delay:d+1890+R,fill:F});
   const u=ajoute('',0,'bu'),v=ajoute('',0,'bu'),x=ajoute(a,15),w=ajoute(b,15),q=ajoute('+',20,'e pl2'),r=ajoute(z,27),e=ajoute('✨',44);
-  for(const[n,f,X,k]of[[u,x,24,0],[v,w,76,260]]){pop(n,X,y,d+k,300);pop(f,X,y,d+k+90,300);part(n,X,y,d+860)}if(T){joie(lui,23,d+1380);joie(elle,77,d+1380)}else{hop(lui,22,d-20);hop(elle,78,d+240)}
+  for(const[n,f,X,k]of[[u,x,24,0],[v,w,76,260]]){pop(n,X,y,d+k,300);pop(f,X,y,d+k+90,300);part(n,X,y,d+860)}if(T){for(const k of[1380,1850]){joie(lui,23,d+k);joie(elle,77,d+k)}}else{hop(lui,22,d-20);hop(elle,78,d+240)}
   // Des cœurs montent entre eux quand ils sautent de joie, davantage la seconde fois.
   if(T)for(let j=0,nb=i?12:7;j<nb;j++){const X=50+(j%2?1:-1)*(2+j*(i?2.6:2)),h=ajoute(['❤️','💕','💖'][j%3],7+j%4*2.5),k=j*45;go(h,[{transform:P(50,46,'scale(0)'),opacity:1},{transform:P((50+X)/2,38,'scale(1)'),opacity:1,offset:.3},{transform:P(X,26-j%3*5,`scale(1.1) rotate(${j%2?14:-14}deg)`),opacity:0}],1000,{delay:d+1400+k,easing:'ease-out'})}
   for(const[f,X,Y]of[[x,24,33],[w,76,67]]){go(f,[{transform:P(X,y)},{transform:P(Y,y)}],280,{delay:d+860,fill:F,easing:B});go(f,[{transform:P(Y,y),opacity:1},{transform:P(50,y,'scale(.7)'),opacity:0}],190,{delay:d+1220,fill:F,easing:I})}
   pop(q,50,y,d+900,240);part(q,50,y,d+1230);go(e,[{transform:P(50,y,'scale(.2)'),opacity:0},{transform:P(50,y),opacity:1,offset:.4},{transform:P(50,y,'scale(1.3) rotate(25deg)'),opacity:0}],420,{delay:d+1360});
-  go(r,[{transform:P(50,y,'scale(0)')},{transform:P(50,y)}],220,{delay:d+1380,easing:B});go(r,[{transform:P(50,y),opacity:1},{transform:P(50,y-2),opacity:1,offset:.25,easing:'ease-in'},{transform:P(20.5,yl,'scale(.35)'),opacity:1}],330,{delay:d+1620,fill:F});go(r,[{opacity:1},{opacity:0}],40,{delay:d+1940,fill:F})});
+  go(r,[{transform:P(50,y,'scale(0)')},{transform:P(50,y)}],220,{delay:d+1380,easing:B});go(r,[{transform:P(50,y),opacity:1},{transform:P(50,y-2),opacity:1,offset:.25,easing:'ease-in'},{transform:P(20.5,yl,'scale(.35)'),opacity:1}],330,{delay:d+1620+R,fill:F});go(r,[{opacity:1},{opacity:0}],40,{delay:d+1940+R,fill:F})});
  const sort=(d,t)=>{const a=go(o,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.1)'}],t,{delay:d,fill:F,easing:'ease-in'});a.onfinish=fini};sort(FIN,380);o.onclick=()=>{o.onclick=null;sort(0,180)}}
 // Le bouton d'ajout change d'image toutes les deux secondes.
 if(!calme){const im=$('#plusun i'),l=['💡','🌴','🎿','🎶','🍕','⛵','💃','🏕️','✈️'];let n=0;setInterval(()=>{if(document.hidden)return;im.textContent=l[++n%l.length];anime(im,[{transform:'translateY(16px) scale(.3) rotate(-40deg)',opacity:0},{transform:'none',opacity:1}],380)},2000)}
