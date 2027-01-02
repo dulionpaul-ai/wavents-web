@@ -2,6 +2,8 @@
 // La page est servie par wavents.fr/projets/ ; elle se connecte ici en WebSocket.
 // Les projets et les prénoms restent ici, jamais dans le dépôt public.
 import { DurableObject } from "cloudflare:workers";
+// Images de l'ouverture (têtes de photo) : fichier déployé à part, jamais dans le dépôt public.
+import perso from "./personnages.txt";
 
 const txt = (v, n) => String(v ?? "").trim().slice(0, n);
 
@@ -87,6 +89,10 @@ export class Listes extends DurableObject {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === "/personnages") {
+      if (req.headers.get("Origin") !== "https://wavents.fr") return new Response("Refusé", { status: 403 });
+      return new Response(perso, { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "https://wavents.fr", Vary: "Origin", "Cache-Control": "private, max-age=3600", "X-Robots-Tag": "noindex" } });
+    }
     if (u.pathname !== "/ws") return Response.redirect("https://wavents.fr/projets/", 302);
     if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket attendu", { status: 426 });
     if (req.headers.get("Origin") !== "https://wavents.fr") return new Response("Refusé", { status: 403 });

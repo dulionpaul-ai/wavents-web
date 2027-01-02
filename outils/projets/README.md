@@ -17,8 +17,12 @@ comme Ciné à deux.
   À chaque changement, augmenter `?v=` dans la page et le manifeste.
 - Image de chaque projet : emoji choisi (`img`), sinon deviné d'après le titre
   par la table `IMG` de la page. La couleur de la case dit qui a ajouté.
-- Ouverture « La rencontre » (emojis) : une fois par jour et par téléphone, un
+- Ouverture « La rencontre » (personnages à tête de photo, emojis en secours) : une fois par jour et par téléphone, un
   toucher la passe ; `?ouverture` dans l'adresse la rejoue.
+- Personnages : `personnages.txt`, servi par le Worker sur `/personnages` et
+  ignoré par git : ne jamais le mettre dans ce dépôt public. Accord de Paul et
+  Margaux (02/01/2027), sans code d'accès. Avant de redéployer, le récupérer :
+  `curl -H 'Origin: https://wavents.fr' https://projets.dulionpaul.workers.dev/personnages -o personnages.txt`
 - Photo d'accueil : `plage.jpg`, Unsplash (licence Unsplash, réutilisation libre),
   photo-1505881502353-a1986add3762.
 - Liste de test : `?liste=essai`. Ne jamais tester sur la vraie liste.
@@ -29,5 +33,6 @@ Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettr
 cd outils/projets && A=<id du compte> && \
 curl -s -X PUT "https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/projets" \
  -F 'metadata={"main_module":"worker.js","compatibility_date":"2025-11-01","bindings":[{"type":"durable_object_namespace","name":"LISTES","class_name":"Listes"}]};type=application/json' \
- -F "worker.js=@worker.js;type=application/javascript+module"
+ -F "worker.js=@worker.js;type=application/javascript+module" \
+ -F "personnages.txt=@personnages.txt;type=text/plain"
 ```
