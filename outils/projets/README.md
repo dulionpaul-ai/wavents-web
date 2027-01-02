@@ -17,6 +17,8 @@ comme Ciné à deux.
   À chaque changement, augmenter `?v=` dans la page et le manifeste.
 - Image de chaque projet : emoji choisi (`img`), sinon deviné d'après le titre
   par la table `IMG` de la page. La couleur de la case dit qui a ajouté.
+- Ajout : un seul bouton en bas (choix de Paul, 02/01/2027), jamais un par
+  thème ; la fiche propose le dernier thème utilisé et permet d'en créer un.
 - Accueil : photo, mot du jour et nombre de projets à faire et faits ; en
   défilant, il se réduit en bandeau qui garde les deux chiffres (`--k`, 0 à 1).
 - Ouverture « La rencontre » (personnages à tête de photo, emojis en secours) :
