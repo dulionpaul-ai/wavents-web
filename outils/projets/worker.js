@@ -60,6 +60,7 @@ export class Listes extends DurableObject {
       if ("note" in m) n.note = txt(m.note, 2000);
       if ("img" in m) n.img = txt(m.img, 24);
       if ("theme" in m) n.theme = txt(m.theme, 60);
+      if ("non" in m) n.non = m.non ? new Date().toISOString() : ""; // abandonné
       if ("fait" in m) n.fait = m.fait ? new Date().toISOString() : "";
       if (!n.titre) throw Error("titre manquant");
       if (!this.lire("theme", n.theme)) throw Error("thème inconnu");

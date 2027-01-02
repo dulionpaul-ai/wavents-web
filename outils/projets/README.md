@@ -19,6 +19,8 @@ comme Ciné à deux.
   par la table `IMG` de la page. La couleur de la case dit qui a ajouté.
 - Ajout : un seul bouton en bas (choix de Paul, 02/01/2027), jamais un par
   thème ; la fiche propose le dernier thème utilisé et permet d'en créer un.
+- Abandon : la croix d'un projet remplit `non` ; il sort des chiffres, reste
+  consultable sous le thème et peut être repris.
 - Accueil : photo, mot du jour et nombre de projets à faire et faits ; en
   défilant, il se réduit en bandeau qui garde les deux chiffres (`--k`, 0 à 1).
 - Ouverture « La rencontre » (personnages à tête de photo, emojis en secours) :
