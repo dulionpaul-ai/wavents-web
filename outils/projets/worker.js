@@ -91,7 +91,7 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === "/personnages") {
       if (req.headers.get("Origin") !== "https://wavents.fr") return new Response("Refusé", { status: 403 });
-      return new Response(perso, { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "https://wavents.fr", Vary: "Origin", "Cache-Control": "private, max-age=3600", "X-Robots-Tag": "noindex" } });
+      return new Response(perso, { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "https://wavents.fr", Vary: "Origin", "Cache-Control": "no-cache", "X-Robots-Tag": "noindex" } });
     }
     if (u.pathname !== "/ws") return Response.redirect("https://wavents.fr/projets/", 302);
     if (req.headers.get("Upgrade") !== "websocket") return new Response("WebSocket attendu", { status: 426 });
