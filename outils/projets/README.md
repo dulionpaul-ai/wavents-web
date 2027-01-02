@@ -13,7 +13,7 @@ comme Ciné à deux.
 - Données (projets, prénoms) : côté Cloudflare, jamais dans ce dépôt public.
   Une suppression masque seulement (`gone`), et chaque ancienne version est
   gardée dans la table `histo`.
-- Icône : avion et valise sur la photo de plage (choix de Paul, 02/01/2027),
+- Icône : avion et valise portant la liste, sur la photo de plage (choix de Paul, 02/01/2027),
   dessin dans `icone.svg`. La même image sur Samsung et iPhone : Android rogne
   `app-masque-512.png`, où le dessin est donc réduit à 87 %, photo élargie autour.
   À chaque changement, augmenter `?v=` dans la page et le manifeste.
