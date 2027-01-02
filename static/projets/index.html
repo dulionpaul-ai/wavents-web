@@ -23,8 +23,9 @@ header{position:sticky;top:calc(var(--b) - var(--h));z-index:4;height:var(--h);c
 #haut::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#06305f99,#06305f00 70%)}
 #plage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 62%}
 #titre,#cles{position:absolute;z-index:1}#titre{left:max(20px,4vw);right:20px;top:calc(20px + var(--k)*3px)}
-h1{font-size:calc(56px - var(--k)*26px)}#mot{max-width:24em;margin-top:6px;font-weight:500;opacity:calc(1 - var(--k)*3)}#mot b{display:block;font-size:20px}#mot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cles{right:max(20px,4vw);bottom:calc(20px - var(--k)*10px);width:calc(min(100% - 40px,460px) - var(--k)*(min(100% - 40px,460px) - 176px));height:calc(92px - var(--k)*32px);display:grid;grid-template-columns:1fr 1fr;gap:calc(12px - var(--k)*4px);color:var(--ink)}
+h1{display:flex;align-items:center;gap:calc(14px - var(--k)*6px);height:calc(60px - var(--k)*26px);font-size:calc(56px - var(--k)*26px)}#tetes{display:flex;flex:none}#tetes img{height:calc(80px - var(--k)*34px);width:auto}#tetes img+img{margin-left:calc(-8px + var(--k)*1px)}h1{white-space:nowrap}#tetes img{height:calc(80px - var(--k)*var(--t,34px))}@media(max-width:384px){body{--t:42px;--cw:148px}}@media(max-width:345px){h1{gap:6px;font-size:calc(48px - var(--k)*18px)}#tetes{opacity:calc(1 - var(--k)*3)}}
+#mot{max-width:24em;margin-top:6px;font-weight:500;opacity:calc(1 - var(--k)*3)}#mot b{display:block;font-size:20px}#mot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cles{right:max(20px,4vw);bottom:calc(20px - var(--k)*10px);width:calc(min(100% - 40px,460px) - var(--k)*(min(100% - 40px,460px) - var(--cw,176px)));height:calc(92px - var(--k)*32px);display:grid;grid-template-columns:1fr 1fr;gap:calc(12px - var(--k)*4px);color:var(--ink)}
 #cles div{display:grid;align-content:center;justify-items:center;border-radius:calc(22px - var(--k)*8px);background:#fff;font-weight:700;line-height:1.1;font-size:calc(17px - var(--k)*3px)}#cles div+div{background:#ffd23f}
 #cles b{font:400 calc(44px - var(--k)*18px)/1 "Lilita One",system-ui,sans-serif}
 #off{position:sticky;top:var(--b);z-index:3;padding:8px 20px;background:#fff;font-weight:500;text-align:center}[hidden]{display:none!important}
@@ -54,7 +55,7 @@ li:last-child{border:0}
 .vide{padding:16px 2px 0}
 .plus{background:var(--ink);color:#fff;padding-bottom:112px}.plus :focus-visible{outline-color:#ffd23f}.plus .moi{font-size:15px}
 dialog{border:0;border-radius:24px;background:#fff;color:var(--ink);width:min(520px,calc(100% - 24px));max-height:90dvh;padding:22px;overflow:auto}dialog::backdrop{background:#1b1440b8}
-form.g{display:grid;gap:14px;outline:0}label{display:grid;gap:4px;font-weight:700}
+.x{justify-self:start;width:44px;height:44px;margin:-8px 0 -6px -8px;padding:0;display:grid;place-items:center;border-radius:50%;background:#1b144017;color:#1b1440b3}form.g{display:grid;gap:14px;outline:0}label{display:grid;gap:4px;font-weight:700}
 .f{width:100%;min-height:48px;border:2px solid #8a84a8;border-radius:12px;padding:10px 12px;background:#fff;font-weight:400}
 .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.row .d{margin-left:auto;color:#a81f35}
 .petit{font-size:14px;color:#555070}.err{color:#a81f35;font-weight:700}.err:empty{display:none}
@@ -75,11 +76,11 @@ dialog[open]{animation:monte .3s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop
 <script>// Ouverture : à chaque lancement, sauf juste après une mise à jour automatique (« ?ouverture » la force).
 try{const q=location.search,maj=sessionStorage.getItem('projets-sans');sessionStorage.removeItem('projets-sans');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(q.includes('ouverture')||!maj&&localStorage.getItem('projets-moi'+(q.includes('essai')?'-essai':'')))){document.documentElement.classList.add('ouv');setTimeout(()=>document.documentElement.classList.remove('ouv'),9000)}}catch{}</script></head><body>
 <div id="ouv" aria-hidden="true"><div id="sc"></div></div>
-<header><div id="haut"><img src="plage.jpg" alt="" id="plage"><div id="titre"><h1>Projets</h1><p id="mot"></p></div><div id="cles" hidden><div><b id="n-a"></b>à faire</div><div><b id="n-f"></b><span id="t-f"></span></div></div></div></header>
+<header><div id="haut"><img src="plage.jpg" alt="" id="plage"><div id="titre"><h1>Projets<span id="tetes" aria-hidden="true"></span></h1><p id="mot"></p></div><div id="cles" hidden><div><b id="n-a"></b>à faire</div><div><b id="n-f"></b><span id="t-f"></span></div></div></div></header>
 <div id="off" role="status" hidden>Connexion en cours…</div>
 <main id="main"><section class="plus" id="plus"><p class="moi" id="moi"></p></section></main>
 <button id="plusun" data-a="ajouter" aria-label="Ajouter un projet"><span aria-hidden="true"><i style="font-style:normal">💡</i></span>Une idée ?</button>
-<dialog id="aj" aria-label="Ajouter un projet"><form class="g" data-k="ajout"><label>Nouveau projet<input class="f" id="a-t" maxlength="200" placeholder="Week-end au ski, resto…" autocomplete="off" enterkeyhint="done" autofocus></label><fieldset class="choix" id="a-th"></fieldset><label id="a-nl" hidden>Nom du thème<input class="f" id="a-n" maxlength="40" placeholder="Restos, maison, week-ends…" autocomplete="off" enterkeyhint="done"></label><p class="err" id="a-err" role="alert"></p><div class="row"><button>Ajouter</button><button type="button" class="txt" data-a="fermeraj">Fermer</button></div></form></dialog>
+<dialog id="aj" aria-label="Ajouter un projet"><form class="g" data-k="ajout"><button type="button" class="x" data-a="fermeraj" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 15 15" aria-hidden="true"><path d="M2 2l11 11M13 2L2 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><label>Nouveau projet<input class="f" id="a-t" maxlength="200" placeholder="Week-end au ski, resto…" autocomplete="off" enterkeyhint="done" autofocus></label><fieldset class="choix" id="a-th"></fieldset><label id="a-nl" hidden>Nom du thème<input class="f" id="a-n" maxlength="40" placeholder="Restos, maison, week-ends…" autocomplete="off" enterkeyhint="done"></label><p class="err" id="a-err" role="alert"></p><div class="row"><button>Ajouter</button></div></form></dialog>
 <dialog id="dlg"></dialog><dialog id="qui"></dialog><div id="toast" role="status" hidden></div>
 <script>
 {
@@ -138,7 +139,8 @@ function choisir(){$('#qui').innerHTML=`<h2>Qui es-tu ?</h2><p>Ce téléphone s'
 $('#qui').addEventListener('cancel',e=>{if(!me)e.preventDefault()});
 // Une image laissée telle quelle reste automatique, et suit le titre s'il change.
 const image=x=>{const p=st.projets.find(p=>p.id==ouvert.id),e=emos(x).pop()||'';return e==(p.img||devine(p.titre))?{}:{img:e}};
-const fiche=(h,k,id)=>{ouvert={k,id};$('#dlg').innerHTML=`<form class="g" data-k="modif" tabindex="-1" autofocus>${h}<p class="err" id="err" role="alert"></p><div class="row"><button>Enregistrer</button><button type="button" class="txt" data-a="fermer">Fermer</button><button type="button" class="txt d" data-a="suppr">Supprimer</button></div></form>`;$('#dlg').showModal()};
+const CROIX=a=>`<button type="button" class="x" data-a="${a}" aria-label="Fermer"><svg width="16" height="16" viewBox="0 0 15 15" aria-hidden="true"><path d="M2 2l11 11M13 2L2 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`;
+const fiche=(h,k,id)=>{ouvert={k,id};$('#dlg').innerHTML=`<form class="g" data-k="modif" tabindex="-1" autofocus>${CROIX('fermer')}${h}<p class="err" id="err" role="alert"></p><div class="row"><button>Enregistrer</button><button type="button" class="txt d" data-a="suppr">Supprimer</button></div></form>`;$('#dlg').showModal()};
 const A={
 // Ajout : le texte commencé est gardé si on ferme ; le thème proposé est le dernier utilisé.
 ajouter(){const d=lireLS('projets-theme'+SUF),q=(st.themes.find(t=>t.id==d)||st.themes[0])?.id||'';
@@ -186,9 +188,10 @@ async function majour(){if(occupe())return;
 // Les personnages (têtes de photo) viennent du serveur, jamais de ce dépôt ; gardés sur le téléphone. Sans eux : emojis.
 async function personnages(){const k='projets-perso';let p=lireLS(k);
  const f=fetch('https://projets.dulionpaul.workers.dev/personnages').then(r=>r.ok?r.json():null).then(n=>{if(n){try{localStorage.setItem(k,JSON.stringify(n))}catch{}}return n}).catch(()=>null);
+ const mettre=q=>{if(q?.tetes)$('#tetes').innerHTML=['lui','elle'].map(n=>`<img src="${esc(q.tetes[n])}" alt="">`).join('')};mettre(p);f.then(mettre);
  p=p||await Promise.race([f,new Promise(r=>setTimeout(r,1800))]);if(!p)return null;
  const t={};await Promise.all(['lui','elle'].flatMap(q=>Object.entries(p[q]).map(([n,u])=>{const i=new Image();i.src=u;i.alt='';(t[q]=t[q]||{})[n]=i;return i.decode()})));return t}
-async function ouverture(){const H=document.documentElement,o=$('#ouv'),c=$('#sc');if(!H.classList.contains('ouv'))return o.remove();
+async function ouverture(){const H=document.documentElement,o=$('#ouv'),c=$('#sc');if(!H.classList.contains('ouv')){personnages().catch(()=>0);return o.remove()}
  o.onclick=()=>{H.classList.remove('ouv');o.remove()};const T=await personnages().catch(()=>null);if(!o.isConnected||!H.classList.contains('ouv'))return o.remove();
  const B='cubic-bezier(.3,1.6,.5,1)',I='cubic-bezier(.7,0,.85,.3)',F='forwards',go=(e,k,d,x={})=>e.animate(k,{duration:d,fill:'both',easing:'cubic-bezier(.2,.8,.2,1)',...x});
  const P=(x,y,s='')=>`translate(${x}cqw,${y}cqh) translate(-50%,-50%) ${s}`,ajoute=(t,z,k='e')=>{const e=document.createElement('div');e.className=k;e.textContent=t;if(z)e.style.fontSize=z+'cqw';c.append(e);return e};

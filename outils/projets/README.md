@@ -24,7 +24,8 @@ comme Ciné à deux.
   abandon `non`. Un retour en arrière vide la date ; l'ancienne reste dans `histo`.
 - Abandon : la croix d'un projet remplit `non` ; il sort des chiffres, reste
   consultable sous le thème et peut être repris.
-- Accueil : photo, mot du jour et nombre de projets à faire et faits ; en
+- Fiches : fermeture par une croix translucide en haut à gauche (choix de Paul).
+- Accueil : têtes de Paul et Margaux (`tetes` dans `personnages.txt`), photo, mot du jour et nombre de projets à faire et faits ; en
   défilant, il se réduit en bandeau qui garde les deux chiffres (`--k`, 0 à 1).
 - Ouverture « La rencontre » (personnages à tête de photo, emojis en secours) :
   à chaque lancement, un toucher la passe ; sautée après une mise à jour
