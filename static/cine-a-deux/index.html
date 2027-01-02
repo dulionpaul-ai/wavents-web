@@ -77,6 +77,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--p)}.m input
 .x{position:sticky;top:-10px;z-index:3;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:-12px 0 4px -12px;border:4px solid transparent;border-radius:50%;background:#2a05108c padding-box;color:#fff}
 button:not(.ouvre):active{transform:scale(.95)}
 .resu.court{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;margin-bottom:0}.resu:has(+.suite){cursor:pointer;margin-bottom:0}button.suite{display:block;padding-left:0;padding-right:0;margin:0 0 4px}
+.inv{background:var(--wine);border-radius:20px;padding:16px 20px;margin-bottom:16px}.inv p{margin:0 0 10px}
 .duo{display:flex;flex-wrap:wrap;gap:8px}.duo button{flex:1 1 auto;white-space:nowrap;padding-inline:12px;font-size:15px}.pick .idees{background:var(--paper);color:var(--ink)}
 /* Rideau d'ouverture (une fois par lancement) */
 html.lev body::before,#rid i{background:repeating-linear-gradient(90deg,#7d1024 0,#c0203c 20px,#a5182f 36px,#6a0c1e 52px)}
@@ -220,9 +221,9 @@ const tire=k=>`<div class="carte">${art(k)}<div><h3>${esc(k.t)}</h3><p>${meta(k)
 const V={
 cat:()=>`<div class="cat"><button class="txt" data-tab="voir">Retour à la liste</button><h2>Trouver des idées</h2><input id="cq" type="search" placeholder="Chercher dans tout le catalogue" aria-label="Chercher dans tout le catalogue" value="${esc(cat.q)}"><div class="hum">${[['pop','Populaires'],['top','Les mieux notés'],['cine','Au cinéma']].map(([k,l])=>`<button data-tri="${k}" aria-pressed="${cat.tri==k}">${l}</button>`).join('')}</div><div class="hum">${puces(cat,'chum')}</div><div id="grille">${grille()}</div></div>`,
 vus:()=>`<div class="tit"><h2>Films vus</h2>${st.vus.length<TRI?'':`<select id="sort" aria-label="Trier">${[['date','Plus récents'],['note','Mieux notés'],['ecart','Désaccords']].map(([v,l])=>`<option value="${v}" ${st.sort==v?'selected':''}>${l}</option>`).join('')}</select>`}</div>${st.vus.length<CHERCHE?'':`<input id="q" type="search" placeholder="Chercher un film" aria-label="Chercher un film" value="${esc(st.q)}">`}<div class="list" id="list">${listVus()}</div>`,
-voir:()=>{const k=st.voir.find(f=>f.id==st.pick);return`<div class="pick"><h2>On regarde quoi ce soir ?</h2>${k?`<div class="res">${tire(k)}</div>`:`<div class="res"><div class="carte">${POT}<p class="hasard">Un film de votre liste, ou une nouvelle idée ?</p></div></div>`}<div class="duo"><button data-a="draw">${k?'Relancer':'Tirer au sort'}</button><button class="idees" data-a="cat">Trouver des idées</button></div><p><b>Envie de quoi ?</b></p><div class="hum">${puces(st,'hum')}</div></div>
+voir:()=>{const k=st.voir.find(f=>f.id==st.pick);return`${invite()}<div class="pick"><h2>On regarde quoi ce soir ?</h2>${k?`<div class="res">${tire(k)}</div>`:`<div class="res"><div class="carte">${POT}<p class="hasard">Un film de votre liste, ou une nouvelle idée ?</p></div></div>`}<div class="duo"><button data-a="draw">${k?'Relancer':'Tirer au sort'}</button><button class="idees" data-a="cat">Trouver des idées</button></div><p><b>Envie de quoi ?</b></p><div class="hum">${puces(st,'hum')}</div></div>
 <div class="tit"><h2>À voir</h2><button data-a="addw">Rechercher</button></div><div class="list">${st.voir.filter(garde).sort((a,b)=>b.vp+b.vm-a.vp-a.vm).map(f=>`<article class="tk"><div class="af">${art(f)}</div><div class="top"><h3><button class="ouvre" data-a="fiche" data-id="${esc(f.id)}">${esc(f.t)}</button></h3><p class="s">${meta(f)}</p><p>${f.vp&&f.vm?'Envie partagée':f.vp?'Une envie de '+nom('p')+'':f.vm?'Une envie de '+nom('m')+'':'À décider'}</p><button class="go vu" data-a="seen" data-id="${esc(f.id)}">On l'a vu</button></div></article>`).join('')||(st.voir.length?'<p class="empty">Aucun film de votre liste ne correspond. Change de filtre, ou va piocher dans « Trouver des idées ».</p>':'<p class="empty">La liste est vide. Va piocher dans « Trouver des idées ».</p>')}</div>`},
-nous:()=>{const b=st.vus.filter(both),moi=`<p class="note">Sur ce téléphone, tu es ${nom(me)}. <button class="txt" data-a="qui">Changer</button><br>Fiches et affiches : TMDB. Ce produit utilise l'API de TMDB, mais n'est ni approuvé ni certifié par TMDB.</p>`;if(!b.length)return'<h2>Vos goûts</h2><p class="empty">Notez un premier film tous les deux pour comparer vos goûts.</p>'+moi;
+nous:()=>{const b=st.vus.filter(both),moi=`<p class="note">Sur ce téléphone, tu es ${nom(me)}. <button class="txt" data-a="qui">Changer</button><br>${reglage()}Fiches et affiches : TMDB. Ce produit utilise l'API de TMDB, mais n'est ni approuvé ni certifié par TMDB.</p>`;if(!b.length)return'<h2>Vos goûts</h2><p class="empty">Notez un premier film tous les deux pour comparer vos goûts.</p>'+moi;
  const mean=k=>b.reduce((s,f)=>s+f[k].n,0)/b.length,gap=f=>Math.abs(f.p.n-f.m.n),acc=Math.round(100-b.reduce((s,f)=>s+gap(f),0)/b.length*10),top=[...b].sort((x,y)=>avg(y)-avg(x))[0],duel=[...b].sort((x,y)=>gap(y)-gap(x))[0],mo={};
  st.vus.forEach(f=>{const k=f.date.slice(0,7);mo[k]=(mo[k]||0)+1});const mx=Math.max(...Object.values(mo));
  const fe=k=>{const c={};b.forEach(f=>f[k].f.forEach(x=>c[x]=(c[x]||0)+1));return Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>x[0]).join(' et ')||'à découvrir'};
@@ -237,13 +238,21 @@ function toast(t,annuler){$('#toast').innerHTML=`<span>${esc(t)}</span>${annuler
 
 // Liaison avec le carnet partagé
 let ws,pret=false,essais=0,vu=0,num=0;const attente=new Map;
-function recevoir(d){names=d.names;st.vus=d.films.filter(f=>f.kind=='vus');st.voir=d.films.filter(f=>f.kind=='voir');if(!me&&names)choisir();draw()}
+function recevoir(d){names=d.names;if(d.cle)notif.cle=d.cle;st.vus=d.films.filter(f=>f.kind=='vus');st.voir=d.films.filter(f=>f.kind=='voir');if(!me&&names)choisir();draw();if(pret)suivreNotif()}
 function relier(){clearTimeout(relier.t);const w=ws=new WebSocket('wss://'+SRV+'/ws'+(essai?'?carnet=essai':''));vu=Date.now();
  w.onmessage=e=>{if(w!=ws)return;vu=Date.now();if(e.data=='pong')return;const d=JSON.parse(e.data);
   if(d.t=='state'){pret=true;essais=0;$('#off').hidden=true;ecrireLS('cine-copie'+SUF,d);recevoir(d)}
   else{const a=attente.get(d.r);attente.delete(d.r);a?.(d.t=='ok'?null:d.e||'refusé')}};
  w.onclose=()=>{if(w!=ws)return;pret=false;$('#off').hidden=false;attente.forEach(a=>a('connexion coupée'));attente.clear();relier.t=setTimeout(relier,Math.min(15000,1000*2**essais++))}}
-const envoyer=m=>new Promise((ok,ko)=>{if(!pret)return ko(Error('pas de connexion'));const r=++num,t=setTimeout(()=>fin('pas de réponse'),10000),fin=e=>{clearTimeout(t);attente.delete(r);e?ko(Error(e)):ok()};attente.set(r,fin);ws.send(JSON.stringify({...m,r}))});
+const envoyer=m=>new Promise((ok,ko)=>{if(!pret)return ko(Error('pas de connexion'));const r=++num,t=setTimeout(()=>fin('pas de réponse'),10000),fin=e=>{clearTimeout(t);attente.delete(r);e?ko(Error(e)):ok()};attente.set(r,fin);ws.send(JSON.stringify({...m,qui:me,r}))});
+// Notifications : ce téléphone est prévenu quand l'autre ajoute un film à « À voir ».
+const notif={sub:null,cle:'',pret:false,ok:'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,tu:lireLS('cine-notif'+SUF)};
+const abonner=essai=>envoyer({t:'abo',k:me,sub:notif.sub.toJSON(),essai});
+async function suivreNotif(){if(!notif.ok||notif.pret||!me||!notif.cle)return;notif.pret=true;
+ try{const r=await navigator.serviceWorker.register('sw.js');notif.sub=await r.pushManager.getSubscription();if(notif.sub)await abonner();draw()}catch{}}
+if(notif.ok)navigator.serviceWorker.addEventListener('message',e=>{if(e.data=='voir'&&me){$('#dlg').close();st.tab='voir';draw();haut()}});
+const invite=()=>notif.ok&&notif.pret&&!notif.sub&&!notif.tu&&Notification.permission!='denied'?`<div class="inv"><p><b>Être prévenu quand ${nom(autre(me))} ajoute un film ?</b></p><div class="row"><button class="go" data-a="notifOui">Activer</button><button class="txt" data-a="notifNon">Non merci</button></div></div>`:'';
+const reglage=()=>!notif.ok?(/iPhone|iPad/.test(navigator.userAgent)?'Pour les notifications, ouvre Ciné à deux depuis l\'icône de ton écran d\'accueil.<br>':''):`Notifications ${notif.sub?'activées':'désactivées'}. <button class="txt" data-a="${notif.sub?'notifStop':'notifOui'}">${notif.sub?'Désactiver':'Activer'}</button><br>`;
 const tenter=(m,puis)=>envoyer(m).then(puis,e=>toast('Pas enregistré : '+e.message+'.'));
 setInterval(()=>{if(!pret)return;if(Date.now()-vu>50000)ws.close(),ws.onclose();else ws.send('ping')},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pret||Date.now()-vu>25000)){const o=ws;relier();o?.close()}});
@@ -278,6 +287,15 @@ deux(){draft.deux=1;form()},
 fiche(id){const f=[...st.vus,...st.voir].find(f=>f.id==id);if(!f)return;const vu=f.kind=='vus',i=esc(f.id);origine=vu?f.id:null;$('#dlg').innerHTML=X+fiche(f,vu?'':`<button class="go" data-a="seen" data-id="${i}">On l'a vu</button><button class="txt" data-a="del" data-id="${i}">Retirer de la liste</button>`,vu?`<p>Vu le ${jour(f.date)}<br>${esc(f.lieu)}</p><div class="stub">${who(f,me)}${who(f,autre(me))}</div><button class="${f[me].n?'':'go'} avis" data-a="edit" data-id="${i}">${f[me].n?'Modifier ma note':'Donner mon avis'}</button><div id="pro"></div>`:'');ouvrir();if(f.kind=='vus'&&f.tid)proches(f.tid)},
 async plusun(tid,b){b.disabled=true;const q=b.getBoundingClientRect();try{const{film}=await demander('/fiche?id='+tid);await envoyer({t:'put',film:aVoir(film)});b.textContent='✓';gerbe(q.left+22,q.top+22,6);b.setAttribute('aria-label','Dans votre liste');toast('Ajouté à votre liste')}catch{b.disabled=false;toast('Pas ajouté. Réessaie dans un instant.')}},
 close(){$('#dlg').close()},
+async notifOui(_,b){if(b)b.disabled=true;try{
+  const p=await Notification.requestPermission();if(p!='granted')throw Error(p=='denied'?'les notifications sont bloquées dans les réglages du téléphone':'autorisation non donnée');
+  const r=await navigator.serviceWorker.ready;await(await r.pushManager.getSubscription())?.unsubscribe();
+  const c=Uint8Array.from(atob(notif.cle.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0));
+  notif.sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:c});
+  try{await abonner(true)}catch(e){await notif.sub.unsubscribe();notif.sub=null;throw e}
+  toast('Notifications activées')}catch(e){toast('Pas activé : '+e.message+'.')}draw()},
+notifNon(){ecrireLS('cine-notif'+SUF,notif.tu=1);draw();toast('Tu peux les activer dans « Nous »')},
+async notifStop(){const s=notif.sub;notif.sub=null;notif.tu=1;ecrireLS('cine-notif'+SUF,1);try{await envoyer({t:'desabo',e:s.endpoint})}catch{}try{await s.unsubscribe()}catch{}draw();toast('Notifications désactivées')},
 affiche(){$('#dlg').innerHTML=X+annees().map(a=>{const l=delan(a);return`<h2>${l.length} ${pl(l.length,'film','films')} en ${esc(a)}</h2><div class="affs mur">${l.map(f=>`<button data-a="fiche" data-id="${esc(f.id)}" aria-label="${esc(f.t)}">${art(f)}</button>`).join('')}</div>`}).join('');ouvrir()},
 suite(){const c=$('#dlg .resu').classList.toggle('court'),b=$('#dlg .suite');b.textContent=c?'Lire la suite':'Réduire';b.setAttribute('aria-expanded',!c)},
 del(id){id=id||draft.id;tenter({t:'del',id},()=>{$('#dlg').close();parti=id;toast('Film retiré',true)})},
@@ -296,7 +314,7 @@ draw(){let l=st.voir.filter(garde);if(l.length>1)l=l.filter(f=>f.id!=st.pick);co
    tirage=null;st.pick=g.id;if(!ap.isConnected)return draw();const a=ap.firstElementChild;a.animate([{transform:'none'},{transform:'scale(1.07)',offset:.4},{transform:'none'}],{duration:500,easing:'ease-in-out'});const b=a.getBoundingClientRect();gerbe(b.left+b.width/2,b.top+40)},D)};setTimeout(pas,120)},
 undo(){$('#toast').hidden=true;tenter({t:'back',id:parti},()=>toast('Film remis'))}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.me){me=d.me;ecrireLS('cine-moi'+SUF,me);$('#qui').close();draw()}
+ if(d.me){me=d.me;ecrireLS('cine-moi'+SUF,me);$('#qui').close();draw();if(notif.sub)abonner().catch(()=>{});else suivreNotif()}
  else if(d.tab){st.tab=d.tab;tirage=null;draw();const v=$('#view');v.classList.remove('entre');void v.offsetWidth;v.classList.add('entre');clearTimeout(v.t);v.t=setTimeout(()=>v.classList.remove('entre'),900);haut()}
  else if(d.hum){if(d.hum=='court')st.court=!st.court;else st.hum=st.hum==d.hum?'':d.hum;st.pick=null;tirage=null;draw()}
  else if(d.chum||d.tri){if(d.tri)cat.tri=d.tri;else if(d.chum=='court')cat.court=!cat.court;else cat.hum=cat.hum==d.chum?'':d.chum;cat.q='';charger();draw(true)}
@@ -325,6 +343,6 @@ async function majour(){if(document.hidden||document.querySelector('dialog[open]
  try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const h=await r.text(),v=r.headers.get('etag')||String(h.length);
   if(!h.includes('</html>')||['style','body>script'].every(k=>h.includes($(k).textContent))||sessionStorage.getItem('cine-maj')==v||document.querySelector('dialog[open]'))return;
   sessionStorage.setItem('cine-maj',v);location.reload()}catch{}}
-rideau();majour();document.addEventListener('visibilitychange',majour);setInterval(majour,1800000);
+if(location.hash=='#voir'){st.tab='voir';history.replaceState(null,'',location.pathname+location.search)}rideau();majour();document.addEventListener('visibilitychange',majour);setInterval(majour,1800000);
 }
 </script></body></html>

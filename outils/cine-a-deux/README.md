@@ -18,6 +18,11 @@ Pas de code d'accès (choix de Paul, 01/01/2027) : le lien suffit.
   et `/fiche` du Worker. Clé dans le secret `TMDB_TOKEN` du Worker (jamais
   ici) ; sans elle, la recherche se tait et on tape les titres à la main.
   `keep_bindings` garde ce secret à chaque déploiement.
+- Notifications : quand l'un ajoute un film à « À voir », l'autre est prévenu.
+  `static/cine-a-deux/sw.js` les affiche ; `worker.js` les chiffre et les
+  envoie (Web Push). Les clés de signature et les abonnements des téléphones
+  sont dans le carnet côté Cloudflare. Chacun active sur son téléphone ; sur
+  iPhone, seulement depuis l'icône de l'écran d'accueil (iOS 16.4 ou plus).
 - Carnet de test : `?carnet=essai`. Ne jamais tester sur le vrai carnet.
 
 Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :

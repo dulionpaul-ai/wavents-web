@@ -12,6 +12,34 @@ const image = (v) => (/^\/[\w-]+\.(jpg|png)$/.test(v || "") ? v : "");
 const fiche = (x) => ({ tid: int(x.tid, 1e9), po: image(x.po), bd: image(x.bd), res: txt(x.res, 2000), act: txt(x.act, 300), gen: txt(x.gen, 120) });
 const KEY = (k) => k === "p" || k === "m";
 
+// --- Notifications (Web Push : RFC 8291 pour le chiffrement, RFC 8292 pour la signature) ---
+const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+const oct = (s) => Uint8Array.from(atob(s.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+const utf = (s) => new TextEncoder().encode(s);
+const coller = (...l) => { const r = new Uint8Array(l.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of l) { r.set(x, i); i += x.length; } return r; };
+const hkdf = async (sel, ikm, info, n) =>
+  new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: sel, info }, await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]), n * 8));
+export async function chiffrer(texte, p256dh, auth, paire, sel = crypto.getRandomValues(new Uint8Array(16))) {
+  const EC = { name: "ECDH", namedCurve: "P-256" }, lui = oct(p256dh);
+  paire ||= await crypto.subtle.generateKey(EC, true, ["deriveBits"]);
+  const moi = new Uint8Array(await crypto.subtle.exportKey("raw", paire.publicKey));
+  const commun = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", lui, EC, false, []) }, paire.privateKey, 256));
+  const ikm = await hkdf(oct(auth), commun, coller(utf("WebPush: info\0"), lui, moi), 32);
+  const cle = await crypto.subtle.importKey("raw", await hkdf(sel, ikm, utf("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["encrypt"]);
+  const iv = await hkdf(sel, ikm, utf("Content-Encoding: nonce\0"), 12);
+  const corps = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cle, coller(utf(texte), [2])));
+  return coller(sel, [0, 0, 16, 0, 65], moi, corps);
+}
+const ES = { name: "ECDSA", namedCurve: "P-256" };
+export async function signer(endpoint, cles) {
+  const j = (o) => b64(utf(JSON.stringify(o)));
+  const t = j({ typ: "JWT", alg: "ES256" }) + "." + j({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: "https://wavents.fr" });
+  const k = await crypto.subtle.importKey("jwk", cles.prive, ES, false, ["sign"]);
+  return `vapid t=${t}.${b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, utf(t)))}, k=${cles.pub}`;
+}
+// Seuls les services de notification des navigateurs sont acceptés comme destination.
+export const service = (e) => { try { const u = new URL(e); return u.protocol === "https:" && !u.port && /(^|\.)(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(u.hostname); } catch { return false; } };
+
 export class Carnet extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -28,7 +56,37 @@ export class Carnet extends DurableObject {
   }
   async etat() {
     const films = this.sql.exec("SELECT j FROM films WHERE gone = 0").toArray().map((r) => JSON.parse(r.j));
-    return JSON.stringify({ t: "state", names: (await this.ctx.storage.get("names")) || null, films });
+    return JSON.stringify({ t: "state", names: (await this.ctx.storage.get("names")) || null, films, cle: (await this.cles()).pub });
+  }
+  // Clés de signature des notifications : créées une fois, gardées ici, jamais dans le dépôt.
+  cles() {
+    return (this.lesCles ||= this.ctx.blockConcurrencyWhile(async () => {
+      let c = await this.ctx.storage.get("vapid");
+      if (!c) {
+        const k = await crypto.subtle.generateKey(ES, true, ["sign", "verify"]);
+        c = { prive: await crypto.subtle.exportKey("jwk", k.privateKey), pub: b64(await crypto.subtle.exportKey("raw", k.publicKey)) };
+        await this.ctx.storage.put("vapid", c);
+      }
+      return c;
+    }));
+  }
+  async pousser(abo, message) {
+    try {
+      const r = await fetch(abo.e, {
+        method: "POST", body: await chiffrer(JSON.stringify(message), abo.p, abo.a),
+        headers: { authorization: await signer(abo.e, await this.cles()), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "172800", urgency: "high" },
+      });
+      if (r.status === 404 || r.status === 410) await this.oublier(abo.e);
+      else if (!r.ok) console.log("notification refusée", r.status, (await r.text()).slice(0, 200));
+      return r.status;
+    } catch (e) { console.log("notification", e.message); return 0; }
+  }
+  async oublier(e) { await this.ctx.storage.put("abos", ((await this.ctx.storage.get("abos")) || []).filter((a) => a.e !== e)); }
+  // Prévient l'autre quand un film arrive dans « À voir ».
+  async prevenir(qui, f) {
+    const n = await this.ctx.storage.get("names"), l = (await this.ctx.storage.get("abos")) || [];
+    const message = { titre: `${n?.[qui] || "Ciné à deux"} a ajouté un film à voir`, texte: f.t + (f.y ? ` (${f.y})` : ""), image: f.bd, tag: f.id };
+    await Promise.all(l.filter((a) => a.k !== qui).map((a) => this.pousser(a, message)));
   }
   lire(id) {
     const r = this.sql.exec("SELECT j FROM films WHERE id = ?", id).toArray()[0];
@@ -45,6 +103,18 @@ export class Carnet extends DurableObject {
       await this.ctx.storage.put("names", { p: txt(m.p, 30), m: txt(m.m, 30) });
       return;
     }
+    if (m.t === "abo") {
+      const a = { k: m.k, e: txt(m.sub?.endpoint, 1000), p: txt(m.sub?.keys?.p256dh, 100), a: txt(m.sub?.keys?.auth, 40) };
+      if (!KEY(a.k) || !service(a.e) || oct(a.p).length !== 65 || oct(a.a).length !== 16) throw Error("abonnement refusé");
+      await this.oublier(a.e);
+      await this.ctx.storage.put("abos", [...(await this.ctx.storage.get("abos")), a].slice(-8));
+      if (m.essai) {
+        const s = await this.pousser(a, { titre: "C'est activé", texte: "Une notification arrivera ici quand un film sera ajouté à votre liste.", tag: "essai" });
+        if (s < 200 || s > 299) throw Error("le service de notification a répondu " + s);
+      }
+      return true;
+    }
+    if (m.t === "desabo") { await this.oublier(txt(m.e, 1000)); return true; }
     const id = txt(m.id ?? m.film?.id, 60);
     if (!id) throw Error("film inconnu");
     const old = this.lire(id);
@@ -62,6 +132,8 @@ export class Carnet extends DurableObject {
       };
       for (const k of ["p", "m"]) if (m.avis?.[k]) f[k] = avis(m.avis[k]);
       this.ecrire(f, old);
+      const qui = KEY(m.qui) ? m.qui : f.vp === f.vm ? "" : f.vp ? "p" : "m";
+      if (!old && kind === "voir" && qui) this.ctx.waitUntil(this.prevenir(qui, f));
       return;
     }
     if (!old) throw Error("film inconnu");
@@ -70,15 +142,16 @@ export class Carnet extends DurableObject {
     else throw Error("demande inconnue");
   }
   async webSocketMessage(ws, raw) {
-    let m;
+    let m, seul;
     try {
       if (typeof raw !== "string" || raw.length > 20000) throw Error("message refusé");
       m = JSON.parse(raw);
-      await this.agir(m);
+      seul = await this.agir(m); // vrai : rien à rediffuser
     } catch (e) {
       ws.send(JSON.stringify({ t: "err", r: m?.r, e: e.message }));
       return;
     }
+    if (seul) return ws.send(JSON.stringify({ t: "ok", r: m.r }));
     const s = await this.etat();
     for (const c of this.ctx.getWebSockets()) try { c.send(s); } catch {}
     ws.send(JSON.stringify({ t: "ok", r: m.r }));
