@@ -20,6 +20,8 @@ comme Ciné à deux.
 - Ajout : un seul bouton en bas (choix de Paul, 02/01/2027), jamais un par
   thème ; la fiche propose le dernier thème utilisé et permet d'en créer un.
 - Thème : toucher son nom pour le renommer ou le supprimer (pas de crayon).
+- Dates posées par le serveur, jamais saisies : création `le`, fait `fait`,
+  abandon `non`. Un retour en arrière vide la date ; l'ancienne reste dans `histo`.
 - Abandon : la croix d'un projet remplit `non` ; il sort des chiffres, reste
   consultable sous le thème et peut être repris.
 - Accueil : photo, mot du jour et nombre de projets à faire et faits ; en
