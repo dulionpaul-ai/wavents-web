@@ -38,7 +38,8 @@ export async function signer(endpoint, cles) {
   return `vapid t=${t}.${b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, utf(t)))}, k=${cles.pub}`;
 }
 // Seuls les services de notification des navigateurs sont acceptés comme destination.
-export const service = (e) => { try { const u = new URL(e); return u.protocol === "https:" && !u.port && /(^|\.)(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(u.hostname); } catch { return false; } };
+// Chrome donne parfois une adresse en *.google.com (ex. jmt17.google.com) au lieu de fcm.googleapis.com.
+export const service = (e) => { try { const u = new URL(e); return u.protocol === "https:" && !u.port && /(^|\.)(fcm\.googleapis\.com|google\.com|samsungosp\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(u.hostname); } catch { return false; } };
 
 export class Carnet extends DurableObject {
   constructor(ctx, env) {
@@ -70,7 +71,14 @@ export class Carnet extends DurableObject {
       return c;
     }));
   }
+  // Journal des 20 derniers envois (heure, destinataire, service, réponse), sans titre ni adresse : voir « diag ».
   async pousser(abo, message) {
+    const statut = await this.poster(abo, message);
+    await this.noter(abo.k, new URL(abo.e).hostname, statut);
+    return statut;
+  }
+  async noter(...x) { await this.ctx.storage.put("envois", [...((await this.ctx.storage.get("envois")) || []), [new Date().toISOString(), ...x]].slice(-20)); }
+  async poster(abo, message) {
     try {
       const r = await fetch(abo.e, {
         method: "POST", body: await chiffrer(JSON.stringify(message), abo.p, abo.a),
@@ -105,7 +113,11 @@ export class Carnet extends DurableObject {
     }
     if (m.t === "abo") {
       const a = { k: m.k, e: txt(m.sub?.endpoint, 1000), p: txt(m.sub?.keys?.p256dh, 100), a: txt(m.sub?.keys?.auth, 40) };
-      if (!KEY(a.k) || !service(a.e) || oct(a.p).length !== 65 || oct(a.a).length !== 16) throw Error("abonnement refusé");
+      if (!KEY(a.k) || !service(a.e) || oct(a.p).length !== 65 || oct(a.a).length !== 16) {
+        let h = "?"; try { h = new URL(a.e).hostname; } catch {}
+        await this.noter(a.k, h, "refusé");
+        throw Error("abonnement refusé (" + h + ")");
+      }
       await this.oublier(a.e);
       await this.ctx.storage.put("abos", [...(await this.ctx.storage.get("abos")), a].slice(-8));
       if (m.essai) {
@@ -114,6 +126,7 @@ export class Carnet extends DurableObject {
       }
       return true;
     }
+    if (m.t === "diag") return { abos: ((await this.ctx.storage.get("abos")) || []).map((a) => [a.k, new URL(a.e).hostname]), envois: (await this.ctx.storage.get("envois")) || [] };
     if (m.t === "desabo") { await this.oublier(txt(m.e, 1000)); return true; }
     const id = txt(m.id ?? m.film?.id, 60);
     if (!id) throw Error("film inconnu");
@@ -151,7 +164,7 @@ export class Carnet extends DurableObject {
       ws.send(JSON.stringify({ t: "err", r: m?.r, e: e.message }));
       return;
     }
-    if (seul) return ws.send(JSON.stringify({ t: "ok", r: m.r }));
+    if (seul) return ws.send(JSON.stringify({ t: "ok", r: m.r, ...(seul !== true && seul) }));
     const s = await this.etat();
     for (const c of this.ctx.getWebSockets()) try { c.send(s); } catch {}
     ws.send(JSON.stringify({ t: "ok", r: m.r }));

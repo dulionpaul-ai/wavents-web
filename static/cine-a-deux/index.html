@@ -263,10 +263,10 @@ const envoyer=m=>new Promise((ok,ko)=>{if(!pret)return ko(Error('pas de connexio
 const notif={sub:null,cle:'',pret:false,ok:'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,tu:lireLS('cine-notif'+SUF)};
 const abonner=essai=>envoyer({t:'abo',k:me,sub:notif.sub.toJSON(),essai});
 async function suivreNotif(){if(!notif.ok||notif.pret||!me||!notif.cle)return;notif.pret=true;
- try{const r=await navigator.serviceWorker.register('sw.js');notif.sub=await r.pushManager.getSubscription();if(notif.sub)await abonner();draw()}catch{}}
+ try{const r=await navigator.serviceWorker.register('sw.js');notif.sub=await r.pushManager.getSubscription();if(notif.sub)await abonner();notif.err=''}catch(e){notif.err=e.message}draw()}
 if(notif.ok)navigator.serviceWorker.addEventListener('message',e=>{if(e.data=='voir'&&me){$('#dlg').close();st.tab='voir';draw();haut()}});
-const invite=()=>notif.ok&&notif.pret&&!notif.sub&&!notif.tu&&Notification.permission!='denied'?`<div class="inv"><p><b>Être prévenu quand ${nom(autre(me))} ajoute un film ?</b></p><div class="row"><button class="go" data-a="notifOui">Activer</button><button class="txt" data-a="notifNon">Non merci</button></div></div>`:'';
-const reglage=()=>!notif.ok?(/iPhone|iPad/.test(navigator.userAgent)?'Pour les notifications, ouvre Ciné à deux depuis l\'icône de ton écran d\'accueil.<br>':''):`Notifications ${notif.sub?'activées':'désactivées'}. <button class="txt" data-a="${notif.sub?'notifStop':'notifOui'}">${notif.sub?'Désactiver':'Activer'}</button><br>`;
+const invite=()=>notif.ok&&notif.pret&&!notif.sub&&!notif.tu&&Notification.permission!='denied'?`<div class="inv"><p><b>Être prévenu quand ${nom(autre(me))} ajoute un film ?</b></p><div class="row"><button class="go" data-a="notifOui">Activer</button><button class="txt" data-a="notifNon">Non merci</button></div>${notif.err?`<p class="dim" style="margin:10px 0 0">Pas activé : ${esc(notif.err)}.</p>`:''}</div>`:'';
+const reglage=()=>!notif.ok?(/iPhone|iPad/.test(navigator.userAgent)?'Pour les notifications, ouvre Ciné à deux depuis l\'icône de ton écran d\'accueil.<br>':''):`Notifications ${notif.sub&&!notif.err?'activées':'désactivées'}.${notif.err?' '+esc(notif.err)+'.':''} ${notif.sub?'<button class="txt" data-a="notifTest">Tester</button> ':''}<button class="txt" data-a="${notif.sub?'notifStop':'notifOui'}">${notif.sub?'Désactiver':'Activer'}</button><br>`;
 const tenter=(m,puis)=>envoyer(m).then(puis,e=>toast('Pas enregistré : '+e.message+'.'));
 setInterval(()=>{if(!pret)return;if(Date.now()-vu>50000)ws.close(),ws.onclose();else ws.send('ping')},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!pret||Date.now()-vu>25000)){const o=ws;relier();o?.close()}});
@@ -305,8 +305,9 @@ async notifOui(_,b){if(b)b.disabled=true;try{
   const r=await navigator.serviceWorker.ready;await(await r.pushManager.getSubscription())?.unsubscribe();
   const c=Uint8Array.from(atob(notif.cle.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0));
   notif.sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:c});
-  try{await abonner(true)}catch(e){await notif.sub.unsubscribe();notif.sub=null;throw e}
-  toast('Notifications activées')}catch(e){toast('Pas activé : '+e.message+'.')}draw()},
+  try{await abonner(true)}catch(e){await notif.sub.unsubscribe();notif.sub=null;throw e}notif.err='';
+  toast('Notifications activées')}catch(e){notif.err=e.message;toast('Pas activé : '+e.message+'.')}draw()},
+async notifTest(_,b){b.disabled=true;try{await abonner(true);notif.err='';toast('Test envoyé : il arrive dans quelques secondes')}catch(e){notif.err=e.message;toast('Le test a échoué : '+e.message+'.')}draw()},
 notifNon(){ecrireLS('cine-notif'+SUF,notif.tu=1);draw();toast('Tu peux les activer dans « Nous »')},
 async notifStop(){const s=notif.sub;notif.sub=null;notif.tu=1;ecrireLS('cine-notif'+SUF,1);try{await envoyer({t:'desabo',e:s.endpoint})}catch{}try{await s.unsubscribe()}catch{}draw();toast('Notifications désactivées')},
 affiche(){$('#dlg').innerHTML=X+annees().map(a=>{const l=delan(a);return`<h2>${l.length} ${pl(l.length,'film','films')} en ${esc(a)}</h2><div class="affs mur">${l.map(f=>`<button data-a="fiche" data-id="${esc(f.id)}" aria-label="${esc(f.t)}">${art(f)}</button>`).join('')}</div>`}).join('');ouvrir()},

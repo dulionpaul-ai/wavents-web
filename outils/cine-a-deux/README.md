@@ -27,6 +27,8 @@ Pas de code d'accès (choix de Paul, 01/01/2027) : le lien suffit.
   envoie (Web Push). Les clés de signature et les abonnements des téléphones
   sont dans le carnet côté Cloudflare. Chacun active sur son téléphone ; sur
   iPhone, seulement depuis l'icône de l'écran d'accueil (iOS 16.4 ou plus).
+  En cas de panne : le message WebSocket `{"t":"diag"}` rend les téléphones
+  abonnés et les 20 derniers envois (sans titre ni adresse complète).
 - Carnet de test : `?carnet=essai`. Ne jamais tester sur le vrai carnet.
 
 Déployer le serveur (la migration `v1` est déjà appliquée, ne pas la remettre) :
